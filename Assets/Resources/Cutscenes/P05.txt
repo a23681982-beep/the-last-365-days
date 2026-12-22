@@ -1,0 +1,33 @@
+# P05 - Quarantine and the Call (D-7 to D-6). GDD section 6, 2:30, T1.
+
+id: P05
+tier: T1
+title: P05_QuarantineAndTheCall
+trigger: day -7
+runtime: 150
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P06
+camera: ministry_press_room
+audio: voicemail_as_score
+sets: meridian_named, layla_voicemail_left
+journal: The lamp is on in the hall. Remember. I let it ring.
+
+fade 0.8 clear
+camera ministry_press_room
+say minister: A quarantine order is in force from this evening across all districts. Residents are to remain...
+say narrator: The camera leaves him mid-sentence and drifts through an empty ministry.
+camera radio_van
+say hale: Meridian is beyond the Kestrel range. We have power and walls. We take the healthy.
+sound trucks_leaving
+cut
+camera adam_holding_wrist
+sound phone_ringing
+say narrator: Layla calls from a radio van. Adam is holding a patient's wrist. He lets it ring.
+say layla: (voicemail) It's me. We're crossing the mountain. Come with Mariam and Dalia. The lamp is on in the hall, remember?
+camera phone_unread
+say narrator: The unread badge stays on the screen.
+wait 2.0
+fade 1.0 black
+flag p05_finished

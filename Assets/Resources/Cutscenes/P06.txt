@@ -1,0 +1,35 @@
+# P06 - The Hospital Wakes (D-4, afternoon). GDD section 6, 3:00, T1.
+
+id: P06
+tier: T1
+title: P06_TheHospitalWakes
+trigger: day -4
+runtime: 180
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P02
+camera: er_monitors
+audio: monitors_then_silence
+sets: rule_learned, paulo_planted
+journal: Shoes off in the stairwell. An IV pump stopped with my palm.
+
+fade 0.8 clear
+sound monitors_chirp
+camera er_wide
+say narrator: Every monitor in the ward chirps at once. The sleepers sit up. Heads tilted.
+say amal: Everyone, quiet!
+sound nurse_scream
+camera room_12
+say narrator: Walter rises in Room 12.
+say adam: Paulo. Run.
+sound door_sealed
+say narrator: Dr. Amal seals the basement door behind her.
+camera stairwell
+say narrator: Adam slips off his shoes and passes a sleeper by silencing an IV pump with his palm.
+sound pump_beeping_then_silence
+cut
+camera ambulance_bay
+say narrator: Out through the ambulance bay. The city is quiet. He runs home.
+fade 1.2 black
+flag p06_finished

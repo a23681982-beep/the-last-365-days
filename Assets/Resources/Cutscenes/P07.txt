@@ -1,0 +1,32 @@
+# P07 - Evacuation (D-4, 22:10). GDD section 6, 2:30, T1.
+
+id: P07
+tier: T1
+title: P07_Evacuation
+trigger: day -4
+runtime: 150
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P08
+camera: street_suv
+audio: engine_and_dark_street
+sets: yusuf_planted, nadia_planted, sketchbook_house_drawn
+journal: Dalia drew the house with the lamp in the window.
+
+fade 0.8 clear
+camera street_suv
+say yusuf: Route 9. The radio says Meridian's road is open.
+camera nadia_doorway
+say nadia: I'll wait for my son.
+sound baby_crying
+say narrator: Across the block a mother clamps her hand over a baby's mouth.
+camera suv_back_seat
+say narrator: Rafiq jumps into the back beside Dalia. She draws the house, the lamp in the window.
+say dalia: So they know where to find us.
+say adam: The engine is loud.
+say mariam: Go.
+sound engine_rumble
+wait 1.5
+fade 1.0 black
+flag p07_finished

@@ -1,0 +1,369 @@
+# THE LAST 365 DAYS - day plan, transcribed from GDD v5 Appendix B.
+# One line per day: day|date|type|minutes|threat|cutscenes|beats
+# type: S story, R route, C calm, H hardship. minutes is real play time (3-7).
+# cutscenes are comma separated ids from Appendix A. beats is the authored day summary.
+1|1 Mar|S|7|1.00|P12,S01,D001|Wakes in the wrecked Pilgrim Rest Stop beside the broken highway, Rafiq guarding his chest. Learns to listen before moving. First sketchbook page in the wreck; a dormant Hollow in a van teaches the sound rule.
+2|2 Mar|S|7|1.01|A01,D002,R002|Walks home to 14 Willow Row: empty house, family photos, frozen calendar. Neighbor Nadia Fahmy stands facing her kitchen wall; a dropped cup draws her. Reward: Dalia's red scarf.
+3|3 Mar|S|6|1.02|S02,D003,Q01|First night under the bed with Rafiq while the Hollow shuffle past the window. Yusuf Karam's note in the hardware store points to Relay Hill. Dream of Dalia's seventh birthday.
+4|4 Mar|R|4|1.02|D004,R004|Searches the Haddad house (hero house): the note WE LEFT FOR THE RADIO TOWER. First tinned food; Rafiq sniffs out a hidden stash.
+5|5 Mar|S|6|1.03|S03,D005|Fresh Basket supermarket. Sparrow is already inside stealing. Learns can-throwing and crouch-walking on tile.
+6|6 Mar|R|4|1.03|D006,R006|Back-alley route with Sparrow. A Hollow dormant in a freezer room; first clean silent pass. Reward: a canteen.
+7|7 Mar|H|5|1.04|V007,R007|Loading-dock pack wakes when a shelf falls. Escape through the cold room; Rafiq's growl saves Adam.
+8|8 Mar|C|3|1.04|D008,Q02|Quiet day at Willow Row school: children's drawings, frozen timetable, Rafiq finds a ball. Journal line written.
+9|9 Mar|S|7|1.05|A02,S04,R009|Window Night: first siege at the new shelter. Barricade the glass, hold still, listen.
+10|10 Mar|R|4|1.06|D010,R010|Morning repairs: nails, shelter score. First mark on the day-count wall. Sparrow shows a rooftop route.
+11|11 Mar|R|4|1.06|D011,K011|Garden-center greenhouse: seeds, herbs, and a Resident at the potting bench. First Resident put to rest, quietly.
+12|12 Mar|S|7|1.07|S05,D012|Ledger #1. Sparrow is starving: share rations or refuse.
+13|13 Mar|C|3|1.08|R013,Q03|Rainy indoor day. Cooks a first meal with Sparrow; Rafiq gets a share and the bond deepens.
+14|14 Mar|R|4|1.08|S06,D014|Crosses the footbridge out of Willow Row. Last look at the street; last photo of the house.
+15|15 Mar|S|6|1.09|S07,D015|The radio wakes. Meridian's voice, Layla, says the lamp is on in the hall. Adam freezes.
+16|16 Mar|R|4|1.10|D016,R016|Triangulation lesson. Wind-farm service road, a shepherd's abandoned hut and its story card.
+17|17 Mar|R|4|1.10|D017,R017,K017|Sheep pasture. First snare, first rabbit, first fire, first cooked meal outdoors.
+18|18 Mar|C|3|1.11|D018,R018,Q04|Rest on the hill. Rafiq's scent search digs up a buried cache.
+19|19 Mar|R|4|1.12|D019|Karim's hut seen from afar, locked, antenna wires humming in the wind.
+20|20 Mar|H|5|1.12|V020,R020|Thunderstorm masks footsteps but floods the lane. Crosses a swollen ditch with Rafiq in his arms.
+21|21 Mar|C|3|1.13|D021,R021|Recovery day: dry clothes, herb tea. A vulture circles a body that carries a gift.
+22|22 Mar|R|4|1.14|D022,R022|Climbs a wind turbine for a view of the valley; the map reveals the Relay Hill road.
+23|23 Mar|R|4|1.14|D023,K023|Shepherd's widow's farmhouse: photo of her with a dog; a Resident in the barn.
+24|24 Mar|S|6|1.15|S08,D024|Meets Karim through the door. He demands the password: Layla's phrase.
+25|25 Mar|S|6|1.16|S09,R025|Karim's story: weeks of talking to Layla. He hands Adam the portable radio.
+26|26 Mar|S|7|1.16|A03,S10|Tower Swarm. Karim's transmitter draws a horde: defend or flee.
+27|27 Mar|H|5|1.17|V027,R027|Stragglers hunt by sound. Carries wounded Karim into the hut and holds silence for hours.
+28|28 Mar|C|3|1.18|R028,Q05|Karim recovers and teaches radio repair. Rafiq sleeps on the porch.
+29|29 Mar|R|4|1.19|D029,R029|Repairs the mast on the tower. First view of the mountains and the direction of Meridian.
+30|30 Mar|R|4|1.19|D030|Hill road: an abandoned bus with a passenger's belongings and a child's lunchbox.
+31|31 Mar|H|5|1.20|TH1,V031,R031|First Runner ambushes from a bus. Adam learns the new pace.
+32|1 Apr|C|3|1.21|R032,K032|Calm: fishes a hill stream with a bent pin; Rafiq splashes.
+33|2 Apr|R|4|1.21|D033|Hears Bashir's nightly Night Watch broadcast; first roll call of survivor names.
+34|3 Apr|R|4|1.22|D034,R034|Hill pass road: shepherd's dog bones, a grave, a letter.
+35|4 Apr|S|6|1.23|S11,D035|Karim's farewell. Mentions Yusuf's Helix badge and Saint Cecilia Hospital.
+36|5 Apr|S|6|1.23|S12,D036,R036|Saint Cecilia Hospital: Adam's old workplace. His locker with Mariam's photo. Ambulance graveyard and vultures.
+37|6 Apr|R|4|1.24|D037,R037|Ambulance depot: drug cabinet, advanced first-aid kit. Rafiq finds boot prints.
+38|7 Apr|S|6|1.25|S13,D038|Taps on the basement pipes answer Adam in Morse. Dr. Amal Haddad is alive.
+39|8 Apr|R|4|1.26|D039|Ventilation-shaft route. First dark-ward crossing: flashlight is harmless to the blind Hollow.
+40|9 Apr|H|5|1.26|V040,R040|Pharmacy ward wakes when a trolley rolls. Hides inside a linen cart.
+41|10 Apr|C|3|1.27|D041,R041,Q06|Roof garden with a cat that flees from Hollow: the warning lesson. Feeds the cat.
+42|11 Apr|S|7|1.28|A04,D042|Ward Ambush: the lights die in Ward C.
+43|12 Apr|S|6|1.29|S14,D043,R043|Dr. Amal and Paulo in the basement. First Truth fragment: Helix, Lake Serrat, Hibernate.
+44|13 Apr|R|4|1.29|R044|Dr. Amal teaches advanced first aid: tourniquet, antibiotics, infection control.
+45|14 Apr|C|3|1.30|Q07,R045|Cooks for the basement. Paulo tells a story about Amal. Rafiq befriends them.
+46|15 Apr|R|4|1.31|D046|Radiology wing: scans of sleepers all show the same blank pattern.
+47|16 Apr|R|4|1.31|D047|Maternity ward: a crib, a mobile, a Resident singing a lullaby. Adam leaves quietly.
+48|17 Apr|H|5|1.32|V048,R048|Elevator alarm rings and the wing wakes. Escape by stairwell, Rafiq leading.
+49|18 Apr|C|3|1.33|R049|Calm after the alarm: roof garden, fresh bread, the cat returns.
+50|19 Apr|R|4|1.34|D050|Paulo coughs and hides his sleeve. Adam notices a wound.
+51|20 Apr|R|4|1.34|D051,R051|Morgue and records room: names from the BG roster, a memorial stack of ID bracelets.
+52|21 Apr|S|7|1.35|S15,K052,D052|Ledger #2. Paulo is bitten: carry him, seal the door, or put him down.
+53|22 Apr|R|4|1.36|D053,R053|Aftermath: the hospital generator, Dr. Amal's trust changes.
+54|23 Apr|C|3|1.37|R054|Quiet repairs and a meal, whatever the choice.
+55|24 Apr|S|7|1.37|A05,S16|Room 12. Walter Brandt, Patient Zero, hums a lullaby.
+56|25 Apr|R|4|1.38|D056,R056|Walter's records: his daughter's name is Maya Brandt, a journalist.
+57|26 Apr|H|5|1.39|V057,R057|The last ward wakes while Adam leaves Room 12.
+58|27 Apr|S|6|1.40|S17,K058,Q08|Walter's release: a quiet gesture, no gore. Truth fragment 1.
+59|28 Apr|C|3|1.40|R059,D059|Burial in the chapel garden. Dr. Amal gives the map to Route 9.
+60|29 Apr|S|6|1.41|S18,D060|Leaves Saint Cecilia. The second Helix file points south.
+61|30 Apr|S|6|1.42|TH2,S19,D061|Route 9. First Screamer: its cry calls a group. Gus Kowalski's garage in the distance.
+62|1 May|R|4|1.43|D062,R062|Fuel station: siphoning lesson, jerrycans.
+63|2 May|R|4|1.43|D063,R063|Gus's garage. Wary but fair; he trades fuel for work.
+64|3 May|C|3|1.44|R064,Q09|Helps Gus repair. Rafiq befriends the garage cat.
+65|4 May|R|4|1.45|D065,R065|Car dealership run: tires.
+66|5 May|R|4|1.46|D066,R066|Police cruiser: battery, jump-start.
+67|6 May|H|5|1.46|V067,R067|Screamer calls a Chorus at a rest stop. Hide under a bus.
+68|7 May|C|3|1.47|R068|Calm: Gus teaches basic engine repair. Meal of canned stew.
+69|8 May|S|6|1.48|S20,R069|Gus finishes the truck. First drivable car: the engine rings across the valley.
+70|9 May|R|4|1.49|D070,R070|First drive: engine noise 55 m, a roadblock.
+71|10 May|R|4|1.50|D071,R071|Fuel run along Route 9. Wrecked tanker.
+72|11 May|H|5|1.50|V072,R072|Bridge out. The truck is stranded, so he proceeds on foot.
+73|12 May|S|6|1.51|S21,D073|Moe's Toll. Big Moe demands a price for the road.
+74|13 May|C|3|1.52|D074|Negotiations at the toll. Rania watches Adam.
+75|14 May|C|3|1.53|R075|Rest at the toll shed. Moe's toll men barter food.
+76|15 May|R|4|1.53|D076,R076|Rania passes Adam a hand-drawn route map of the mountain pass.
+77|16 May|R|4|1.54|D077|Moe's demand: fetch fuel from the depot.
+78|17 May|R|4|1.55|D078,K078|Depot: Hollow dormant in tanker trucks.
+79|18 May|S|7|1.56|A06,D079|Pileup Grab: a Hollow lunges from under a bus.
+80|19 May|C|3|1.56|Q10,R080|Quiet day after the fuel run. Eats with Rania.
+81|20 May|R|4|1.57|D081|Rania tells Adam her father's plan.
+82|21 May|R|4|1.58|D082,R082|Moe's old photographs and a fuel ledger.
+83|22 May|H|5|1.59|V083,R083|Toll gang chase when Adam's truck headlights are seen by humans.
+84|23 May|C|3|1.60|R084|Recovery in the garage. Gus makes a repair.
+85|24 May|S|7|1.60|S22,D085|Ledger #3. Trade, steal, or help Rania leave.
+86|25 May|R|4|1.61|D086,R086|Aftermath of the trade. Road status changes.
+87|26 May|C|3|1.62|R087|Calm: first roast meal with Gus's family photo wall.
+88|27 May|R|4|1.63|D088|Highway rest stop story: a bus of choir singers.
+89|28 May|R|4|1.64|D089,Q11|Gas station diary and a postcard.
+90|29 May|H|5|1.64|V090,R090|Night run across the pileup bridge.
+91|30 May|S|6|1.65|TH3,D091|First Plated Hollow: armored, slow, heavy.
+92|31 May|C|3|1.66|R092,Q12|Calm: end of spring. Rest, fish, Quiet Hour.
+93|1 Jun|R|4|1.67|D093,R093|First day of summer. Heat shimmer on the road. Bartered supplies.
+94|2 Jun|R|4|1.67|D094,R094|Abandoned horse trailer. Empty stalls.
+95|3 Jun|S|6|1.68|S23,D095|Leaves Route 9. Gus gives parting advice. A green wall of trees in the distance.
+96|4 Jun|S|6|1.69|S24,D096|Into the Greenwood. First sound of a distant roar.
+97|5 Jun|R|4|1.70|D097,R097|Hunter cabin ruins. First tent pitched.
+98|6 Jun|R|4|1.71|D098|Wren's tracks and a note carved in a tree.
+99|7 Jun|C|3|1.71|R099|Bow practice at a tree trunk. Rafiq fetches arrows.
+100|8 Jun|S|6|1.72|S25,D100,Q13|Day 100. A glimpse of Ember the tiger across a clearing. Adam writes in the journal.
+101|9 Jun|S|7|1.73|A07,D101|The Dark Barn: Residents among sheep.
+102|10 Jun|C|3|1.74|R102|Calm day after the barn. Stew from mutton.
+103|11 Jun|R|4|1.75|D103,R103,K103|Hunts a sheep. Butchery lesson.
+104|12 Jun|R|4|1.75|R104|Field-dressing and fire. Jerky.
+105|13 Jun|H|5|1.76|V105,R105|Ember ambushes the tent at night. Fire repels it.
+106|14 Jun|C|3|1.77|R106,Q14|Quiet day. Adam repairs the tent.
+107|15 Jun|R|4|1.78|D107|A tree stand and a lookout. First view of Marwan Safari Park ruins.
+108|16 Jun|S|6|1.79|S26,R108|Meets Pops Hargrove. He gives Adam the bow.
+109|17 Jun|S|6|1.79|S27,D109|Wren's warning. Pharaoh the lion has taken the east track.
+110|18 Jun|R|4|1.80|D110|Tracking Pharaoh: paw prints, a half-eaten deer.
+111|19 Jun|R|4|1.81|D111,R111|Safari Park ruins: a rusted cage, a keeper's logbook.
+112|20 Jun|H|5|1.82|V112,R112|Pharaoh stalks the camp at dusk. The dog warns first.
+113|21 Jun|C|3|1.83|R113|Calm after the stalk. Pops teaches smoking meat.
+114|22 Jun|S|7|1.83|A08,D114|Pharaoh's Charge: the lion attacks in tall grass.
+115|23 Jun|C|3|1.84|R115|Recovery. Pops tends Adam's wound.
+116|24 Jun|R|4|1.85|R116|Craft the Warm Mantle from the pelt.
+117|25 Jun|R|4|1.86|D117,R117|Wren gives the bounty token and trophy. Mane displayed in shelter.
+118|26 Jun|S|6|1.87|S28,K118,R118|Pharaoh's End: the final hunt at the ravine.
+119|27 Jun|S|6|1.87|S29,D119|Father Anselm's chapel. Hidden food room.
+120|28 Jun|S|7|1.88|S30,D120|Ledger #4. Expose, share, or steal.
+121|29 Jun|H|5|1.89|TH4,V121,R121|First Moth, nocturnal and hard to hear, at the chapel at night.
+122|30 Jun|C|3|1.90|R122,Q15|Calm: the chapel bell remains silent. Meal with Anselm.
+123|1 Jul|R|4|1.91|D123,R123|Forest foraging: berries, mushrooms, herbs.
+124|2 Jul|R|4|1.91|D124|A hunter's lean-to with a diary.
+125|3 Jul|R|4|1.92|D125|Tree camp seen from afar.
+126|4 Jul|S|6|1.93|S31,D126|Finds Milo and Mina in the tree camp.
+127|5 Jul|R|4|1.94|D127,R127|Feeds the twins. Mina hums the Meridian tune.
+128|6 Jul|S|7|1.95|S32,D128|Ledger #5. Take them along, leave them, or bring to Meridian.
+129|7 Jul|C|3|1.96|R129,Q16|Calm. A quiet meal with the twins.
+130|8 Jul|S|6|1.96|S33,D130|Leaves the Greenwood. Pops waves goodbye.
+131|9 Jul|S|6|1.97|S34,D131|Echo-9: a sealed blast door in the hillside, a camera that tracks Adam, a voice on the speaker. The colonel will not open for a stranger. Rafiq whines at the steel.
+132|10 Jul|R|4|1.98|D132,R132,K132|Radar-dish ridge: goat herds, a goatherd's collapsed hut, a hand-cranked field phone that still holds a dial tone. Goat hunt for meat and horn.
+133|11 Jul|R|4|1.99|D133|Missile-silo exterior: faded warnings, a guard post with a duty log that stops mid-sentence, a thermos still half full.
+134|12 Jul|S|6|2.00|S35,R134|Pvt. Danny Cho lets them into the outer corridor and wins Rafiq over with a tennis ball. First real laugh in 134 days.
+135|13 Jul|C|3|2.00|R135|Bunker mess hall: hot meal, a soldier's harmonica, Rafiq's first bunker nap. Journal line: the first night without a window.
+136|14 Jul|R|4|2.01|D136,R136|Supply stores sorted by the colonel's ledger. Adam trades labor for rations and spare filters; Danny shows him the vent map.
+137|15 Jul|S|7|2.02|A09,S36,K137|Danny holds the bunker door while Adam seals the inner hatch. Rafiq will not leave Danny's side until the end.
+138|16 Jul|C|3|2.03|R138|Mourning Danny. Rafiq keeps the ball under his paws; the soldiers share a silence; Adam writes Danny's name on the wall.
+139|17 Jul|R|4|2.04|D139|Barracks: soldiers' letters, a pinned photo of a sister, a locker with a medal wrapped in a sock.
+140|18 Jul|R|4|2.05|D140,R140,Q17|Armory and the colonel's private ledger: forty civilians turned away at the gate, each name written twice.
+141|19 Jul|H|5|2.05|V141,R141|Hollow slip in through a ventilation shaft during the night shift. Adam seals the grate with Rafiq's help, in the dark.
+142|20 Jul|C|3|2.06|R142|Calm: repairs, a hot meal, Dr. Lena tests a water filter. Rafiq limps out of sympathy and demands a belly rub.
+143|21 Jul|R|4|2.07|D143|Radio room: a ghost of Layla's Meridian broadcast, a coded phrase Adam understands; he copies it into the journal.
+144|22 Jul|R|4|2.08|D144,R144|Generator room: Adam repairs the fuel line; the bunker lights hold for the first time in weeks.
+145|23 Jul|R|4|2.09|S37,D145|Dr. Lena Okafor in her lab: whiteboards of equations, a sealed fridge, a note taped to it that says DO NOT OPEN.
+146|24 Jul|S|6|2.09|D146|Dr. Lena asks Adam for help decoding the Helix data cores. Rafiq naps under the server rack and wakes at every beep.
+147|25 Jul|R|4|2.10|D147,R147|First data-core puzzle: sequence the dormancy proteins from lab notebooks scattered across the bunker.
+148|26 Jul|R|4|2.11|D148|Second puzzle: reconstruct the water-system schematic from a torn map and a janitor's work orders.
+149|27 Jul|C|3|2.12|R149|Calm: bunker garden of grow lights; Adam eats the first fresh tomato in months and gives half to Rafiq.
+150|28 Jul|R|4|2.13|D150,R150|Third puzzle and the first Helix email chain: Elias Varga approves an unauthorized water-system test.
+151|29 Jul|H|5|2.14|V151,R151|Alarm triggers on the surface; Hollow gather at the main door by sound. Adam leads them away with a thrown radio.
+152|30 Jul|C|3|2.14|R152|Calm after the alarm. Sealed doors, quiet meals, the colonel plays chess with Danny's empty chair.
+153|31 Jul|R|4|2.15|D153|Lake maps: the southern shore, the fenced northern shore, a note about Habib's boat.
+154|1 Aug|R|4|2.16|D154,R154|Truth fragment 2: the leak was a test that failed. Lena reads it aloud and stops mid-sentence.
+155|2 Aug|R|4|2.17|D155|Hidden room behind the armory: Varga's name on a classified folder and a Helix security badge like Yusuf's.
+156|3 Aug|C|3|2.18|R156|Rafiq's favorite meal: roasted chicken. The bunker cook cries into his apron.
+157|4 Aug|R|4|2.19|D157|The colonel's passkey lifted from his desk for the cold storage; Adam learns what is inside.
+158|5 Aug|R|4|2.19|D158,R158|Locked storeroom: medical supplies, vaccines, and a crate of children's toys the colonel kept.
+159|6 Aug|C|3|2.20|R159|Calm walk on the ridge. Adam and Rafiq share a sunset and a ration bar.
+160|7 Aug|S|6|2.21|S38,D160|Dr. Lena cracks it: a latent form exists, and a full year of seasons clears it. The 365 days are real science.
+161|8 Aug|C|3|2.22|R161,D161|Rafiq's last good days begin: a walk down to Lake Serrat, fresh water, soft grass.
+162|9 Aug|C|3|2.23|R162,Q18|The southern shore: Rafiq swims for the first time in months, shaking water over Adam. Camera stays long.
+163|10 Aug|S|6|2.24|S39,D163|The Last Good Day: a long afternoon by the lake. Habib's boat drifts past, and Rafiq barks at a duck.
+164|11 Aug|R|4|2.24|D164,R164,K164|Habib's dock: fishing lesson, perch and a catfish, Rafiq guarding the bucket.
+165|12 Aug|S|6|2.25|S40,K165|Colonel Ashkani dies defending the bunker's last door; Adam watches through the camera. Dr. Lena survives.
+166|13 Aug|C|3|2.26|R166,D166|Quiet fishing with Rafiq. Habib points to the fenced northern shore and tells what he saw the night of the leak.
+167|14 Aug|R|4|2.27|D167|Lake camp: tent, fire, stars, Rafiq asleep with his head on Adam's boot. Journal line: perfect.
+168|15 Aug|H|5|2.28|A10,V168|A Screamer's Chorus overruns the lake camp. Rafiq throws himself between Adam and the horde and is badly wounded.
+169|16 Aug|C|3|2.29|S41,R169|Adam carries Rafiq to Habib's boathouse. First aid, bandages, water, and a long night of watching his breath.
+170|17 Aug|S|6|2.29|S42,D170|Rafiq's fever. Habib brings herbs and a sad nod. Adam promises: stay with me.
+171|18 Aug|S|6|2.30|S43,R171|The Vigil begins: every system the player learned is now care for the dog. Carry, feed, clean, rest.
+172|19 Aug|C|3|2.31|R172|Rafiq eats a little broth. Adam hums the lullaby, the family one, without knowing he does.
+173|20 Aug|C|3|2.32|R173|A short walk with Rafiq in Adam's arms to the dock. The wind is warm.
+174|21 Aug|C|3|2.33|R174|Rafiq's tail wags once at the sound of Dalia's name. Adam breaks.
+175|22 Aug|C|3|2.34|R175|Rain on the boathouse roof. Adam reads aloud from Dalia's sketchbook captions.
+176|23 Aug|C|3|2.34|R176,D176|Medicine from the bunker: Adam runs back at dawn and returns with antibiotics, Danny's old compass.
+177|24 Aug|C|3|2.35|R177|Rafiq sleeps through the day; Adam fixes the roof and cooks a stew he cannot eat.
+178|25 Aug|C|3|2.36|R178|A good morning: Rafiq stands, drinks, and nudges Adam's hand. Hope returns, cruelly.
+179|26 Aug|C|3|2.37|R179|A relapse. The fever returns and the herbs run out.
+180|27 Aug|C|3|2.38|R180|Adam sits through the night with the collar in his hand.
+181|28 Aug|C|3|2.39|TH5,D181|A Creeper whispers at the camp's edge. Rafiq lifts his head once and growls; Adam holds still and holds him.
+182|29 Aug|C|3|2.40|R182,D182|Rafiq's last walk to the dock, carried. He watches the water for a long time.
+183|30 Aug|S|7|2.40|A11,S44|The Last Command. Rafiq dies. Restraint, long takes, silence, the collar. No gore, no failure state.
+184|31 Aug|S|6|2.41|S45|Adam buries Rafiq on the hill above the lake and leaves Danny's ball in the grave. The collar goes around his wrist.
+185|1 Sep|S|6|2.42|S46|Leaves the lake. The air is already turning toward autumn. The world feels louder.
+186|2 Sep|S|6|2.43|S47,D186|The Empty Bowl: he reaches for the leash. Warnings vanish, loneliness begins. A quiet morning that is too quiet.
+187|3 Sep|C|3|2.44|R187,Q19|First calm day alone. Adam talks aloud to the missing dog. The ritual of the collar is born.
+188|4 Sep|R|4|2.45|D188|Foraging in the valley: apples, mushrooms, a farm with a rusted pump. Without Rafiq the wind sounds like voices.
+189|5 Sep|R|4|2.45|D189,R189|Hollow Meadows approach: abandoned tractors, scarecrows, and a flock of crows he does not dare disturb.
+190|6 Sep|R|4|2.46|D190|Abandoned farm: a kitchen with a calendar frozen on the day the family left; a child's bike.
+191|7 Sep|R|4|2.47|D191,R191|Shed with a dog bowl and a leash. Adam takes the leash and cannot say why.
+192|8 Sep|S|7|2.48|A12,S48|First Night Alone: no dog warnings. Adam must hear every sound himself and almost misses a Resident at the door.
+193|9 Sep|C|3|2.49|R193|Calm morning after. A cold meal, a long Quiet Hour, the journal line: I kept the lamp on.
+194|10 Sep|R|4|2.50|D194,R194|River road: abandoned fishing boats, wild garlic, and a rusted bridge in the distance.
+195|11 Sep|R|4|2.51|D195|A deserted village square with a memorial wall of paper notes. Adam adds one.
+196|12 Sep|R|4|2.51|D196,R196,K196|First solo hunt: a deer in the mist. He tracks by sound and wind, not by scent; the kill is quiet.
+197|13 Sep|C|3|2.52|R197,D197|Rest day: roast venison, radio static, a half-heard Night Watch line he writes down.
+198|14 Sep|S|6|2.53|S49|Leaves the valley. A long road north, Dalia's red scarf tied around the pack strap.
+199|15 Sep|S|6|2.54|S50,D199|Habib's boat across the Alder River. He sings a fisherman's song and does not ask about Rafiq.
+200|16 Sep|R|4|2.55|D200,R200,Q20|Day 200. River fishing from the boat; a catfish too big to hold. Habib laughs for the first time.
+201|17 Sep|R|4|2.56|D201|Fishermen's hut: net repairs, a tide table, a radio dead since the first week.
+202|18 Sep|R|4|2.56|D202|Bridge approach: a wall of cars, a barricade of sofas, a crow flock. Rafiq would have known.
+203|19 Sep|H|5|2.57|V203,R203|River storm: the boat is swept to a sandbank and Adam must swim the last stretch with the pack.
+204|20 Sep|S|7|2.58|A13,D204|The Bridge: Hollow on the bridge. Adam crosses the narrow span, one step at a time, his breath the loudest thing.
+205|21 Sep|C|3|2.59|R205|Rest after the bridge: a fire under the arch, hot tea, his hands finally stop shaking.
+206|22 Sep|R|4|2.60|D206,R206|Far-bank farm: a smokehouse still holding jerky, a goat pen, a well that works.
+207|23 Sep|R|4|2.61|D207,R207|Old mill: a miller's diary, a wheel that turns on its own, flour. First bread in weeks.
+208|24 Sep|S|6|2.62|S51|Crosses into Hollow Meadows for good. A distant whinny.
+209|25 Sep|S|6|2.62|S52,D209|Mara Quinn and her herd. She sees the collar on his wrist and does not say a word.
+210|26 Sep|R|4|2.63|D210,R210|Mara's ranch: stalls, saddles, a grave marker for a dog named Biscuit. She tells Adam about Biscuit.
+211|27 Sep|R|4|2.64|D211|A wild herd in the green valley. Approach with the wind in his face, crouch, stay quiet.
+212|28 Sep|C|3|2.65|R212|Calm. Mara cooks. Adam tells her about Rafiq for the first time.
+213|29 Sep|R|4|2.66|D213,R213|Taming begins: apple, carrot, rope, a long patient hour. The mare steps forward.
+214|30 Sep|S|6|2.67|S53,D214,Q21|Dalia's birthday. Adam writes a letter he cannot send and leaves it under a stone with a wildflower.
+215|1 Oct|C|3|2.68|R215|Gentle trust-building. The mare accepts the saddle. Mara nods.
+216|2 Oct|R|4|2.68|S54,R216|First ride across the meadow. Adam names her Sahar. The wind feels like freedom for the first time.
+217|3 Oct|R|4|2.69|D217,R217|Riding the valley: herd chases, a river ford, a sunset gallop. Hooves are noise; he learns the cost.
+218|4 Oct|H|5|2.70|V218,R218,K218|Predators hunt the horses in the night. Adam defends Sahar with a bow and a torch.
+219|5 Oct|C|3|2.71|R219|Calm. Mara tends Sahar's wound, Adam repairs the fence.
+220|6 Oct|S|6|2.72|S55,R220|Leaves Mara's ranch. She gives him a saddlebag and a name to ask for at the monastery.
+221|7 Oct|S|6|2.73|S56,D221|The Silent Hall: monastery on the hill, absolute silence, one bell. Adam wraps Sahar's hooves in cloth.
+222|8 Oct|R|4|2.74|D222|Cloister: hand-written scripture, a vegetable garden, monks sitting in meditation. No one speaks.
+223|9 Oct|R|4|2.74|D223,R223|Bell tower: the single bell, tied and wrapped. Adam learns why silence matters.
+224|10 Oct|H|5|2.75|V224|A rope snaps and the bell rings. Hollow in the valley turn their heads. The monks do not move.
+225|11 Oct|S|7|2.76|S57,D225|Ledger #6: Tamsin wants out. Brother Silas forbids it. Help her escape or leave her.
+226|12 Oct|S|7|2.77|A14,S58|Silence Broken: the bell rings in the great hall during a sermon. Choice: ring it again to draw the Hollow away, or hide.
+227|13 Oct|C|3|2.78|R227|Calm: the aftermath. Monks sweep, Tamsin packs, Sahar grazes.
+228|14 Oct|R|4|2.79|D228,R228|Cellar: wine barrels, an empty reliquary, and Silas's hidden notebooks about the Sleep.
+229|15 Oct|R|4|2.80|D229|Silas's sermon: silence as salvation. Adam disagrees and says so softly.
+230|16 Oct|S|6|2.81|S59,D230|Leaves the Silent Hall. Tamsin, if saved, hums the Meridian tune at the gate.
+231|17 Oct|S|6|2.81|S60,D231|Rail tunnel approach: a derelict line leading under the mountain. Sahar must stay behind; a parting scene.
+232|18 Oct|R|4|2.82|D232,R232|Handcar depot: oil, a rusted crank, the quiet alternative to a car. Adam repairs it.
+233|19 Oct|R|4|2.83|D233|Derelict station: a stopped clock, a lost-luggage room, a child's mitten.
+234|20 Oct|C|3|2.84|R234|Calm: a quiet night in the station master's office, a map on the wall.
+235|21 Oct|R|4|2.85|R235|Handcar test run: rails hum, wheels are quieter than boots.
+236|22 Oct|R|4|2.86|D236|Tunnel entrance: darkness, drips, a long echo. The flashlight beam is harmless to the blind Hollow.
+237|23 Oct|H|5|2.87|V237|Hollow in the tunnel: a pack clinging to the ceiling. Adam crosses on the handcar with the lantern off.
+238|24 Oct|C|3|2.87|R238|Calm: a ventilation alcove, a meal, bats overhead.
+239|25 Oct|S|7|2.88|A15,S61|Dark Carriage: a Creeper in a rail carriage; Adam must pass on stealth, or flee on the handcar.
+240|26 Oct|C|3|2.89|R240|Rest in a maintenance room. Adam rebuilds his nerves and drinks tea.
+241|27 Oct|H|5|2.90|TH6,V241,R241|The first Brute breaks through a bulkhead door, drawn by the handcar's wheels.
+242|28 Oct|C|3|2.91|R242|Calm after the Brute. A ledge, a long exhale, dripping water.
+243|29 Oct|R|4|2.92|D243|Tunnel exit: the daylight is overwhelming and the lake is beautiful again.
+244|30 Oct|R|4|2.93|D244|Station graffiti: someone writing a message for family; Adam adds his own line.
+245|31 Oct|S|6|2.94|S62,D245|Serrat Facility in view: a campus, a fence, towers, and a pale green glow.
+246|1 Nov|S|6|2.94|S63,D246|Maya Brandt, the whistleblower, meets Adam at the gate. Her father is Walter, and she asks Adam how he died.
+247|2 Nov|R|4|2.95|D247,R247|Facility lobby: staff photos, a fallen coffee mug, IRIS's polite voice asking Adam to wait.
+248|3 Nov|R|4|2.96|D248|Labs: a hundred sleeping chambers, all empty, all labeled.
+249|4 Nov|R|4|2.97|D249,Q22|IRIS speaks again: she was told to erase the leak logs and she refused. She wants Adam to carry them out.
+250|5 Nov|C|3|2.98|R250|Calm: Maya's camp. She plays old voicemail; Adam doesn't answer.
+251|6 Nov|R|4|2.99|D251|Dormancy Ward: the first test subjects, forty sleeping people, and a plaque with Elias Varga's name.
+252|7 Nov|H|5|3.00|V252|IRIS locks the facility to protect the logs; Adam has an hour to move.
+253|8 Nov|C|3|3.00|R253|Calm: the door opens again; IRIS apologizes.
+254|9 Nov|R|4|3.01|D254|Cold room approach: freezing corridors, frozen ID badges.
+255|10 Nov|R|4|3.02|D255,R255|Cold room puzzle: restore power, align the coolant lines.
+256|11 Nov|S|7|3.03|A16,S64|Cold Room: IRIS lockdown, puzzle and escape. Adam finds the leak logs.
+257|12 Nov|R|4|3.04|D257,R257|Elias Varga's office: a shelf of unread books, a framed photo of a young Sofia.
+258|13 Nov|R|4|3.05|D258|Elias's recordings: the test was unauthorized and he knew it.
+259|14 Nov|C|3|3.06|R259|Calm: Maya reads the logs aloud with Adam. Silence for a long time.
+260|15 Nov|S|7|3.07|S65,D260|Ledger #7: destroy or preserve the research. Maya's face tells Adam what she wants.
+261|16 Nov|R|4|3.07|D261|Aftermath: Adam carries the data out in a waterproof case; IRIS's final words.
+262|17 Nov|S|6|3.08|S66|Leaves the lab. Maya says goodbye; she will bring the logs to Meridian herself.
+263|18 Nov|R|4|3.09|D263,R263|Ridge shelter: a ranger's hut with a wood stove and a window. Dark clouds in the west.
+264|19 Nov|R|4|3.10|D264|Storm builds: Adam gathers wood, boards windows, and checks every door.
+265|20 Nov|H|5|3.11|V265|Thunder rolls; the Hollow in the valley wake. A long night of barricading.
+266|21 Nov|C|3|3.12|R266|Calm: the lull before. Adam eats a cold meal and writes the journal.
+267|22 Nov|R|4|3.13|D267,R267|Barricade: nails, boards, and a trap of wire and cans at the door.
+268|23 Nov|H|5|3.14|A17|Storm Night: the siege. Thunder masks steps but not the pounding. Adam defends the hut until dawn.
+269|24 Nov|C|3|3.14|R269|Calm: the aftermath. Sun, rain-soaked boards, a deep sleep.
+270|25 Nov|R|4|3.15|D270|After the storm: the valley is flooded and the roads are gone. A new route appears.
+271|26 Nov|S|6|3.16|S67,D271|Layla names Adam on air: his childhood nickname. Adam drops his spoon.
+272|27 Nov|C|3|3.17|R272|Calm. Adam cannot eat. He listens to the static for hours.
+273|28 Nov|R|4|3.18|D273|Radio hunt: Adam climbs the ridge for a clean signal.
+274|29 Nov|S|6|3.19|S68,D274|Bashir speaks: he reads Adam's name into the roll call. Adam answers into the mic and hears the echo.
+275|30 Nov|R|4|3.20|D275|Frequency: Adam keeps the channel open and learns to whisper into the mic.
+276|1 Dec|S|6|3.21|S69,D276|Mariam's voice: a message tucked into a broadcast. She says only: I am here. He sits down in the snow of static.
+277|2 Dec|C|3|3.21|R277|Calm: he cannot sleep. He cleans the radio, then Rafiq's collar.
+278|3 Dec|R|4|3.22|D278|Signal: a long climb to the highest point; the map reveals Meridian's lights.
+279|4 Dec|S|6|3.23|S70,Q23|Dalia hums the lullaby on air. The family lullaby: The lamp is on in the hall. Adam laughs and cries together.
+280|5 Dec|S|6|3.24|S71,D280|Adam answers the radio: I am coming. Layla promises to keep the gate light on. The Voice is family.
+281|6 Dec|S|6|3.25|S72,D281|Kestrel Pass: Tomas and Sunniva Lund in their hut. They test Adam's boots and decide to guide him.
+282|7 Dec|R|4|3.26|D282,R282|Winter gear: wool, fur, snow goggles, and ice axes. A lesson on layered warmth.
+283|8 Dec|R|4|3.27|D283|Snow trail: markers, cairns, an old climbers' diary.
+284|9 Dec|C|3|3.28|R284|Calm: a hot soup in the hut, Tomas tells a story about a mountain dog.
+285|10 Dec|R|4|3.29|D285,R285|Ice: crampons, a crevasse, a rope team.
+286|11 Dec|H|5|3.29|V286|An avalanche tumbles down the chute. Adam shelters under an overhang while snow roars past.
+287|12 Dec|C|3|3.30|R287|Calm: digging out, Sunniva laughs.
+288|13 Dec|R|4|3.31|D288|Cabin: a frozen kitchen and a photograph of a family at a table.
+289|14 Dec|R|4|3.32|D289,R289,K289|Hunt: a mountain goat on a cliff. A quiet bow shot.
+290|15 Dec|S|6|3.33|S73,K290,R290|Talon the eagle dives on Adam's catch; a duel in the snow. The eagle is a named hunt.
+291|16 Dec|R|4|3.34|D291|Ridge: wind, thin air, a distant bell.
+292|17 Dec|C|3|3.35|R292|Calm: Tomas teaches knots. Adam almost smiles.
+293|18 Dec|R|4|3.36|D293|Cave: frozen bats, a bear skeleton, a hunter's pack.
+294|19 Dec|R|4|3.36|D294|Tracks: wolf? A fox. A crow flock. Adam takes the long way.
+295|20 Dec|H|5|3.37|V295|Whiteout: Adam ties himself to Tomas and follows the rope.
+296|21 Dec|C|3|3.38|R296|Calm: warm tent, rest, a joke about boots.
+297|22 Dec|R|4|3.39|D297|Frozen lake: a perfect circle of ice, a woman's scarf frozen to the surface.
+298|23 Dec|R|4|3.40|D298,R298|Ice fishing: a hole, a line, a perch. Habib's lesson returns.
+299|24 Dec|S|6|3.41|S74,D299|Pops's winter cabin: he is dead in his chair with a note beside him for Adam.
+300|25 Dec|S|6|3.42|S75,Q24|Day 300. Pops's note: Don't stop. The bow stays on the wall. Adam takes it.
+301|26 Dec|H|5|3.43|TH7,V301|The Chorus alpha leads a horde across the pass. Adam and the Lunds hide in a snow cave.
+302|27 Dec|C|3|3.44|R302|Calm: a fire inside the cave. A long silence.
+303|28 Dec|R|4|3.44|D303|Ridge: Sunniva guides Adam along a snow bridge.
+304|29 Dec|R|4|3.45|D304,R304|Rest: the hut, hot water, Tomas's wife needs a poultice.
+305|30 Dec|S|6|3.46|S76,D305|The summit: the whole Alder Basin laid out in snow. Adam sees Meridian's lights.
+306|31 Dec|R|4|3.47|D306|Whitepeak: a ridge of ice, wind, a frozen waterfall.
+307|1 Jan|R|4|3.48|D307|Ice cave: the blue light, a frozen stag.
+308|2 Jan|C|3|3.49|R308|Calm: Adam shares his journal with Sunniva. She reads one line aloud.
+309|3 Jan|R|4|3.50|D309,R309|Slope: a controlled slide, a shouted laugh.
+310|4 Jan|H|5|3.51|V310|Storm builds: the wind rises, the light dims, Adam checks his pack twice.
+311|5 Jan|S|7|3.52|A18,S77|White-out: nearly lethal. Ines Duarte arrives with supplies Layla sent against Council orders.
+312|6 Jan|C|3|3.52|R312|Calm: Ines treats Adam's frostbite, tells him Layla is waiting.
+313|7 Jan|R|4|3.53|D313|Ridge: a narrow trail, a safety rope, a distant fire.
+314|8 Jan|R|4|3.54|D314,R314|Camp: Ines teaches Adam to build a snow trench shelter.
+315|9 Jan|H|5|3.55|V315|Moths in the snow: silent, quick, nocturnal.
+316|10 Jan|C|3|3.56|R316|Calm: warm tea, Ines's laugh.
+317|11 Jan|R|4|3.57|D317|Fox: a white fox in the snow steals a piece of jerky.
+318|12 Jan|R|4|3.58|D318|Trail: a frozen river and a rope bridge.
+319|13 Jan|R|4|3.59|D319|Smoke: a column rising from a valley hut, a survivor's camp.
+320|14 Jan|S|6|3.60|S78,R320|Ines's supplies: letters from Layla, a photograph of Mariam and Dalia, and a note in Dalia's handwriting.
+321|15 Jan|C|3|3.60|R321|Calm: Adam reads the note over and over. He stays awake.
+322|16 Jan|R|4|3.61|D322|Slope: a descent, a stumble, a rescue by Tomas.
+323|17 Jan|R|4|3.62|D323,R323|Hut: a stove, a bed, a smell of coffee.
+324|18 Jan|H|5|3.63|V324|Plated in snow: armored, slow, heavy. Adam lures it onto thin ice.
+325|19 Jan|C|3|3.64|R325|Calm: bandages, a warm meal.
+326|20 Jan|R|4|3.65|D326|Camp: a signal fire, a radio, Bashir's Night Watch.
+327|21 Jan|R|4|3.66|D327,R327,K327|Hunt: a rabbit, a mountain hare, a quiet stew.
+328|22 Jan|S|6|3.67|S79|Tomas's dilemma: Sunniva is ill and he cannot leave. Adam must choose whether to go on without them.
+329|23 Jan|R|4|3.68|D329|Trail: Adam walks alone for the first time in weeks.
+330|24 Jan|C|3|3.69|R330,Q25|Calm: a sunrise, a long exhale, Dalia's drawing in his pocket.
+331|25 Jan|R|4|3.69|D331|Ice: a frozen waterfall and a carved name on the wall: Meridian 34 km.
+332|26 Jan|H|5|3.70|V332|A Brute breaks through the snow bridge; Adam crosses on the other side.
+333|27 Jan|C|3|3.71|R333|Calm: rest, a hot meal, a long sleep.
+334|28 Jan|R|4|3.72|D334|Last climb: wind, snow, a last ridge, and the border below.
+335|29 Jan|S|6|3.73|S80,D335|The Border in sight: a fence, lights, a tower, and a sign: MERIDIAN, 8 KM.
+336|30 Jan|S|6|3.74|S81,D336|Zainab Qadir, the border smuggler, offers a shortcut for a price. She knows the test exists.
+337|31 Jan|R|4|3.75|D337|Culvert: a rusted tunnel under the fence, smugglers' marks on the wall.
+338|1 Feb|R|4|3.76|D338|Checkpoint approach: a long road, barbed wire, a lookout tower.
+339|2 Feb|C|3|3.77|R339|Calm: Zainab cooks eggs. She tells Adam a story about her brother.
+340|3 Feb|S|7|3.77|S82|Ledger #8: take the smuggler's shortcut or face the honest checkpoint.
+341|4 Feb|R|4|3.78|D341|Camp: a shared fire with refugees waiting for the gate.
+342|5 Feb|H|5|3.79|V342|A Hollow stampede at the border fence, drawn by a gunshot.
+343|6 Feb|C|3|3.80|R343|Calm: bandages, quiet talk, a stranger shares bread.
+344|7 Feb|H|5|3.81|A19|The Last Horde follows Adam to the checkpoint. He watches or runs.
+345|8 Feb|C|3|3.82|R345|Calm: the dust settles; guards open the inner gate a crack.
+346|9 Feb|R|4|3.83|D346|Road: the final road, a line of lanterns, a barricade.
+347|10 Feb|R|4|3.84|D347,R347|Fence: a line of ID checks, a medic's tent.
+348|11 Feb|S|6|3.85|S83|Captain Tariq Sayegh tests Adam's honesty with three questions, and Adam answers all three.
+349|12 Feb|C|3|3.86|R349|Calm: a bunk, a bath, a clean shirt.
+350|13 Feb|S|6|3.86|S84,D350|Meridian's outskirts: farms, wind turbines, a school with lights on. Adam's heart is in his throat.
+351|14 Feb|S|6|3.87|S85,D351|The Ledger Hall: Halima Noor opens the Ledger and reads Adam's name.
+352|15 Feb|C|3|3.88|R352|Calm: quarantine bunk, a clean room, a radio.
+353|16 Feb|R|4|3.89|D353|Quarantine: blood draws, questions, a view of the city.
+354|17 Feb|S|6|3.90|S86|Dr. Sofia Varga reveals the 7-day test: the proof that the year is a rule, not a fact.
+355|18 Feb|C|3|3.91|R355|Calm: the results. Adam is clear.
+356|19 Feb|R|4|3.92|D356|Meridian streets: murals, a market, a memorial wall with names Adam recognizes.
+357|20 Feb|S|6|3.93|S87|The Council: Marcus Hale hears Adam's case. Leo and Pepper sit in the back row.
+358|21 Feb|C|3|3.94|R358|Calm: Leo draws a picture of Adam and Rafiq.
+359|22 Feb|R|4|3.95|D359|Radio room: Layla's voice in the next room.
+360|23 Feb|S|6|3.95|S88|Halima reads Adam's journal aloud, day by day, to the Council. Silence.
+361|24 Feb|C|3|3.96|R361|Calm: Adam sits by the gate. Tomorrow.
+362|25 Feb|R|4|3.97|D362|Memorial wall: Adam adds Rafiq's name.
+363|26 Feb|S|6|3.98|S89|The Eve: a last night of waiting. Adam cleans the collar and writes the last page.
+364|27 Feb|C|3|3.99|R364|Calm: a quiet morning, birds, a bell.
+365|28 Feb|S|7|4.00|E01|The Gate. A door opens, a light is on, and Mariam and Dalia are standing there. Layla behind them. Leo and Pepper beside.

@@ -1,0 +1,32 @@
+# P08 - Gridlock (D-3, 00:30, Route 9). GDD section 6, 2:30, T1.
+
+id: P08
+tier: T1
+title: P08_Gridlock
+trigger: day -3
+runtime: 150
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P09
+camera: highway_river_of_cars
+audio: silence_and_breath
+sets: gus_planted
+journal: We're the quiet ones.
+
+fade 0.8 clear
+camera highway_wide
+say narrator: A river of cars, headlights going out one by one. Thousands of people holding their breath.
+camera tow_truck
+say narrator: Gus Kowalski's tow truck passes slowly.
+sound car_radio_whisper
+say radio: Meridian convoy passes Mile 40 at 02:00.
+say dalia: (whisper) Papa, are we the quiet ones?
+say adam: We're the quiet ones.
+sound baby_wails
+sound car_alarm_chirp
+camera highway_turns
+say narrator: The whole highway turns its head.
+wait 2.0
+fade 1.0 black
+flag p08_finished

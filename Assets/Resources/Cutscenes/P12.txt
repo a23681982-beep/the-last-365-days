@@ -1,0 +1,27 @@
+# P12 - Waking (D1, 06:10, Pilgrim Rest Stop). GDD section 6, 2:00 plus the first playable beat.
+
+id: P12
+tier: T1
+title: P12_Waking
+trigger: day 1
+runtime: 120
+interactive: none
+skippable: true
+autoresolve: true
+handoff: S01
+camera: rest_stop_dawn
+audio: wind_and_dog_breath
+sets: prologue_finished, day_one_started, rafiq_with_adam
+journal: Day one. Rafiq's tongue, then grey dawn, then the highway.
+
+fade 1.2 clear
+camera rest_stop_dawn
+say narrator: Blur. Rafiq's tongue. Grey dawn over the Pilgrim Rest Stop.
+camera adam_sits_up
+say narrator: Adam sits up. The wreck of the highway behind him. He touches Rafiq's collar.
+camera van_nearby
+say narrator: A dormant Hollow sleeps in a van nearby. It has not heard him yet.
+say prompt: LISTEN
+wait 2.0
+fade 1.0 black
+flag p12_finished

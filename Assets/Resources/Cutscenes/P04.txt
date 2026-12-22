@@ -1,0 +1,38 @@
+# P04 - The Sleep (D-9 to D-7, Saint Cecilia ER). GDD section 6, 3:00, T1.
+
+id: P04
+tier: T1
+title: P04_TheSleep
+trigger: day -9
+runtime: 180
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P05
+camera: er_wide
+audio: monitors_and_walter_hum
+sets: walter_planted, blind_pupils_seen, amal_planted
+journal: Something is switching off the eyes.
+
+fade 0.8 clear
+camera er_wide
+say narrator: Saint Cecilia Emergency. The beds fill faster than the staff can count them.
+say amal: Take the corridor beds. Paulo, move the monitors.
+camera walter_arrives
+say walter: I'm so tired.
+say narrator: Walter Brandt sits down mid-sentence and does not finish it.
+camera penlight
+say narrator: Adam lifts Walter's eyelid with a penlight. Nothing moves.
+sound flatline_but_alive
+cut
+camera city_montage
+say narrator: Across the city people sleep at bus stops, a baker on sacks of flour, children asleep at their desks.
+sound phone_ring
+say mariam: Dalia's whole class is asleep. Adam, what do I do?
+say amal: Something is switching off the eyes.
+camera walter_blanket
+say narrator: Adam covers Walter with a blanket. Walter hums a lullaby in his sleep.
+sound walter_lullaby
+wait 2.0
+fade 1.2 black
+flag p04_finished

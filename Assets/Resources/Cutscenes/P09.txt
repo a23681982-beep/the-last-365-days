@@ -1,0 +1,28 @@
+# P09 - The Crash (D-3, 01:05). GDD section 6, 2:00, T1.
+# Camera never leaves the interior.
+
+id: P09
+tier: T1
+title: P09_TheCrash
+trigger: day -3
+runtime: 120
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P10
+camera: car_interior
+audio: panic_then_impact
+sets: crash_happened
+
+fade 0.6 clear
+camera car_interior
+say narrator: In the cars around them, the Hollow stir. Someone panics. A bus driver revs.
+sound engine_roar
+say adam: Hold on.
+sound impact
+wait 1.0
+say narrator: Slow motion inside the car. Dalia's sketchbook pages fly like birds. Rafiq pressed against her. Glass dust floating.
+wait 2.0
+cut
+fade 1.2 black
+flag p09_finished

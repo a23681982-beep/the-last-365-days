@@ -166,6 +166,14 @@ if os.path.isfile(cutscene_check):
     if result.returncode != 0:
         fail("cutscene files failed validation (see above)")
 
+day_plan_check = os.path.join(ROOT, "tools", "verify_day_plan.py")
+if os.path.isfile(day_plan_check):
+    result = subprocess.run([sys.executable, day_plan_check], capture_output=True, text=True)
+    for line in result.stdout.strip().splitlines():
+        print("  " + line)
+    if result.returncode != 0:
+        fail("the day plan failed validation (see above)")
+
 # ---- report ------------------------------------------------------------------
 print("Unity version pin : %s" % (version or "unknown"))
 print("Runtime scripts   : %d" % len(runtime_files))

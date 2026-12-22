@@ -98,6 +98,17 @@ One deliberate limit: the player currently draws subtitles and fades, and treats
 `sound` steps as cues for the real cinematic layer. It is a working spine, not a finished
 cutscene renderer.
 
+## The day plan (GDD Appendix B)
+
+`Assets/Resources/Calendar/day_plan.txt` is all 365 days transcribed from Appendix B, one line
+each: `day|date|type|minutes|threat|cutscenes|beats`. `DayPlan.Parse` reads it at runtime and
+`DayPlanLibrary` loads it from Resources.
+
+`tools/verify_day_plan.py` checks the file against the totals the GDD itself publishes in
+Appendix C: 365 days, 1,620 minutes, C 88 / H 34 / R 149 / S 94, minutes by type 264 / 170 /
+596 / 590, every chapter's minutes, day length inside its type's range, and the three rules from
+3.6. If an edit to a day breaks the campaign maths, the ten-second job says so.
+
 ## Calendar and save (GDD 3)
 
 - `DayTypeTable` - the five day types with their real length, clock scale and beat quota, in

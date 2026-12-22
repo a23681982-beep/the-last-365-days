@@ -1,0 +1,37 @@
+# P03 - The Water (flashback, D-10, 02:10, Helix Institute, Lake Serrat). GDD section 6, 2:45, T1.
+
+id: P03
+tier: T1
+title: P03_TheWater
+trigger: day -10
+runtime: 165
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P04
+camera: helix_console
+audio: server_hum_and_lake
+sets: cause_shown, varga_named
+journal: A hundred soldiers will thank us. That is what he said.
+
+fade 0.8 clear
+camera lake_night
+say narrator: Night on Lake Serrat. The northern shore is fenced and lit.
+camera console_blue_light
+say narrator: Dr. Elias Varga works at a console lit by IRIS's blue light.
+say technician: The dormancy agent is not rated for the municipal loop.
+say elias: Proceed. A hundred soldiers will thank us.
+say iris: Dr. Varga, flow is outside tolerance.
+sound valves
+camera river_slick
+say narrator: Pale green foam spreads across the river. On the lake, Habib the fisherman frowns at a glowing slick.
+cut
+camera console_morning
+say narrator: Morning. Varga orders IRIS to delete the logs.
+say iris: I cannot comply.
+sound panel_unplugged
+say narrator: Varga unplugs a wall panel. Not the core.
+camera river_to_city
+wait 2.0
+fade 1.0 black
+flag p03_finished

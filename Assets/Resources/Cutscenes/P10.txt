@@ -1,0 +1,34 @@
+# P10 - The Rescue That Wasn't (D-3, 01:20, Adam's fading POV). GDD section 6, 3:00, T1.
+
+id: P10
+tier: T1
+title: P10_TheRescueThatWasnt
+trigger: day -3
+runtime: 180
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P11
+camera: car_wreck_pov
+audio: muffled_voices_then_ring
+sets: mariam_taken, dalia_taken, rafiq_stayed, tariq_planted
+journal: Stay with him, boy.
+
+fade 1.0 clear
+camera car_wreck_pov
+say narrator: Blurred. Underwater sound. Headlights. Captain Tariq Sayegh's Meridian truck.
+say mariam: My husband. He's in the car.
+say narrator: Tariq presses two fingers to Adam's neck. He looks at the horizon.
+say soldier: Sir, they're coming.
+say narrator: Mariam fights. Two soldiers lift her.
+say dalia: Papa! Rafiq!
+sound rafiq_snarling
+say tariq: (ashamed) Stay with him, boy.
+camera asphalt_pages
+say narrator: Sketchbook pages blow across the asphalt. The convoy lights recede.
+camera rafiq_on_chest
+say narrator: Rafiq rests his head on Adam's chest.
+sound heartbeat_then_ring
+wait 2.0
+fade 1.5 black
+flag p10_finished

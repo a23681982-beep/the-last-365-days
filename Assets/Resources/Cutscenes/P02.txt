@@ -1,0 +1,47 @@
+# P02 - The Living Room (D-4, 21:46, 14 Willow Row). GDD section 6, 3:00, T1.
+# Introduces the family and Rafiq as a unit, and plants the hall lamp.
+
+id: P02
+tier: T1
+title: P02_TheLivingRoom
+trigger: day -4
+runtime: 180
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P03
+camera: living_room_wide
+audio: tv_bars_then_house_creaks
+sets: family_introduced, hall_lamp_planted
+journal: Mariam said now, not first light. We left the hall lamp on.
+
+fade 1.0 clear
+sound tv_colour_bars
+camera living_room_sofa
+say narrator: The bars glow on the television. Mariam sits with Dalia in her lap, still in pyjamas, sketchbook open.
+say dalia: Papa, did the man go to sleep?
+say adam: Yes, habibti.
+sound busy_tone
+say narrator: Adam dials Saint Cecilia. Busy. He dials again.
+sound rafiq_low_growl
+camera window
+say narrator: Rafiq turns his head to the window. Outside, a car horn is cut short.
+wait 2.0
+sound silence_street
+say narrator: The street goes silent.
+cut
+camera living_room_wide
+say mariam: (whisper) Pack the car.
+say adam: First light.
+say mariam: Now.
+camera front_door
+sound slow_footsteps_outside
+say narrator: Adam holds Rafiq's collar tag so it does not clink.
+camera hall_lamp
+say adam: So they know where to find us.
+wait 1.5
+camera adam_face
+sound mariam_shakes_his_arm
+say narrator: Adam stares at the dead television. Mariam shakes his arm. His eyes go distant.
+fade 1.2 black
+flag p02_finished

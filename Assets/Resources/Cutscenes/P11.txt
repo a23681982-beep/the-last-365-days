@@ -1,0 +1,23 @@
+# P11 - Black. GDD section 6, 0:40, T1. No subtitles on the hum.
+
+id: P11
+tier: T1
+title: P11_Black
+trigger: day -3
+runtime: 40
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P12
+audio: drip_panting_hum
+sets: title_shown
+
+fade 0.5 black
+sound drip
+sound dog_panting
+sound dalia_lullaby_hum
+say mariam: (distant) Adam.
+wait 2.0
+title THE LAST 365 DAYS
+wait 3.0
+flag p11_finished
