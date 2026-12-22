@@ -51,6 +51,63 @@ One password reset fixes both.
 | Editor image (route B) | `unityci/editor:ubuntu-6000.3.31f1-webgl-4.0.0` | Pinned so a new image generation cannot change a build silently |
 | Builder action | `game-ci/unity-builder@v6.0.1` | v6 delegates licensing to the game-ci CLI, which has the working Personal path |
 
+## The cutscene data layer (GDD 5)
+
+Cutscenes are data, not code. A scene is a plain text file in `Assets/Resources/Cutscenes/`,
+written in the format below, and the same file is checked in CI without Unity.
+
+```
+id: P01
+tier: T1
+title: P01_BreakingNews
+trigger: day -4
+runtime: 150
+skippable: true
+handoff: P02
+sets: prologue_started, heard_the_rule
+journal: Do not shout. Do not run. Turn off your radios.
+
+fade 1.2 black
+say ziad: Good evening. Authorities in the Alder Basin confirm tonight what many of you have already seen.
+wait 1.0
+camera control_room_glass
+sound chair_squeak
+choice Open the door?
+  option Go -> went_outside
+  option Stay -> stayed_inside
+title THE LAST 365 DAYS
+```
+
+Steps: `say <speaker>: <text>`, `wait <s>`, `fade <s> <black|clear>`, `cut`, `camera <rig>`,
+`sound <id>`, `flag <name>`, `item <id>`, `journal <text>`, `title <text>`,
+`choice <prompt>` with indented `option <label> -> <flag>` lines.
+
+The code behind it:
+
+- `CutsceneDef` - the ScriptableObject matching GDD 5.2 field for field, plus the authored steps.
+- `CutsceneParser` - reads the format, reports errors with line numbers, checks the id scheme and
+  that the tier matches the id (P is always T1, D and R are T3, and so on).
+- `CutscenePlayer` - plays a definition. Skipping is always allowed on a skippable scene and
+  never loses state: flags, items and journal lines still apply (GDD 5.1 rule 2). Drawing is
+  plain IMGUI so it compiles and runs with no Timeline, no Cinemachine and no font assets; the
+  T1 production layer replaces the drawing, not the data or the state rules.
+- `CutsceneLibrary` - loads every file in `Resources/Cutscenes` and keys them by id.
+- `tools/verify_cutscenes.py` - validates the same grammar outside Unity, in the ten-second job.
+
+One deliberate limit: the player currently draws subtitles and fades, and treats `camera` and
+`sound` steps as cues for the real cinematic layer. It is a working spine, not a finished
+cutscene renderer.
+
+## Calendar and save (GDD 3)
+
+- `DayTypeTable` - the five day types with their real length, clock scale and beat quota, in
+  data so nothing hard-codes "a Calm day is 3 minutes".
+- `CampaignCalendar` - the 12 chapters and their day ranges, the seven phase shares, and the
+  GDD 3.6 rules as real validation: no two Hardship days in a row, a Calm day within three days
+  after every Hardship day, at least 10 percent Calm days in every chapter after the first.
+- `SaveState` / `SaveSystem` - one JSON slot per save, plain serialisable data, written to
+  `Application.persistentDataPath`.
+
 ## Adding the game code
 
 Drop the prologue into `Assets/`. Two rules, both enforced by `tools/verify_project.py`:

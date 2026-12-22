@@ -155,6 +155,17 @@ if shader:
 elif shader is None:
     fail("the custom shader must live in Assets/Resources so it ships in the player")
 
+# ---- cutscene data ------------------------------------------------------------
+import subprocess
+
+cutscene_check = os.path.join(ROOT, "tools", "verify_cutscenes.py")
+if os.path.isfile(cutscene_check):
+    result = subprocess.run([sys.executable, cutscene_check], capture_output=True, text=True)
+    for line in result.stdout.strip().splitlines():
+        print("  " + line)
+    if result.returncode != 0:
+        fail("cutscene files failed validation (see above)")
+
 # ---- report ------------------------------------------------------------------
 print("Unity version pin : %s" % (version or "unknown"))
 print("Runtime scripts   : %d" % len(runtime_files))

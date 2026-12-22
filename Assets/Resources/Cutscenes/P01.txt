@@ -1,0 +1,47 @@
+# P01 - Breaking News (D-4, 21:40, Channel 7 studio). GDD section 6, 2:30, T1.
+# The first thing the player learns is that the enemy hears.
+
+id: P01
+tier: T1
+title: P01_BreakingNews
+trigger: day -4
+runtime: 150
+interactive: none
+skippable: true
+autoresolve: true
+handoff: P02
+camera: studio_desk
+audio: room_tone_no_score
+sets: prologue_started, heard_the_rule
+journal: Do not shout. Do not run. Turn off your radios.
+
+fade 1.2 black
+sound static_hiss
+sound on_air_light
+wait 1.5
+fade 1.0 clear
+say ziad: Good evening. Authorities in the Alder Basin confirm tonight what many of you have already seen with your own eyes.
+say ziad: The illness the hospitals called the Sleep was never sleep.
+wait 1.0
+say ziad: Those who fell asleep six days ago are waking.
+say ziad: They do not see. They do not answer. They hear.
+say ziad: If you are listening, do not shout. Do not run. Turn off your radios.
+camera control_room_glass
+wait 2.0
+say producer: (earpiece, whisper) Ziad, don't turn around.
+sound chair_squeak
+say ziad: (whisper) Who's there?
+wait 1.5
+sound clipboard_slides
+cut
+camera ceiling_lights_tumbling
+sound scuffle
+sound mic_thump
+wait 2.0
+sound silence
+camera empty_chair
+say narrator: A silhouette stands in the glass, head tilted, listening.
+cut
+title THE LAST 365 DAYS
+fade 0.8 black
+flag p01_finished
