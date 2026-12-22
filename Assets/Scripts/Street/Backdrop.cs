@@ -55,7 +55,19 @@ namespace TLD
             m.RecalculateBounds();
             mf.sharedMesh = m;
 
+            // Built-in shaders such as Unlit/Texture are stripped from a player build when
+            // nothing references them, so Shader.Find returns null there. Fall back through
+            // the shaders that survive stripping, and never let a missing shader abort the
+            // whole world build.
             Shader unlit = Shader.Find("Unlit/Texture");
+            if (unlit == null) unlit = Shader.Find("Sprites/Default");
+            if (unlit == null) unlit = Shader.Find("Standard");
+            if (unlit == null)
+            {
+                Debug.LogWarning("[TLD] No usable shader for backdrop " + name + "; skipping it.");
+                return go;
+            }
+
             Material mat = new Material(unlit);
             mat.mainTexture = tex;
             mat.color = Color.white;
