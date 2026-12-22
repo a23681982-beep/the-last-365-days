@@ -19,7 +19,7 @@ namespace TLD
         const float Depth = 4.8f;
         const float Height = 2.9f;
 
-        GameObject doorPivot;
+        Transform doorLeaf;
         bool doorOpen = false;
         float doorAngle = 0f;
         Transform player;
@@ -34,125 +34,144 @@ namespace TLD
 
         void BuildRoom()
         {
-            Material wallMat = Solid("HomeWall", new Color(0.62f, 0.60f, 0.55f, 1f), 0.2f);
-            Material floorMat = Solid("HomeFloor", new Color(0.26f, 0.20f, 0.15f, 1f), 0.35f);
-            Material ceilMat = Solid("HomeCeil", new Color(0.50f, 0.49f, 0.47f, 1f), 0.1f);
-            Material woodMat = Solid("HomeWood", new Color(0.30f, 0.21f, 0.14f, 1f), 0.3f);
-            Material fabricMat = Solid("HomeFabric", new Color(0.30f, 0.33f, 0.38f, 1f), 0.1f);
+            // The prologue agent's living room, mated to my doorway. Their spec: door opening
+            // 0.92 x 2.05 in the wall at local Z = -2.10, outside face of that wall at
+            // Z = -2.17, threshold at Y = 0. So the root sits 2.17 m behind the wall plane.
+            float wallPlane = StreetContent.WallZPlus;
+            float rootZ = wallPlane + 2.17f;
 
-            float x0 = RoomX - Width * 0.5f, x1 = RoomX + Width * 0.5f;
-            float z0 = RoomZ - Depth * 0.5f, z1 = RoomZ + Depth * 0.5f;
-
-            // shell: floor, ceiling, back wall and two side walls
-            Slab("Floor", new Vector3(RoomX, 0.02f, RoomZ), new Vector3(Width, 0.04f, Depth), floorMat);
-            Slab("Ceiling", new Vector3(RoomX, Height, RoomZ), new Vector3(Width, 0.05f, Depth), ceilMat);
-            Slab("WallBack", new Vector3(RoomX, Height * 0.5f, z1), new Vector3(Width, Height, 0.12f), wallMat);
-            Slab("WallLeft", new Vector3(x0, Height * 0.5f, RoomZ), new Vector3(0.12f, Height, Depth), wallMat);
-            Slab("WallRight", new Vector3(x1, Height * 0.5f, RoomZ), new Vector3(0.12f, Height, Depth), wallMat);
-
-            // the street wall, built around a door opening so the doorway is a real hole
-            float doorW = 1.0f, doorH = 2.15f;
-            float dx0 = RoomX - doorW * 0.5f, dx1 = RoomX + doorW * 0.5f;
-            Slab("WallFrontL", new Vector3((x0 + dx0) * 0.5f, Height * 0.5f, z0), new Vector3(dx0 - x0, Height, 0.12f), wallMat);
-            Slab("WallFrontR", new Vector3((dx1 + x1) * 0.5f, Height * 0.5f, z0), new Vector3(x1 - dx1, Height, 0.12f), wallMat);
-            Slab("WallFrontTop", new Vector3(RoomX, (doorH + Height) * 0.5f, z0), new Vector3(doorW, Height - doorH, 0.12f), wallMat);
-
-            // frame and a door that swings inward
-            Slab("DoorFrameL", new Vector3(dx0 - 0.04f, doorH * 0.5f, z0), new Vector3(0.08f, doorH, 0.16f), woodMat);
-            Slab("DoorFrameR", new Vector3(dx1 + 0.04f, doorH * 0.5f, z0), new Vector3(0.08f, doorH, 0.16f), woodMat);
-            Slab("DoorFrameTop", new Vector3(RoomX, doorH + 0.04f, z0), new Vector3(doorW + 0.16f, 0.08f, 0.16f), woodMat);
-
-            GameObject pivot = new GameObject("DoorPivot");
-            pivot.transform.position = new Vector3(dx0, 0f, z0);
-            doorPivot = pivot;
-            GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            door.name = "Door";
-            door.transform.SetParent(pivot.transform, false);
-            door.transform.localScale = new Vector3(doorW - 0.04f, doorH - 0.04f, 0.06f);
-            door.transform.localPosition = new Vector3((doorW - 0.04f) * 0.5f, (doorH - 0.04f) * 0.5f, 0f);
-            Renderer dr = door.GetComponent<Renderer>();
-            if (dr != null) dr.sharedMaterial = woodMat;
-            Collider dc = door.GetComponent<Collider>();
-            if (dc != null) Destroy(dc);
-
-            // a lamp in the hall, which is the thing the child's drawing on the fridge shows
-            GameObject lamp = new GameObject("HallLamp");
-            lamp.transform.position = new Vector3(RoomX, Height - 0.25f, RoomZ - Depth * 0.35f);
-            Light l = lamp.AddComponent<Light>();
-            l.type = LightType.Point;
-            l.range = 7f;
-            l.intensity = 1.5f;
-            l.color = new Color(1.0f, 0.82f, 0.62f, 1f);
-            l.shadows = LightShadows.None;
-
-            BuildPlaceholderFurniture(woodMat, fabricMat, z0, z1);
-
-            // the door is opened by walking up to it
-            GameObject trigger = new GameObject("DoorTrigger");
-            trigger.transform.position = new Vector3(RoomX, 1.2f, z0 - 0.9f);
-            BoxCollider bc = trigger.AddComponent<BoxCollider>();
-            bc.size = new Vector3(2.4f, 2.4f, 2.2f);
-            bc.isTrigger = true;
-            DoorSensor sensor = trigger.AddComponent<DoorSensor>();
-            sensor.home = this;
-
-            Debug.Log("[TLD] Home interior built at " + RoomX + "," + RoomZ);
-        }
-
-        /// Placeholder boxes only. The imported set replaces these wholesale.
-        void BuildPlaceholderFurniture(Material wood, Material fabric, float z0, float z1)
-        {
-            Material paper = Solid("HomePaper", new Color(0.78f, 0.76f, 0.70f, 1f), 0.1f);
-
-            // table and two chairs, one of them on its side: someone left in a hurry
-            Slab("Table", new Vector3(RoomX + 1.1f, 0.72f, RoomZ + 0.6f), new Vector3(1.6f, 0.06f, 0.9f), wood);
-            Slab("TableLeg1", new Vector3(RoomX + 0.45f, 0.36f, RoomZ + 0.25f), new Vector3(0.07f, 0.72f, 0.07f), wood);
-            Slab("TableLeg2", new Vector3(RoomX + 1.75f, 0.36f, RoomZ + 0.25f), new Vector3(0.07f, 0.72f, 0.07f), wood);
-            Slab("TableLeg3", new Vector3(RoomX + 0.45f, 0.36f, RoomZ + 0.95f), new Vector3(0.07f, 0.72f, 0.07f), wood);
-            Slab("TableLeg4", new Vector3(RoomX + 1.75f, 0.36f, RoomZ + 0.95f), new Vector3(0.07f, 0.72f, 0.07f), wood);
-
-            Slab("ChairUpright", new Vector3(RoomX + 0.35f, 0.45f, RoomZ + 0.35f), new Vector3(0.45f, 0.05f, 0.45f), wood);
-            Slab("ChairBack", new Vector3(RoomX + 0.35f, 0.72f, RoomZ + 0.16f), new Vector3(0.45f, 0.55f, 0.05f), wood);
-
-            GameObject fallen = Slab("ChairFallen", new Vector3(RoomX - 1.3f, 0.22f, RoomZ + 0.2f), new Vector3(0.45f, 0.05f, 0.45f), wood);
-            fallen.transform.rotation = Quaternion.Euler(0f, 32f, 74f);
-
-            // sofa against the back wall, and a bed pushed into the corner
-            Slab("SofaBase", new Vector3(RoomX - 1.5f, 0.28f, z1 - 0.55f), new Vector3(1.9f, 0.45f, 0.8f), fabric);
-            Slab("SofaBack", new Vector3(RoomX - 1.5f, 0.62f, z1 - 0.95f), new Vector3(1.9f, 0.7f, 0.2f), fabric);
-            Slab("Bed", new Vector3(RoomX + 1.8f, 0.26f, z1 - 0.9f), new Vector3(1.4f, 0.35f, 1.9f), fabric);
-
-            // papers on the floor, and a fridge with a child's drawing stuck to it
-            for (int i = 0; i < 7; i++)
+            GameObject prefab = Resources.Load<GameObject>("Home/living_room_unity");
+            if (prefab != null)
             {
-                GameObject p = Slab("Paper" + i,
-                    new Vector3(RoomX + Random.Range(-2.4f, 2.4f), 0.05f, RoomZ + Random.Range(-1.6f, 1.8f)),
-                    new Vector3(0.21f, 0.004f, 0.29f), paper);
-                p.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                GameObject room = Instantiate(prefab) as GameObject;
+                room.name = "LivingRoom";
+                room.transform.position = new Vector3(RoomX, 0f, rootZ);
+                room.transform.rotation = Quaternion.identity;   // their -Z is the door wall
+                AddColliders(room.transform);
+                ApplyPaintedSurfaces(room);
+                doorLeaf = FindDeep(room.transform, "door_leaf");
+            }
+            else
+            {
+                Debug.LogWarning("[TLD] Living room set missing; falling back to the shell.");
+                BuildFallbackShell();
             }
 
-            Slab("Fridge", new Vector3(RoomX - 2.5f, 0.85f, RoomZ + 1.2f), new Vector3(0.7f, 1.7f, 0.65f),
-                 Solid("FridgeBody", new Color(0.72f, 0.72f, 0.70f, 1f), 0.4f));
-
-            // the drawing: a generated texture of a lamp, a child's hand, on the fridge door
             Texture2D drawing = Resources.Load<Texture2D>("Textures/child_drawing");
             if (drawing != null)
             {
-                GameObject q = Quad("ChildDrawing", new Vector3(RoomX - 2.13f, 1.15f, RoomZ + 1.2f),
-                                    Quaternion.Euler(0f, 90f, 0f), 0.28f, 0.36f);
+                GameObject q = Quad("ChildDrawing", new Vector3(RoomX - 2.58f, 1.35f, rootZ + 0.4f),
+                                    Quaternion.Euler(0f, 90f, 0f), 0.26f, 0.33f);
                 Material m = Solid("DrawingMat", Color.white, 0.1f);
                 m.mainTexture = drawing;
                 Renderer r = q.GetComponent<Renderer>();
                 if (r != null) r.sharedMaterial = m;
             }
+
+            GameObject trigger = new GameObject("DoorTrigger");
+            trigger.transform.position = new Vector3(RoomX, 1.2f, wallPlane - 0.7f);
+            BoxCollider bc = trigger.AddComponent<BoxCollider>();
+            bc.size = new Vector3(2.6f, 2.4f, 2.0f);
+            bc.isTrigger = true;
+            DoorSensor sensor = trigger.AddComponent<DoorSensor>();
+            sensor.home = this;
+
+            Debug.Log("[TLD] Home interior: living room set at " + RoomX + ", outside face " + wallPlane);
+        }
+
+        /// FBX does not carry emission, so the five painted or glowing surfaces get it back
+        /// from the prologue agent's spec.
+        void ApplyPaintedSurfaces(GameObject room)
+        {
+            Renderer[] rs = room.GetComponentsInChildren<Renderer>();
+            for (int i = 0; i < rs.Length; i++)
+            {
+                if (rs[i] == null) continue;
+                Material[] mats = rs[i].sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    if (mats[k] == null) continue;
+                    string n = mats[k].name.ToLowerInvariant();
+                    float e = -1f;
+                    if (n.Contains("wall_plate")) e = 0.90f;
+                    else if (n.Contains("ceiling_plate")) e = 0.65f;
+                    else if (n.Contains("street_outside")) e = 2.40f;
+                    else if (n.Contains("tv_screen")) e = 3.00f;
+                    else if (n.Contains("picture_canvas")) e = 1.00f;
+                    if (e < 0f) continue;
+
+                    Color baseCol = mats[k].color;
+                    Material m = new Material(mats[k]);
+                    m.name = mats[k].name + "_emissive";
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", new Color(baseCol.r * e, baseCol.g * e, baseCol.b * e, 1f));
+                    m.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.None;
+                    mats[k] = m;
+                }
+                rs[i].sharedMaterials = mats;
+            }
+        }
+
+        /// Every number here is the prologue agent's measured bounding box, from their
+        /// collider table, not an eyeball estimate.
+        void AddColliders(Transform root)
+        {
+            Box("ColFloor", root, 0f, -0.03f, 0f, 5.20f, 0.06f, 4.20f);
+            Box("ColCeiling", root, 0f, 2.72f, 0f, 5.20f, 0.05f, 4.20f);
+            Box("ColWallW", root, -2.65f, 1.35f, 0f, 0.10f, 2.70f, 4.20f);
+            Box("ColWallE", root, 2.65f, 1.35f, 0f, 0.10f, 2.70f, 4.20f);
+            Box("ColWallWindow", root, 0f, 1.35f, 2.15f, 5.20f, 2.70f, 0.10f);
+            Box("ColDoorL", root, -1.53f, 1.35f, -2.15f, 2.14f, 2.70f, 0.10f);
+            Box("ColDoorR", root, 1.53f, 1.35f, -2.15f, 2.14f, 2.70f, 0.10f);
+            Box("ColDoorHeader", root, 0f, 2.375f, -2.15f, 0.92f, 0.65f, 0.10f);
+            Box("ColSofa", root, 0f, 0.56f, -1.15f, 2.73f, 1.12f, 0.93f);
+            Box("ColTable", root, 0f, 0.20f, -0.15f, 1.20f, 0.39f, 0.60f);
+            Box("ColTvStand", root, 0f, 0.14f, 1.75f, 0.84f, 0.27f, 0.42f);
+            Box("ColTv", root, 0f, 0.50f, 1.60f, 0.60f, 0.46f, 0.47f);
+            Box("ColArmChair", root, -1.93f, 0.51f, -0.30f, 0.99f, 1.02f, 0.82f);
+            Box("ColLoungeChair", root, 1.92f, 0.58f, -0.30f, 1.19f, 1.17f, 1.01f);
+            Box("ColBookshelf", root, -2.35f, 1.03f, 0.60f, 0.58f, 2.06f, 1.37f);
+            Box("ColCabinet", root, 2.30f, 1.29f, 0.80f, 0.65f, 2.58f, 2.02f);
+        }
+
+        static void Box(string name, Transform root, float x, float y, float z, float sx, float sy, float sz)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = new Vector3(x, y, z);
+            BoxCollider bc = go.AddComponent<BoxCollider>();
+            bc.size = new Vector3(sx, sy, sz);
+        }
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name.ToLowerInvariant().Contains(name)) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform hit = FindDeep(t.GetChild(i), name);
+                if (hit != null) return hit;
+            }
+            return null;
+        }
+
+        void BuildFallbackShell()
+        {
+            Material wallMat = Solid("HomeWall", new Color(0.62f, 0.60f, 0.55f, 1f), 0.2f);
+            float x0 = RoomX - Width * 0.5f, x1 = RoomX + Width * 0.5f;
+            float z0 = RoomZ - Depth * 0.5f, z1 = RoomZ + Depth * 0.5f;
+            Slab("Floor", new Vector3(RoomX, 0.02f, RoomZ), new Vector3(Width, 0.04f, Depth), wallMat);
+            Slab("WallBack", new Vector3(RoomX, Height * 0.5f, z1), new Vector3(Width, Height, 0.12f), wallMat);
+            Slab("WallLeft", new Vector3(x0, Height * 0.5f, RoomZ), new Vector3(0.12f, Height, Depth), wallMat);
+            Slab("WallRight", new Vector3(x1, Height * 0.5f, RoomZ), new Vector3(0.12f, Height, Depth), wallMat);
         }
 
         void Update()
         {
-            if (doorPivot == null) return;
-            float target = doorOpen ? 96f : 0f;
+            if (doorLeaf == null) return;
+            // the leaf's pivot is on the hinge, so this is one rotation about its own Y
+            float target = doorOpen ? -96f : 0f;
             doorAngle = Mathf.Lerp(doorAngle, target, Time.deltaTime * 4f);
-            doorPivot.transform.localRotation = Quaternion.Euler(0f, doorAngle, 0f);
+            doorLeaf.localRotation = Quaternion.Euler(0f, doorAngle, 0f);
         }
 
         public void SetDoorOpen(bool open)
