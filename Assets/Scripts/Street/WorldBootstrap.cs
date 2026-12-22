@@ -131,17 +131,24 @@ namespace TLD
             GameObject street = Instantiate(prefab) as GameObject;
             street.name = "Street";
 
-            // Street.fbx arrives lying on its side: the exporter left the corridor's
-            // length on X but its width on Y and its height on Z, and the joined mesh
-            // carries a baked offset from the object origin it was joined into.
-            // These two lines are measured, not guessed: with them the corridor runs
-            // along X from -39.6 to +39.6, the road surface sits at y=0 and the street
-            // is centred on z=0.
-            street.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
-            street.transform.position = new Vector3(32.05f, 4.51f, 16.5f);
-            street.isStatic = true;
-
+            // Street.fbx does not arrive upright, and which axis its width lands on has
+            // already changed once. So do not assume: measure it, stand it up if its width
+            // is on Y, then put its lowest point on y=0, its length centred on x=0 and its
+            // width centred on z=0. Whatever the exporter did, the street lands on the
+            // ground with the road running down the middle.
             Renderer[] rends = street.GetComponentsInChildren<Renderer>();
+            Bounds b = MeasureBounds(rends);
+            if (b.size.y > b.size.z)
+            {
+                street.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+                b = MeasureBounds(rends);
+            }
+            Vector3 shift = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+            street.transform.position = street.transform.position + shift;
+            street.isStatic = true;
+            Bounds placed = MeasureBounds(rends);
+            Debug.Log("[TLD] Street placed. centre " + placed.center + " size " + placed.size);
+
             MeshCollider mc = street.AddComponent<MeshCollider>();
             MeshFilter mf = (rends.Length > 0 && rends[0] != null) ? rends[0].GetComponent<MeshFilter>() : null;
             if (mf != null && mf.sharedMesh != null && mf.sharedMesh.isReadable)
@@ -151,13 +158,23 @@ namespace TLD
             }
             else
             {
-                // The importer may mark the mesh non-readable, in which case a
-                // MeshCollider cannot be built from it. The road slab carries its own
-                // collider, so the player still stands on something.
                 Destroy(mc);
-                Debug.LogWarning("[TLD] Street mesh is not readable; relying on the road collider for the ground.");
+                Debug.LogWarning("[TLD] Street mesh is not readable; the road slab carries the floor.");
             }
             ApplyStreetMaterials(rends);
+        }
+
+        static Bounds MeasureBounds(Renderer[] rends)
+        {
+            bool first = true;
+            Bounds total = new Bounds(Vector3.zero, Vector3.zero);
+            for (int i = 0; i < rends.Length; i++)
+            {
+                if (rends[i] == null) continue;
+                if (first) { total = rends[i].bounds; first = false; }
+                else total.Encapsulate(rends[i].bounds);
+            }
+            return total;
         }
 
         void ApplyStreetMaterials(Renderer[] rends)
@@ -278,11 +295,16 @@ namespace TLD
             go.name = name;
             go.transform.position = pos;
             go.transform.localScale = size;
-            // The road and the pavements keep their box collider: they are the floor
-            // the character actually stands on, and they do not depend on the street
-            // mesh being readable.
+            // The road and the pavements are the floor the character stands on, so their
+            // collider is created explicitly and never depends on the street mesh being
+            // readable or on the primitive shipping one.
+            bool isFloor = (name == "RoadSurface") || name.StartsWith("Pavement");
             Collider c = go.GetComponent<Collider>();
-            if (c != null && name != "RoadSurface" && !name.StartsWith("Pavement"))
+            if (isFloor)
+            {
+                if (c == null) go.AddComponent<BoxCollider>();
+            }
+            else if (c != null)
             {
                 Destroy(c);
             }
