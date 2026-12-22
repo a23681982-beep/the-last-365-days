@@ -113,7 +113,7 @@ namespace TLD
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.70f, 0.45f, 1f);
-            sun.intensity = 2.35f;
+            sun.intensity = 0.95f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
@@ -403,19 +403,27 @@ namespace TLD
                 {
                     Material src = mats[m];
                     Texture tex = src != null ? src.mainTexture : null;
-                    Color c = new Color(0.52f, 0.44f, 0.38f, 1f);
-                    if (src != null && src.HasProperty("_Color"))
+                    // No texture ships with the character, so give each slot a distinct
+                    // mid-tone: skin, jacket, trousers, shoes, hair.
+                    Color[] palette = new Color[]
                     {
-                        Color sc = src.color;
-                        if (sc.maxColorComponent < 0.95f) c = sc;
-                    }
+                        new Color(0.38f, 0.27f, 0.21f, 1f),
+                        new Color(0.10f, 0.11f, 0.15f, 1f),
+                        new Color(0.16f, 0.16f, 0.18f, 1f),
+                        new Color(0.10f, 0.09f, 0.09f, 1f),
+                        new Color(0.12f, 0.10f, 0.09f, 1f)
+                    };
+                    Color c = palette[(i + m) % palette.Length];
                     Material dst = new Material(std);
                     dst.name = src != null ? src.name : "Adam_" + i + "_" + m;
                     if (tex != null) dst.mainTexture = tex;
                     if (dst.HasProperty("_Color")) dst.SetColor("_Color", c);
-                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.15f);
+                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.12f);
+                    if (dst.HasProperty("_EmissionColor")) dst.SetColor("_EmissionColor", Color.black);
+                    dst.DisableKeyword("_EMISSION");
                     mats[m] = dst;
-                    Debug.Log("[TLD] Char mat " + i + "." + m + " tex " + (tex != null ? tex.name : "none"));
+                    Debug.Log("[TLD] Char mat " + i + "." + m + " shader " + dst.shader.name + " colour " + c +
+                              " emission " + (dst.HasProperty("_EmissionColor") ? dst.GetColor("_EmissionColor").ToString() : "n/a"));
                 }
                 rends[i].sharedMaterials = mats;
             }
@@ -450,6 +458,7 @@ namespace TLD
                 camGo.AddComponent<AudioListener>();
             }
             cam.clearFlags = CameraClearFlags.Skybox;
+            cam.backgroundColor = new Color(0.06f, 0.08f, 0.13f, 1f);
             cam.fieldOfView = 60f;
             cam.nearClipPlane = 0.08f;
             cam.farClipPlane = 400f;
@@ -465,11 +474,11 @@ namespace TLD
             if (cam == null) return;
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
-            fx.exposure = 0.82f;
-            fx.contrast = 1.22f;
+            fx.exposure = 0.70f;
+            fx.contrast = 1.20f;
             fx.saturation = 0.94f;
-            fx.bloomIntensity = 0.45f;
-            fx.bloomThreshold = 0.88f;
+            fx.bloomIntensity = 0.18f;
+            fx.bloomThreshold = 1.0f;
             fx.vignette = 0.55f;
             fx.grain = 0.045f;
             fx.fogStart = 7f;
