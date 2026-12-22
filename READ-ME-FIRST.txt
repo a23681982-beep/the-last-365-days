@@ -1,14 +1,14 @@
-THE LAST 365 DAYS - M4 vertical slice (Windows x64)
+THE LAST 365 DAYS - M4 vertical slice, Windows 64-bit
 
-Download this branch as a zip, unzip anywhere, run TheLast365Days.exe.
+Run TL365.exe. No installer, no dependencies; the whole thing is this folder.
 
-One Story day of the game: six minutes from dawn to night, on a street you
-can walk down and into a home, with a Resident at the door and a night
-attack that reacts to whether you move or stand still.
+Controls: WASD to move, mouse to look, Shift to run, E to take the scarf in the
+hall, Space or Escape to skip a sting. -tldPhase 0..6 on the command line pins the
+day clock to dawn, morning, afternoon, dusk, evening, night, deep night.
 
-Controls: WASD to move, mouse to look, Shift to run.
-Top left: fps, and the day clock with the current phase.
-The day is a 360 second clock. When it ends, the slice ends.
+This build is from commit f3183ea. It is the M4 day: dawn to night on Willow Row,
+the home you can walk into, the crowd, the night attack.
 
-This is a vertical slice, not a finished game. Play it and tell us what is
-wrong with it.
+Known faults, not hidden: Adam's materials are still wrong (he reads pale), there
+are no cars yet, the crowd is not the running crowd the prologue needs, and the
+interior lighting is too hard - ceiling light blown out, walls black.
