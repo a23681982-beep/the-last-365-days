@@ -363,8 +363,13 @@ namespace TLD
                 // A hard cap, not a one-way switch: when the crowd is over budget the pass
                 // also takes animation away as it comes round, so the street settles at the
                 // number the card can pay for instead of climbing past it.
-                if (want && hotCount >= Budget && !animOn[i]) want = false;
-                else if (want && animOn[i] && hotCount > Budget) want = false;
+                // The first pass only applies the bands; the cap acts on later passes, when
+                // the count reflects bodies actually inside the band rather than all 200.
+                if (didFullPass)
+                {
+                    if (want && hotCount >= Budget && !animOn[i]) want = false;
+                    else if (want && animOn[i] && hotCount > Budget) want = false;
+                }
                 if (want != animOn[i])
                 {
                     animOn[i] = want;
