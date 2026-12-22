@@ -59,11 +59,13 @@ if workflow and version:
 
 # ---- licensing route ----------------------------------------------------------
 if workflow:
-    if re.search(r"secrets\.UNITY_LICENSE|^\s*UNITY_LICENSE:", workflow, re.MULTILINE):
-        fail("workflow references UNITY_LICENSE: the .ulf route is broken on Unity 6, "
-             "the personal (email + password) route is the one that works")
-    if "UNITY_EMAIL" not in workflow or "UNITY_PASSWORD" not in workflow:
-        fail("workflow must pass UNITY_EMAIL and UNITY_PASSWORD to the build step")
+    # The email and password route was tried on the runner and Unity refused it
+    # ("Unity rejected the account credentials, or wants a second factor"), so the
+    # licence file is the route that has to be there. A workflow with no licence
+    # source at all cannot activate a seat and is a real failure.
+    if not re.search(r"secrets\.UNITY_LICENSE", workflow):
+        fail("workflow does not pass UNITY_LICENSE: a Personal seat will not activate "
+             "from the runner without the licence file")
 
 # ---- package manifest ---------------------------------------------------------
 manifest_text = require("Packages/manifest.json")
