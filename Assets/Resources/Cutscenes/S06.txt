@@ -1,0 +1,33 @@
+# S06 - Leaving Willow Row (D14, the footbridge). GDD Appendix A, T2.
+
+id: S06
+tier: T2
+title: S06_LeavingWillowRow
+trigger: day 14
+runtime: 80
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day14_gameplay
+camera: footbridge
+audio: wind_and_water
+sets: left_willow_row, house_photo_taken
+journal: Fourteen days. One photograph of the house and the lamp in the window.
+
+fade 0.8 clear
+camera street_looking_back
+say narrator: The street where Adam grew up, seen from the end of it.
+say narrator: The hall lamp is still on in the window of fourteen Willow Row. Nobody has turned it off.
+camera footbridge
+say adam: (quiet) If they come back, they will see it.
+say sparrow: They are not coming back.
+say adam: Then it is for me.
+sound camera_shutter
+camera photograph
+say narrator: One photograph. The house, the lamp, the street, and a dog sitting in the middle of the road looking at him.
+item photo_of_the_house
+wait 1.5
+camera far_bank
+say narrator: Across the footbridge the road turns south, toward Relay Hill.
+fade 1.2 black
+flag s06_finished

@@ -1,0 +1,36 @@
+# S04 - The Day-Count Wall (D9, new shelter). GDD Appendix A, T2.
+# Window Night: the first siege at a shelter the player helped choose.
+
+id: S04
+tier: T2
+title: S04_TheDayCountWall
+trigger: day 9
+runtime: 85
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day9_gameplay
+camera: shelter_window
+audio: glass_creak_and_breath
+sets: first_siege_survived, day_count_wall_started
+journal: Nine days. We marked the wall and did not make a sound.
+
+fade 0.8 clear
+camera shelter_window
+say narrator: A ground-floor window, a table on its side, a mattress against the frame.
+say sparrow: If the glass goes, we go out the back. Not before.
+say adam: And if they hear us?
+say sparrow: Then they hear us. That is why we do not talk.
+sound glass_creaks
+wait 2.0
+camera through_glass
+say narrator: Three of them outside, heads tilted, turning at nothing.
+sound hollow_step_close
+wait 2.5
+say narrator: Rafiq's breath fogs the corner of the glass. Adam puts his hand over the dog's muzzle, gently.
+wait 2.0
+camera wall_marks
+say narrator: When they are gone, Sparrow takes a nail and scratches a line on the wall. Then eight more.
+say sparrow: Nine. Write it down somewhere else too. In case the wall does not last.
+fade 1.0 black
+flag s04_finished

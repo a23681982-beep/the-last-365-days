@@ -1,0 +1,33 @@
+# S11 - Down the Hill (D35, Relay Hill). GDD Appendix A, T2. Chapter 3 closes.
+
+id: S11
+tier: T2
+title: S11_DownTheHill
+trigger: day 35
+runtime: 80
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day35_gameplay
+camera: hill_road
+audio: wind_and_footsteps
+sets: karim_farewell, helix_badge_lead, hospital_lead
+journal: Karim said Yusuf wore a Helix badge. Saint Cecilia is the next place that knows my name.
+
+fade 0.8 clear
+camera hill_road
+say karim: The road down is easier than the road up. That is the only kindness this place has left.
+say adam: You are not coming.
+say karim: I am too old to be quiet for that long.
+wait 1.5
+camera karim_hands
+say narrator: Karim turns something over in his hand. A staff badge, green and white, the paint worn to metal.
+say karim: Yusuf wore one of these. Helix Institute. He never said what he did there.
+say adam: Saint Cecilia is south. That is where I worked. That is where they will look for me.
+say karim: Then go south, and do not ring any bells on the way.
+item helix_staff_badge
+wait 1.5
+camera road_south
+say narrator: Adam walks down. Rafiq does not look back. Karim does.
+fade 1.2 black
+flag s11_finished

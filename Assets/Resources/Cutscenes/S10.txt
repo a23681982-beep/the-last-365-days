@@ -1,0 +1,30 @@
+# S10 - After the Swarm (D26, Relay Hill tower). GDD Appendix A, T2. Set piece aftermath.
+
+id: S10
+tier: T2
+title: S10_AfterTheSwarm
+trigger: day 26
+runtime: 90
+interactive: choice
+skippable: true
+autoresolve: true
+handoff: day26_gameplay
+camera: tower_base
+audio: wind_and_distant_cries
+sets: tower_swarm_survived
+
+fade 0.8 clear
+camera tower_base
+say narrator: The transmitter is still warm. So is the horde it called.
+sound distant_cries
+say karim: It will keep calling them as long as it has power. We can cut it or we can run.
+say adam: If we cut it, she cannot hear us either.
+say karim: Then decide, and decide now.
+cut
+choice Cut the transmitter or hold the tower?
+  option Cut it and run -> tower_cut
+  option Hold the tower -> tower_held
+camera tower_base
+say narrator: Either way, by dark the tower is quiet and Relay Hill belongs to the ones who hear.
+fade 1.2 black
+flag s10_finished

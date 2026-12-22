@@ -1,0 +1,33 @@
+# S08 - The Password (D24, Karim's hut). GDD Appendix A, T2.
+
+id: S08
+tier: T2
+title: S08_ThePassword
+trigger: day 24
+runtime: 80
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day24_gameplay
+camera: hut_door
+audio: bolts_and_low_voice
+sets: karim_met, password_spoken
+journal: A man behind a door asked me for the lamp phrase. I said it and he opened.
+
+fade 0.8 clear
+camera hut_door
+say narrator: A hut at the foot of Relay Hill. Bolted from the inside. An antenna wire hums above it.
+sound bolts
+say karim: (through the door) That is close enough.
+say adam: I am not here to hurt you.
+say karim: Everybody says that. Say the words.
+say adam: What words?
+say karim: You know the words or you do not. Say them.
+wait 1.5
+say adam: The lamp is on in the hall.
+sound bolt_slides
+camera door_open
+say narrator: The door opens on a man with a radio headset around his neck and a rifle he does not raise.
+say karim: Took you long enough, Adam.
+fade 1.0 black
+flag s08_finished

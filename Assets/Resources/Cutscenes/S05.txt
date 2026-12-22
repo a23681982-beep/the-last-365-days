@@ -1,0 +1,30 @@
+# S05 - The Ration (D12, shelter). GDD Appendix A, T2. Ledger #1.
+# The first real decision: Sparrow is starving. Share, or refuse.
+
+id: S05
+tier: T2
+title: S05_TheRation
+trigger: day 12
+runtime: 90
+interactive: choice
+skippable: true
+autoresolve: true
+handoff: day12_gameplay
+camera: shelter_table
+audio: quiet_room_and_tin
+sets: ledger_one_opened
+
+fade 0.8 clear
+camera shelter_table
+say narrator: One tin between three of them, and a dog who has already eaten.
+say sparrow: I'm not asking. I'm telling you I'm hungry.
+say adam: (to himself) Two days of food. Three mouths.
+say narrator: Rafiq watches Adam's hands, not the tin.
+cut
+choice What does Adam do with the tin?
+  option Share it with her -> ration_shared
+  option Keep it for himself and Rafiq -> ration_refused
+camera shelter_table
+say narrator: The tin is opened either way. What changes is who is still here in the morning.
+fade 1.0 black
+flag s05_finished

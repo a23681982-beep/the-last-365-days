@@ -1,0 +1,30 @@
+# S09 - The Portable Radio (D25, Karim's hut). GDD Appendix A, T2.
+
+id: S09
+tier: T2
+title: S09_ThePortableRadio
+trigger: day 25
+runtime: 85
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day25_gameplay
+camera: hut_interior
+audio: radio_hum_and_kettle
+sets: karim_story_heard, portable_radio_gained
+journal: Karim talked to Layla for weeks through that tower. He gave me the portable set.
+
+fade 0.8 clear
+camera hut_interior
+say narrator: Inside, a wall of notes, a kettle, and a radio tuned to a band with nothing on it.
+say karim: I heard her every night for three weeks. Same words, same order. The lamp is on in the hall.
+say adam: Why would she keep saying it?
+say karim: Because someone she loves is out here and she does not know where.
+wait 1.5
+camera portable_radio
+say karim: Take the portable. It is weak, but it will find the tower if you are close enough.
+say adam: What do you want for it?
+say karim: (quiet) If you get there, tell her a man on Relay Hill listened every night.
+item portable_radio
+fade 1.0 black
+flag s09_finished

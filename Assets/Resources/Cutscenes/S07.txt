@@ -1,0 +1,35 @@
+# S07 - The Signal (D15, Relay Hill road). GDD Appendix A, T1 landmark.
+# The first time Layla's voice comes back.
+
+id: S07
+tier: T1
+title: S07_TheSignal
+trigger: day 15
+runtime: 95
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day15_gameplay
+camera: roadside_radio
+audio: static_then_voice
+sets: heard_layla_broadcast, lamp_phrase_known
+journal: The lamp is on in the hall. She said it like she knew I was listening.
+
+fade 0.8 clear
+camera roadside_radio
+say narrator: A roadside radio, dead for two weeks, finds a band in the static.
+sound static
+say narrator: Adam stops walking. Rafiq stops with him.
+wait 1.5
+say layla: (through static) ...and if anyone is on the south road, Meridian hears you. Say your name once. Say it quiet.
+say layla: (through static) This is Layla. The lamp is on in the hall.
+camera adam_face
+say narrator: Adam does not move. His hand is on the radio and it is shaking.
+say adam: (barely) Layla.
+sound static_closes
+say narrator: The signal folds back into hiss. He stands in the road holding a radio that has gone quiet.
+wait 2.0
+say sparrow: (behind him) You know her.
+say adam: She is my sister.
+fade 1.0 black
+flag s07_finished
