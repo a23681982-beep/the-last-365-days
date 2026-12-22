@@ -141,7 +141,7 @@ namespace TLD
             // along X from -39.6 to +39.6, the road surface sits at y=0 and the street
             // is centred on z=0.
             street.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            street.transform.position = new Vector3(32.05f, 4.51f, 16.5f);
+            street.transform.position = new Vector3(32.05f, -4.49f, 16.5f);
             street.isStatic = true;
 
             Renderer[] rends = street.GetComponentsInChildren<Renderer>();
@@ -427,8 +427,8 @@ namespace TLD
                 Collider pc = adam.GetComponent<Collider>();
                 if (pc != null) Destroy(pc);
             }
-            adam.transform.position = new Vector3(-26f, 0.2f, 16.5f);
-            adam.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            adam.transform.position = new Vector3(-26f, 0.2f, -6f);
+            adam.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
 
             CharacterController cc = adam.AddComponent<CharacterController>();
             cc.height = 1.75f;
