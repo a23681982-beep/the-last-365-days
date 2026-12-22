@@ -39,6 +39,7 @@ namespace TLD
             mgr.Init(Count);
 
             var clipsByBody = new Dictionary<string, AnimationClip[]>();
+            var variantCache = new Dictionary<string, Material[]>();
 
             for (int i = 0; i < Count; i++)
             {
@@ -64,11 +65,54 @@ namespace TLD
                     }
                 }
 
+                ApplyVariant(go, i / near.Length, variantCache);
+
                 mgr.SetBody(i, go, goFar);
                 Place(mgr, i, go, goFar, go.transform, nearPrefab.name, clipsByBody);
             }
 
             Debug.Log("[TLD] Crowd: " + Count + " people from " + near.Length + " library bodies. Near " + NearBand + " m, far " + FarBand + " m.");
+        }
+
+        // Four clothing variants per body, so eight scanned people become thirty-two
+        // looks. Skin, face and hair are left alone; only the cloth is shifted.
+        static readonly Color[] TintVariants =
+        {
+            new Color(1f, 1f, 1f, 1f),
+            new Color(0.72f, 0.78f, 0.95f, 1f),
+            new Color(0.92f, 0.74f, 0.58f, 1f),
+            new Color(0.62f, 0.64f, 0.66f, 1f)
+        };
+
+        static void ApplyVariant(GameObject go, int variant, Dictionary<string, Material[]> cache)
+        {
+            int v = variant % TintVariants.Length;
+            if (v == 0) return;
+            Renderer[] rs = go.GetComponentsInChildren<Renderer>();
+            Color tint = TintVariants[v];
+            for (int r = 0; r < rs.Length; r++)
+            {
+                if (rs[r] == null) continue;
+                Material[] src = rs[r].sharedMaterials;
+                string key = rs[r].name + "#" + v;
+                Material[] copy;
+                if (!cache.TryGetValue(key, out copy))
+                {
+                    copy = new Material[src.Length];
+                    for (int k = 0; k < src.Length; k++)
+                    {
+                        if (src[k] == null) continue;
+                        string n = src[k].name.ToLowerInvariant();
+                        if (n.Contains("skin") || n.Contains("face") || n.Contains("hair")) { copy[k] = src[k]; continue; }
+                        Material m = new Material(src[k]);
+                        m.name = src[k].name + "_v" + v;
+                        m.color = new Color(src[k].color.r * tint.r, src[k].color.g * tint.g, src[k].color.b * tint.b, 1f);
+                        copy[k] = m;
+                    }
+                    cache[key] = copy;
+                }
+                rs[r].sharedMaterials = copy;
+            }
         }
 
         // ------------------------------------------------------------------ placement
