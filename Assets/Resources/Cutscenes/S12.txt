@@ -1,0 +1,31 @@
+# S12 - Back Where It Started (D36, Saint Cecilia Hospital). GDD Appendix A, T2.
+
+id: S12
+tier: T2
+title: S12_BackWhereItStarted
+trigger: day 36
+runtime: 85
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day36_gameplay
+camera: hospital_approach
+audio: wind_vultures_ambulances
+sets: at_saint_cecilia, mariam_photo_found
+journal: My locker still had her photograph in it. I put it in my coat.
+
+fade 0.8 clear
+camera hospital_approach
+say narrator: Saint Cecilia Hospital. The ambulance bay is a graveyard of white vans, and the vultures have found it.
+sound vultures
+say adam: (to Rafiq) I worked here eleven years.
+camera locker_row
+say narrator: The staff lockers are open, emptied, or both. His is the third from the end.
+sound locker_opens
+camera photo
+say narrator: A photograph, curled at one corner. Mariam, laughing at something outside the frame.
+item mariam_photo
+wait 1.5
+say adam: (quiet) All right. Now I know what I am doing here.
+fade 1.0 black
+flag s12_finished

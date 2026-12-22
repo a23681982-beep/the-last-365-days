@@ -1,0 +1,32 @@
+# S13 - Knock Knock (D38, Saint Cecilia basement). GDD Appendix A, T2 landmark.
+
+id: S13
+tier: T2
+title: S13_KnockKnock
+trigger: day 38
+runtime: 85
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day38_gameplay
+camera: basement_pipes
+audio: pipe_taps
+sets: amal_found_alive, morse_answered
+journal: Someone tapped back. Three short, three long, three short.
+
+fade 0.8 clear
+camera basement_pipes
+say narrator: In the basement corridor, the pipes ring. Three short, three long, three short.
+sound pipe_taps
+say adam: (to himself) That is not the building settling.
+say narrator: Adam takes a spanner and answers on the pipe. Three short. Three long. Three short.
+sound spanner_taps
+wait 2.0
+camera pipe_again
+say narrator: The reply comes back slower, and it is not Morse. It is a rhythm. Someone counting.
+say amal: (through the wall, faint) Say something that is not a tap.
+say adam: Amal? It is Adam. Adam Farouk.
+wait 1.5
+say amal: (through the wall) Adam. God. Get down here. Quietly.
+fade 1.0 black
+flag s13_finished

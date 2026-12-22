@@ -1,0 +1,33 @@
+# S14 - The Basement (D43, Saint Cecilia basement). GDD Appendix A, T2.
+# First Truth fragment: Helix, Lake Serrat, Hibernate.
+
+id: S14
+tier: T2
+title: S14_TheBasement
+trigger: day 43
+runtime: 95
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day43_gameplay
+camera: basement_room
+audio: generator_hum
+sets: amal_and_paulo_met, truth_fragment_1
+journal: Helix. Lake Serrat. Hibernate. Amal says the water did this.
+
+fade 0.8 clear
+camera basement_room
+say narrator: A basement ward lit by a generator. Two cots. A wall of notes in the same handwriting as Karim's.
+say amal: Paulo, close it. Slowly.
+say paulo: (closing the door) Slowly. Yes. I know.
+camera amal_face
+say amal: Three things. Helix Institute. Lake Serrat. A word on a file: Hibernate.
+say adam: Hibernate.
+say amal: It was a dormancy agent. For soldiers. It was never meant to reach the water.
+wait 1.5
+say adam: The water.
+say amal: The northern shore. Ten days before the hospital filled. Somebody opened a valve.
+camera notes_wall
+say narrator: Adam looks at the wall of notes and understands that he has been walking toward this room since the first night.
+fade 1.2 black
+flag s14_finished

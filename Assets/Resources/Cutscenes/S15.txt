@@ -1,0 +1,32 @@
+# S15 - The Bite (D52, Saint Cecilia). GDD Appendix A, T2. Ledger #2.
+
+id: S15
+tier: T2
+title: S15_TheBite
+trigger: day 52
+runtime: 95
+interactive: choice
+skippable: true
+autoresolve: true
+handoff: day52_gameplay
+camera: basement_corridor
+audio: low_breathing
+sets: ledger_two_opened
+
+fade 0.8 clear
+camera basement_corridor
+say narrator: Paulo's sleeve is dark to the elbow and he has stopped hiding it.
+say paulo: It is a bite. Before you ask.
+say amal: How long.
+say paulo: Two days. I have been counting.
+wait 1.5
+say amal: (to Adam) You are the one with the door. Whatever you decide, decide it now.
+cut
+choice What happens to Paulo?
+  option Carry him with us -> paulo_carried
+  option Seal him in the ward -> paulo_sealed
+  option End it quietly -> paulo_released
+camera basement_corridor
+say narrator: The generator keeps its even note. Nobody in the room looks at anybody.
+fade 1.2 black
+flag s15_finished
