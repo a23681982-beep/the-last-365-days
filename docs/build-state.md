@@ -39,3 +39,30 @@ Build Automation is connected to UVCS but no build target exists yet, so no buil
   `20067694146167@cloud` as a23681982@gmail.com. `cm configure --workingmode=SSOWorkingMode
   --server=20067694146167@cloud --username=<email> --token=<token>` re-applies it if it lapses.
 - Workspace at `/workspace/uvcs-ws/The Last 365 Days/the-last-365-days@20067694146167@unity`.
+
+## Build 1 result (2026-12-22 03:18 EET)
+
+Build #1 on Default WebGL failed. Not a licence, credential, machine or compile problem: the C# compiled clean. The log says
+
+    ERROR: There were no scenes configured to build! Please add a scene to the build using the Build Settings window of the Unity Editor.
+
+The repo had no `.unity` scene and no `ProjectSettings/EditorBuildSettings.asset`, and Build Automation ran without a build method, so it fell back to a default build with an empty scene list and produced no WebGL output.
+
+Fix committed locally (not yet pushed to UVCS):
+
+- `Assets/Editor/BuildScript.cs` gains `PerformBuild()`, the static entry point Build Automation auto-detects, choosing the target from `-buildTarget` and defaulting to WebGL.
+- The build aborts with a clear error if no scene exists, instead of producing an empty player.
+- `EnsureScene()` already generates `Assets/Scenes/Main.unity` from `BootScene.Build()` and registers it in `EditorBuildSettings` when the editor script runs.
+
+Blocker: the UVCS command-line client lost its saved login and its device-code flow needs a browser approval while the CLI waits, which this runtime cannot hold open across calls. The push needs a fresh UVCS token (or a re-run of `cm configure` with one).
+
+## Next milestone after a green build: rendering
+
+Requested by Ahmed at 03:29: lighting, shaders, effects, colours and shadows so the sets look realistic. Plan, in order:
+
+1. Move the project to URP. WebGL cannot run HDRP.
+2. Per-set lighting rig: key light with real shadow casting, fill light, and a warm practical where the set has a lamp.
+3. Post-processing on the camera: bloom, a light colour grade, and ambient occlusion if the WebGL budget allows.
+4. Environment FBX assets will arrive with no meaningful material values. They need setting by hand or by a script that reads a material list.
+
+None of this starts until the WebGL build is green and its artifact opens in a browser.
