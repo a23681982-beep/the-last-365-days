@@ -32,6 +32,38 @@ namespace TheLast365Days.EditorTools
 
         // ---- CI entry points -------------------------------------------------
 
+        /// <summary>
+        /// Unity Build Automation's auto-detected entry point. The service looks for a
+        /// static method named PerformBuild on a class named BuildScript; without it the
+        /// runner falls back to a default build that reads an empty scene list and fails
+        /// with "There were no scenes configured to build!".
+        /// The target comes from -buildTarget on the command line, defaulting to WebGL.
+        /// </summary>
+        public static void PerformBuild()
+        {
+            BuildTarget target = TargetFromCommandLine();
+            Debug.Log("[TL365] PerformBuild target=" + target);
+            Build(target, OutputPath(target));
+        }
+
+        static BuildTarget TargetFromCommandLine()
+        {
+            string value = CommandLineValue("-buildTarget");
+            if (string.IsNullOrEmpty(value)) return BuildTarget.WebGL;
+
+            switch (value.Trim().ToLowerInvariant())
+            {
+                case "webgl": return BuildTarget.WebGL;
+                case "win64":
+                case "windows64":
+                case "standalonewindows64": return BuildTarget.StandaloneWindows64;
+                case "android": return BuildTarget.Android;
+                default:
+                    Debug.LogWarning("[TL365] Unrecognised -buildTarget '" + value + "', building WebGL.");
+                    return BuildTarget.WebGL;
+            }
+        }
+
         public static void BuildWebGL()
         {
             Build(BuildTarget.WebGL, OutputPath(BuildTarget.WebGL));
@@ -64,6 +96,12 @@ namespace TheLast365Days.EditorTools
                 Directory.CreateDirectory(outputPath);
                 ConfigurePlayer();
                 string scene = EnsureScene();
+                if (string.IsNullOrEmpty(scene) || !File.Exists(scene))
+                {
+                    Debug.LogError("[TL365] No scene to build at " + ScenePath + " - aborting before the player build.");
+                    if (Application.isBatchMode) EditorApplication.Exit(1);
+                    return;
+                }
                 string location = LocationFor(target, outputPath);
 
                 var options = new BuildPlayerOptions
