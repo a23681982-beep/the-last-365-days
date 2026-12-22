@@ -52,6 +52,7 @@ namespace TLD
             // CrowdSpawner, DebrisSpawner and the decals are owned by StreetContent now,
             // which waits for the street and measures the facade line before placing them.
             GameObject adam = BuildAdam();
+            AuditAdam(adam);
             gameObject.AddComponent<ScreenshotProbe>();
             ProbeRoad();
             BuildCamera(adam);
@@ -656,6 +657,60 @@ namespace TLD
         }
 
         // ------------------------------------------------------------------
+        /// Adam is the figure the player looks at for the whole game, so his slots are dumped
+        /// rather than assumed: every renderer, every material, the shader, the texture and
+        /// the UV range of the mesh the texture is meant to land on.
+        void AuditAdam(GameObject adam)
+        {
+            if (adam == null) return;
+            Renderer[] rs = adam.GetComponentsInChildren<Renderer>(true);
+            Debug.Log("[TLD] Adam audit: " + rs.Length + " renderers");
+            for (int i = 0; i < rs.Length; i++)
+            {
+                Renderer r = rs[i];
+                Mesh mesh = null;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (mf != null) mesh = mf.sharedMesh;
+                SkinnedMeshRenderer smr = r as SkinnedMeshRenderer;
+                if (smr != null) mesh = smr.sharedMesh;
+
+                string meshInfo = "no mesh";
+                if (mesh != null)
+                {
+                    Vector2[] uv = mesh.uv;
+                    string uvRange = "NO UVs";
+                    if (uv != null && uv.Length > 0)
+                    {
+                        float minU = 1f, maxU = 0f, minV = 1f, maxV = 0f;
+                        for (int k = 0; k < uv.Length; k++)
+                        {
+                            if (uv[k].x < minU) minU = uv[k].x;
+                            if (uv[k].x > maxU) maxU = uv[k].x;
+                            if (uv[k].y < minV) minV = uv[k].y;
+                            if (uv[k].y > maxV) maxV = uv[k].y;
+                        }
+                        uvRange = "uv " + minU.ToString("F2") + ".." + maxU.ToString("F2") + " / " +
+                                  minV.ToString("F2") + ".." + maxV.ToString("F2");
+                    }
+                    meshInfo = mesh.vertexCount + " verts, " + mesh.subMeshCount + " submeshes, " + uvRange;
+                }
+
+                Material[] mats = r.sharedMaterials;
+                Debug.Log("[TLD] Adam renderer " + r.name + " (" + r.GetType().Name + "): " + meshInfo +
+                          ", " + mats.Length + " material slots");
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) { Debug.Log("[TLD]   slot " + k + ": NULL"); continue; }
+                    string tex = "no texture";
+                    if (m.mainTexture != null) tex = m.mainTexture.name + " " + m.mainTexture.width + "x" + m.mainTexture.height;
+                    string shader = m.shader == null ? "no shader" : m.shader.name;
+                    Debug.Log("[TLD]   slot " + k + ": " + m.name + " shader " + shader + " tex " + tex +
+                              " colour " + m.color.ToString("F2") + " keywords " + string.Join(",", m.shaderKeywords));
+                }
+            }
+        }
+
         GameObject BuildAdam()
         {
             GameObject prefab = Resources.Load<GameObject>("Models/Adam");
@@ -717,9 +772,28 @@ namespace TLD
                     continue;
                 }
 
+                // The atlas, not flat colour. Adam ships with one 2048 map holding his skin,
+                // denim and boots, and his UVs cover it, so the three height bands each keep
+                // the map and only tint it. Flat colours here are what made him a pale
+                // mannequin: the frame showed a white figure where the player should be.
+                Texture2D adamAtlas = Resources.Load<Texture2D>("Textures/adam_basecolor");
+                Texture2D adamNormal = Resources.Load<Texture2D>("Textures/adam_normal");
+
                 Material jacket = new Material(std); jacket.name = "Adam_Jacket"; jacket.color = upper;
                 Material trousers = new Material(std); trousers.name = "Adam_Trousers"; trousers.color = lower;
                 Material skinMat = new Material(std); skinMat.name = "Adam_Skin"; skinMat.color = skin;
+                if (adamAtlas != null)
+                {
+                    jacket.mainTexture = adamAtlas; jacket.color = new Color(0.92f, 0.92f, 0.95f, 1f);
+                    trousers.mainTexture = adamAtlas; trousers.color = new Color(0.88f, 0.88f, 0.90f, 1f);
+                    skinMat.mainTexture = adamAtlas; skinMat.color = Color.white;
+                    if (adamNormal != null)
+                    {
+                        jacket.SetTexture("_BumpMap", adamNormal); jacket.EnableKeyword("_NORMALMAP");
+                        trousers.SetTexture("_BumpMap", adamNormal); trousers.EnableKeyword("_NORMALMAP");
+                        skinMat.SetTexture("_BumpMap", adamNormal); skinMat.EnableKeyword("_NORMALMAP");
+                    }
+                }
                 if (jacket.HasProperty("_Glossiness")) { jacket.SetFloat("_Glossiness", 0.10f); trousers.SetFloat("_Glossiness", 0.08f); skinMat.SetFloat("_Glossiness", 0.25f); }
 
                 // Split the single-slot mesh by height: below the hip line is trousers,
