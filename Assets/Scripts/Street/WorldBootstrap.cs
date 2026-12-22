@@ -43,6 +43,7 @@ namespace TLD
             BuildStreet();
             // Backdrop.Build();  // off until the street reads on its own
             BuildRoadAndKerbs();
+            BuildRoadMarkings();
             BuildStreetLights();
             GameObject adam = BuildAdam();
             gameObject.AddComponent<ScreenshotProbe>();
@@ -357,9 +358,122 @@ namespace TLD
             // pavements
             MakeSlab("PavementL", new Vector3(0f, 0.09f, 7.5f), new Vector3(78f, 0.18f, 4f), walk);
             MakeSlab("PavementR", new Vector3(0f, 0.09f, -7.5f), new Vector3(78f, 0.18f, 4f), walk);
-            // kerb faces
-            MakeSlab("KerbL", new Vector3(0f, 0.09f, 5.5f), new Vector3(78f, 0.18f, 0.12f), walk);
-            MakeSlab("KerbR", new Vector3(0f, 0.09f, -5.5f), new Vector3(78f, 0.18f, 0.12f), walk);
+            // Kerb stones: a lighter concrete than either the asphalt or the pavement, so
+            // the road has a visible edge instead of ending in a shadow line.
+            Material kerb = new Material(std);
+            kerb.name = "KerbStone";
+            kerb.color = new Color(0.56f, 0.55f, 0.53f, 1f);
+            if (concreteD != null) kerb.mainTexture = concreteD;
+            if (concreteN != null) { kerb.SetTexture("_BumpMap", concreteN); kerb.EnableKeyword("_NORMALMAP"); }
+            kerb.SetFloat("_Glossiness", 0.30f);
+            if (concreteD != null) kerb.mainTextureScale = new Vector2(8f, 1f);
+            MakeSlab("KerbL", new Vector3(0f, 0.10f, 5.46f), new Vector3(78f, 0.20f, 0.22f), kerb);
+            MakeSlab("KerbR", new Vector3(0f, 0.10f, -5.46f), new Vector3(78f, 0.20f, 0.22f), kerb);
+        }
+
+        // ------------------------------------------------------------------
+        // Road markings and kerbside detail. Everything here is geometry laid a few
+        // millimetres over the asphalt: a street with a bare surface reads as a corridor,
+        // and the paint is what gives the eye a scale to measure the street against.
+        void BuildRoadMarkings()
+        {
+            Shader std = Shader.Find("Standard");
+
+            // Aged paint is off-white, not white, and it does not hold a shine.
+            Material paint = new Material(std);
+            paint.name = "RoadPaint";
+            paint.color = new Color(0.72f, 0.71f, 0.66f, 1f);
+            paint.SetFloat("_Glossiness", 0.12f);
+            paint.SetFloat("_Metallic", 0f);
+
+            Material patch = new Material(std);
+            patch.name = "AsphaltPatch";
+            // A patch has to carry the same asphalt grain as the road. An untextured
+            // slab, however dark its colour, reads as a panel lying on the surface.
+            Texture2D patchD = Resources.Load<Texture2D>("Textures/asphalt_diff");
+            Texture2D patchN = Resources.Load<Texture2D>("Textures/asphalt_nor");
+            patch.color = new Color(0.19f, 0.19f, 0.20f, 1f);
+            if (patchD != null) { patch.mainTexture = patchD; patch.mainTextureScale = new Vector2(2.4f, 9f); }
+            if (patchN != null) { patch.SetTexture("_BumpMap", patchN); patch.EnableKeyword("_NORMALMAP"); }
+            patch.SetFloat("_Glossiness", 0.55f);
+            patch.SetFloat("_Metallic", 0.04f);
+
+            Material metal = new Material(std);
+            metal.name = "DrainMetal";
+            metal.color = new Color(0.17f, 0.17f, 0.18f, 1f);
+            metal.SetFloat("_Glossiness", 0.34f);
+            metal.SetFloat("_Metallic", 0.35f);
+
+            // Centre line: dashes with a gap where the paint has worn away, and the odd
+            // short dash, so it reads as a line that has been driven over for years.
+            int i = 0;
+            float x = -37f;
+            while (x < 37f)
+            {
+                bool worn = (i % 9 == 4) || (i % 13 == 7);
+                if (!worn)
+                {
+                    float len = (i % 5 == 2) ? 1.9f : 2.7f;
+                    MakeSlab("LaneDash", new Vector3(x, 0.006f, 0f), new Vector3(len, 0.012f, 0.14f), paint);
+                }
+                x += 5.4f;
+                i++;
+            }
+
+            // Edge lines, set in from the kerb, also broken in places.
+            for (int s = 0; s < 2; s++)
+            {
+                float z = (s == 0) ? 4.85f : -4.85f;
+                float ex = -36f;
+                int j = 0;
+                while (ex < 36f)
+                {
+                    if (j % 11 != 6)
+                    {
+                        MakeSlab("EdgeLine", new Vector3(ex, 0.006f, z), new Vector3(9.4f, 0.012f, 0.11f), paint);
+                    }
+                    ex += 10.5f;
+                    j++;
+                }
+            }
+
+            // Zebra crossing in the middle distance: eleven bars, each with a little
+            // scuffing where the wheels run.
+            for (int k = 0; k < 11; k++)
+            {
+                float z = -5f + k * 1.0f;
+                float len = (k == 3 || k == 7) ? 2.5f : 2.9f;
+                MakeSlab("Zebra", new Vector3(-11f, 0.006f, z), new Vector3(len, 0.012f, 0.52f), paint);
+            }
+            // Stop line on the approach side of the crossing.
+            MakeSlab("StopLine", new Vector3(-7.6f, 0.006f, -2.6f), new Vector3(0.28f, 0.012f, 5.2f), paint);
+
+            // Manhole cover, slightly proud of the surface.
+            GameObject mh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            mh.name = "Manhole";
+            mh.transform.position = new Vector3(5.5f, 0.004f, -2.1f);
+            mh.transform.localScale = new Vector3(0.72f, 0.006f, 0.72f);
+            Collider mhc = mh.GetComponent<Collider>();
+            if (mhc != null) Destroy(mhc);
+            Renderer mhr = mh.GetComponent<Renderer>();
+            if (mhr != null) mhr.sharedMaterial = metal;
+            mh.isStatic = true;
+
+            // Patched repairs: the darker rectangles where the asphalt was cut and filled.
+            MakeSlab("PatchA", new Vector3(2f, 0.004f, 2.4f), new Vector3(3.1f, 0.008f, 1.7f), patch);
+            MakeSlab("PatchB", new Vector3(-23f, 0.004f, -3.2f), new Vector3(2.6f, 0.008f, 1.3f), patch);
+            MakeSlab("PatchC", new Vector3(18f, 0.004f, -1.4f), new Vector3(2.2f, 0.008f, 1.8f), patch);
+
+            // Gullies along the kerb line.
+            float[] drainX = new float[] { -30f, -6f, 16f, 34f };
+            for (int d = 0; d < drainX.Length; d++)
+            {
+                for (int s = 0; s < 2; s++)
+                {
+                    float z = (s == 0) ? 5.05f : -5.05f;
+                    MakeSlab("Gully", new Vector3(drainX[d], 0.006f, z), new Vector3(0.72f, 0.012f, 0.34f), metal);
+                }
+            }
         }
 
         void MakeSlab(string name, Vector3 pos, Vector3 size, Material mat)
