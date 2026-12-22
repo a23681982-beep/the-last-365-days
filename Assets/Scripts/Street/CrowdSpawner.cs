@@ -13,7 +13,7 @@ namespace TLD
     public class CrowdSpawner : MonoBehaviour
     {
         public const int Count = 200;
-        public const float NearBand = 30f;
+        public const float NearBand = 15f;
         public const float FarBand = 80f;
 
         // roles
@@ -69,8 +69,8 @@ namespace TLD
                 return;
             }
 
-            Material[] skin = Palette("Skin", SkinTones, 0.35f);
-            Material[] cloth = Palette("Cloth", Clothing, 0.22f);
+            Material[] skin = SkinPalette();
+            Material[] cloth = ClothPalette();
             Material[] hairMat = Palette("Hair", HairTones, 0.55f);
             Material body = BodyMaterial();
 
@@ -274,6 +274,56 @@ namespace TLD
                 m.SetFloat("_Glossiness", gloss);
                 m.SetFloat("_Metallic", 0f);
                 mats[i] = m;
+            }
+            return mats;
+        }
+
+        /// Skin keeps the character's own texture, so there are brows, eyes and a hairline;
+        /// the colour is only a warm multiplier on top of it.
+        static Material[] SkinPalette()
+        {
+            Material[] mats = new Material[SkinTones.Length];
+            Shader std = Shader.Find("Standard");
+            Texture2D tex = Resources.Load<Texture2D>("Textures/adam_basecolor");
+            for (int i = 0; i < SkinTones.Length; i++)
+            {
+                Material m = new Material(std);
+                m.name = "Skin" + i;
+                if (tex != null) m.mainTexture = tex;
+                m.color = SkinTones[i];
+                m.SetFloat("_Glossiness", 0.32f);
+                m.SetFloat("_Metallic", 0f);
+                mats[i] = m;
+            }
+            return mats;
+        }
+
+        static readonly string[] Fabrics =
+        {
+            "fabric_denim_fabric", "fabric_cotton_jersey", "fabric_poly_wool_herringbone", "fabric_rough_linen"
+        };
+
+        /// Real cloth: base colour and normal from a CC0 fabric, tinted per instance.
+        static Material[] ClothPalette()
+        {
+            Shader std = Shader.Find("Standard");
+            int n = Fabrics.Length * Clothing.Length;
+            Material[] mats = new Material[n];
+            for (int f = 0; f < Fabrics.Length; f++)
+            {
+                Texture2D diff = Resources.Load<Texture2D>("Textures/" + Fabrics[f] + "_diff");
+                Texture2D nor = Resources.Load<Texture2D>("Textures/" + Fabrics[f] + "_nor");
+                for (int c = 0; c < Clothing.Length; c++)
+                {
+                    Material m = new Material(std);
+                    m.name = Fabrics[f] + "_" + c;
+                    if (diff != null) { m.mainTexture = diff; m.mainTextureScale = new Vector2(2f, 2f); }
+                    if (nor != null) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.9f); }
+                    m.color = Clothing[c];
+                    m.SetFloat("_Glossiness", 0.12f);
+                    m.SetFloat("_Metallic", 0f);
+                    mats[f * Clothing.Length + c] = m;
+                }
             }
             return mats;
         }
