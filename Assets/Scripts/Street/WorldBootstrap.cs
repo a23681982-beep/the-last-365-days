@@ -74,30 +74,45 @@ namespace TLD
         void BuildSky()
         {
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.56f, 1f);
-            RenderSettings.ambientEquatorColor = new Color(0.30f, 0.33f, 0.40f, 1f);
-            RenderSettings.ambientGroundColor = new Color(0.13f, 0.13f, 0.15f, 1f);
-            RenderSettings.ambientIntensity = 1f;
+            // Neutral, slightly cool ambient. The warm bounce that used to live here tinted
+            // every shadow orange, which is what made the whole game read as a filter.
+            RenderSettings.ambientSkyColor = new Color(0.56f, 0.62f, 0.72f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.48f, 0.52f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.26f, 1f);
+            RenderSettings.ambientIntensity = 1.05f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0045f;
-            RenderSettings.fogColor = new Color(0.42f, 0.46f, 0.55f, 1f);
+            RenderSettings.fogColor = new Color(0.63f, 0.67f, 0.72f, 1f);
 
-            Texture2D skyTex = Resources.Load<Texture2D>("Sky/dusk");
+            // A neutral sky gradient built at runtime: blue overhead, pale grey at the
+            // horizon, no colour cast. The painted dusk HDRI is not used any more.
+            Texture2D skyTex = new Texture2D(4, 256, TextureFormat.RGBA32, false);
+            skyTex.name = "SkyNeutral";
+            skyTex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < 256; y++)
+            {
+                float t = y / 255f;
+                Color row = Color.Lerp(new Color(0.66f, 0.69f, 0.72f, 1f),
+                                       new Color(0.34f, 0.47f, 0.64f, 1f),
+                                       Mathf.Pow(t, 0.75f));
+                for (int x = 0; x < 4; x++) skyTex.SetPixel(x, y, row);
+            }
+            skyTex.Apply();
             Shader skyShader = Shader.Find("TLD/SkyDusk");
             if (skyTex != null && skyShader != null && skyShader.isSupported)
             {
                 Material sky = new Material(skyShader);
                 sky.SetTexture("_MainTex", skyTex);
-                sky.SetFloat("_Exposure", 1.25f);
+                sky.SetFloat("_Exposure", 1.0f);
                 sky.SetColor("_Tint", new Color(1f, 1f, 1f, 1f));
                 sky.SetColor("_HorizonColor", HorizonColor);
                 if (RenderSettings.sun != null)
                 {
                     Vector3 toSun = -RenderSettings.sun.transform.forward;
                     sky.SetVector("_SunDir", new Vector4(toSun.x, toSun.y, toSun.z, 0f));
-                    sky.SetColor("_SunColor", new Color(1.0f, 0.60f, 0.30f, 1f));
-                    sky.SetFloat("_SunPower", 7f);
+                    sky.SetColor("_SunColor", new Color(1.0f, 0.98f, 0.95f, 1f));
+                    sky.SetFloat("_SunPower", 9f);
                     sky.SetFloat("_SunSize", 0.9994f);
                 }
                 RenderSettings.skybox = sky;
@@ -110,10 +125,10 @@ namespace TLD
                 // The shaded side of the street is lit by bounce, not by sky, so the
                 // equator term is warmer and a touch stronger than the sky term. Without
                 // it the near-left facades collapse to silhouette.
-                RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.54f, 1f);
-                RenderSettings.ambientEquatorColor = new Color(0.38f, 0.35f, 0.36f, 1f);
-                RenderSettings.ambientGroundColor = new Color(0.13f, 0.12f, 0.12f, 1f);
-                RenderSettings.ambientIntensity = 1.45f;
+                RenderSettings.ambientSkyColor = new Color(0.56f, 0.62f, 0.72f, 1f);
+                RenderSettings.ambientEquatorColor = new Color(0.46f, 0.48f, 0.52f, 1f);
+                RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.26f, 1f);
+                RenderSettings.ambientIntensity = 1.05f;
                 Debug.Log("[TLD] Sky: HDRI skybox active, ambient cool Trilight.");
             }
             else
@@ -135,8 +150,8 @@ namespace TLD
             sunGo.transform.rotation = Quaternion.Euler(18f, 104f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1.0f, 0.94f, 0.84f, 1f);
-            sun.intensity = 0.9f;
+            sun.color = new Color(1.0f, 0.99f, 0.97f, 1f);
+            sun.intensity = 1.05f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
@@ -147,7 +162,7 @@ namespace TLD
             fillGo.transform.rotation = Quaternion.Euler(18f, -76f, 0f);
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
-            fill.color = new Color(0.62f, 0.70f, 0.92f, 1f);
+            fill.color = new Color(0.70f, 0.76f, 0.88f, 1f);
             fill.intensity = 0.80f;
             fill.shadows = LightShadows.None;
         }
@@ -568,8 +583,8 @@ namespace TLD
                     Light l = go.AddComponent<Light>();
                     l.type = LightType.Point;
                     l.range = 16f;
-                    l.intensity = 3.2f;
-                    l.color = new Color(1.0f, 0.72f, 0.42f, 1f);
+                    l.intensity = 2.4f;
+                    l.color = new Color(1.0f, 0.93f, 0.84f, 1f);
                     l.shadows = LightShadows.Soft;
                     l.shadowStrength = 0.7f;
                 }
@@ -587,7 +602,7 @@ namespace TLD
                     l.type = LightType.Point;
                     l.range = 9f;
                     l.intensity = 1.6f;
-                    l.color = new Color(1.0f, 0.66f, 0.36f, 1f);
+                    l.color = new Color(1.0f, 0.90f, 0.80f, 1f);
                     l.shadows = LightShadows.None;
                 }
             }
@@ -781,7 +796,7 @@ namespace TLD
             fill.type = LightType.Point;
             fill.range = 5.0f;
             fill.intensity = 3.2f;
-            fill.color = new Color(1.0f, 0.94f, 0.88f, 1f);
+            fill.color = new Color(1.0f, 0.99f, 0.97f, 1f);
             fill.shadows = LightShadows.None;
 
             GameObject rimGo = new GameObject("AdamRim");
@@ -791,7 +806,7 @@ namespace TLD
             rim.type = LightType.Point;
             rim.range = 4.6f;
             rim.intensity = 3.8f;
-            rim.color = new Color(0.72f, 0.82f, 1.0f, 1f);
+            rim.color = new Color(0.82f, 0.88f, 1.0f, 1f);
             rim.shadows = LightShadows.None;
 
             Debug.Log("[TLD] Adam light rig: fill + rim attached.");
@@ -841,10 +856,10 @@ namespace TLD
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
             fx.exposure = 0.62f;
-            fx.contrast = 1.13f;
-            fx.saturation = 0.94f;
-            fx.bloomIntensity = 0.18f;
-            fx.bloomThreshold = 1.0f;
+            fx.contrast = 1.17f;
+            fx.saturation = 1.04f;
+            fx.bloomIntensity = 0.34f;
+            fx.bloomThreshold = 0.86f;
             fx.vignette = 0.42f;
             fx.grain = 0.045f;
             fx.fogStart = 9f;

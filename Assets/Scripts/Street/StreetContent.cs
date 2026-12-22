@@ -114,6 +114,10 @@ namespace TLD
                 if (r == null || r.sharedMaterial == null) continue;
                 Material m = r.sharedMaterial;
 
+                // The carriageway keeps the dark asphalt WorldBootstrap gave it: his set is
+                // a concrete texture, and tiled over a road it reads as a paved plaza.
+                if (names[i] == "RoadSurface") continue;
+
                 Texture cur = m.mainTexture;
                 if (cur != null)
                 {
@@ -157,6 +161,10 @@ namespace TLD
                 {
                     m.mainTextureScale = new Vector2(Mathf.Max(1f, size.x / 3f), Mathf.Max(1f, size.z / 3f));
                 }
+                // The normal map tiles on its own _BumpMap_ST, which defaults to 1:1, so
+                // without this the surface detail ignores the base tiling and stamps one
+                // huge grid of joints across the whole slab.
+                m.SetTextureScale("_BumpMap", m.mainTextureScale);
             }
         }
 
