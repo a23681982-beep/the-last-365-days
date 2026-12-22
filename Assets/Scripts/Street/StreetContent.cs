@@ -15,6 +15,7 @@ namespace TLD
         public static float WallZMinus = -9.5f;
         public static float WallXMin = -38f;
         public static float WallXMax = 38f;
+        public static float WallTopY = 18f;
         public static bool Built = false;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -59,7 +60,7 @@ namespace TLD
             Built = true;
             MeasureFacadeLine();
             UpgradeSurfaceMaterials();
-            BuildPlinth();
+            FacadeBuilder.Build();
             DecalSpawner.Build();
             CrowdSpawner.Build();
             DebrisSpawner.Build();
@@ -215,6 +216,15 @@ namespace TLD
 
             WallXMin = minX + 1f;
             WallXMax = maxX - 1f;
+
+            float topY = 0f;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                if (rends[i] == null) continue;
+                Bounds rb = rends[i].bounds;
+                if (rb.max.y > topY) topY = rb.max.y;
+            }
+            if (topY > 2f) WallTopY = topY;
             Debug.Log("[TLD] Facade line measured: z " + WallZPlus + " / " + WallZMinus + ", x " + WallXMin + " to " + WallXMax);
         }
 

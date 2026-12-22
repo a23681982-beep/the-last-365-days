@@ -33,34 +33,68 @@ namespace TLD
         static int WallPass(GameObject root, Texture2D[] texs)
         {
             int placed = 0;
-            // 1 cm in front of the plinth face, which is itself 2 cm proud of the wall
-            float zPlus = StreetContent.WallZPlus - 0.03f;
-            float zMinus = StreetContent.WallZMinus + 0.03f;
-            float xMin = StreetContent.WallXMin + 0.5f;
-            float xMax = StreetContent.WallXMax - 0.5f;
-            float[] heights = { 0.95f, 1.15f, 1.30f, 1.45f };
-            for (int side = -1; side <= 1; side += 2)
+            var buildings = FacadeBuilder.Buildings;
+            for (int b = 0; b < buildings.Count; b++)
             {
-                for (float x = xMin; x < xMax; x += 2.0f)
+                FacadeBuilder.Building bd = buildings[b];
+                float inward = -bd.side;                 // from the wall toward the street
+                float w = bd.x1 - bd.x0;
+
+                if (w > 3.2f && Random.value < 0.85f)
                 {
-                    if (Random.value > 0.70f) continue;
-                    float z = side > 0 ? zPlus : zMinus;
+                    string cat = Random.value < 0.5f ? "Wall_SignFasciaBakery" : "Wall_SignStreetName";
+                    Texture2D t = Pick(texs, cat);
+                    if (t != null)
+                    {
+                        Material m = DecalMaterial(t, texs);
+                        if (m != null)
+                        {
+                            float dw = Mathf.Min(cat == "Wall_SignFasciaBakery" ? 2.4f : 1.1f, w - 1.4f);
+                            float dh = cat == "Wall_SignFasciaBakery" ? 0.52f : 0.33f;
+                            float cx = (bd.x0 + bd.x1) * 0.5f;
+                            Create(root, t.name, m, new Vector3(cx, bd.groundTop + 0.27f, bd.frontZ + inward * 0.17f),
+                                   Quaternion.Euler(0f, bd.side > 0 ? 0f : 180f, 0f), dw, dh, false);
+                            placed++;
+                        }
+                    }
+                }
 
-                    string cat = PickWallCategory();
-                    float w, h;
-                    SizeFor(cat, out w, out h);
-                    float y = heights[Random.Range(0, heights.Length)];
-                    if (cat == "Wall_GraffitiThrowup" || cat == "Wall_PlasterPeelBrickM") y = Random.Range(0.75f, 1.15f);
-                    if (cat == "Wall_SignFasciaBakery" || cat == "Wall_SignStreetName") y = 1.95f;
+                if (bd.pierW > 1.05f && Random.value < 0.8f)
+                {
+                    string cat = Random.value < 0.5f ? "Wall_GraffitiThrowup" : "Wall_PosterTorn";
+                    Texture2D t = Pick(texs, cat);
+                    if (t != null)
+                    {
+                        Material m = DecalMaterial(t, texs);
+                        if (m != null)
+                        {
+                            float maxW = bd.pierW - 0.25f;
+                            float dw, dh;
+                            if (cat == "Wall_GraffitiThrowup") { dw = Mathf.Min(2.4f, maxW); dh = dw * 1.10f / 2.40f; }
+                            else { dw = Mathf.Min(0.95f, maxW); dh = dw * 1.25f / 0.95f; }
+                            float cx = bd.x0 + bd.pierW * 0.5f;
+                            float cy = Mathf.Min(1.05f + dh * 0.5f, bd.groundTop - 0.35f);
+                            Create(root, t.name, m, new Vector3(cx, cy, bd.frontZ + inward * 0.03f),
+                                   Quaternion.Euler(0f, bd.side > 0 ? 0f : 180f, 0f), dw, dh, false);
+                            placed++;
+                        }
+                    }
+                }
 
-                    Texture2D tex = Pick(texs, cat);
-                    if (tex == null) continue;
-                    Material mat = DecalMaterial(tex, texs);
-                    if (mat == null) continue;
-
-                    float rot = side > 0 ? 0f : 180f;
-                    Create(root, tex.name, mat, new Vector3(x + Random.Range(-0.7f, 0.7f), y, z),
-                           Quaternion.Euler(0f, rot, 0f), w, h, false);
+                int extras = Random.Range(0, 3);
+                for (int k = 0; k < extras; k++)
+                {
+                    float roll = Random.value;
+                    string cat = roll < 0.45f ? "Wall_FlyerTearTabs" : (roll < 0.75f ? "Wall_WaterStain" : "Wall_PlasterPeelBrickM");
+                    Texture2D t = Pick(texs, cat);
+                    if (t == null) continue;
+                    Material m = DecalMaterial(t, texs);
+                    if (m == null) continue;
+                    float dw = cat == "Wall_FlyerTearTabs" ? 0.48f : (cat == "Wall_WaterStain" ? 1.1f : 1.2f);
+                    float dh = cat == "Wall_FlyerTearTabs" ? 0.62f : (cat == "Wall_WaterStain" ? 1.15f : 0.55f);
+                    float cx = Mathf.Lerp(bd.x0 + 1f, bd.x1 - 1f, Random.value);
+                    Create(root, t.name, m, new Vector3(cx, bd.groundTop + 1.15f, bd.frontZ + inward * 0.02f),
+                           Quaternion.Euler(0f, bd.side > 0 ? 0f : 180f, 0f), dw, dh, false);
                     placed++;
                 }
             }
