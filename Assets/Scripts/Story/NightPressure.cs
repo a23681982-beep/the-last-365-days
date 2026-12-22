@@ -1,0 +1,293 @@
+using UnityEngine;
+
+namespace TLD
+{
+    /// M4's day: one Story day of about six minutes, dawn to night, with the night attack
+    /// and Rafiq heard rather than seen. Everything here is driven from a single clock so
+    /// the phases in the GDD (dawn 8%, morning 24%, afternoon 24%, dusk 12%, evening 12%,
+    /// night 16%, deep night 4%) actually happen inside the day rather than being scenery.
+    public class DayClock : MonoBehaviour
+    {
+        public const float DaySeconds = 360f;   // 6 minutes, the M4 acceptance target
+
+        public static float Time01 = 0f;        // 0 = dawn, 1 = end of deep night
+        public static int Phase = 0;            // 0 dawn .. 6 deep night
+        public static bool Night = false;
+
+        float elapsed;
+
+        public static void Build()
+        {
+            GameObject go = new GameObject("DayClock");
+            go.AddComponent<DayClock>();
+        }
+
+        void Update()
+        {
+            elapsed += Time.deltaTime;
+            Time01 = Mathf.Clamp01(elapsed / DaySeconds);
+            Phase = PhaseFor(Time01);
+            Night = Phase >= 5;
+            Apply();
+        }
+
+        static int PhaseFor(float t)
+        {
+            float[] edges = { 0.08f, 0.32f, 0.56f, 0.68f, 0.80f, 0.96f, 1f };
+            for (int i = 0; i < edges.Length; i++) if (t <= edges[i]) return i;
+            return 6;
+        }
+
+        void Apply()
+        {
+            Light sun = RenderSettings.sun;
+            if (sun != null)
+            {
+                // dawn low in the east, noon high, dusk low in the west, night below the horizon
+                float yaw = Mathf.Lerp(104f, 250f, Time01);
+                float pitch = Mathf.Sin(Time01 * Mathf.PI) * 62f + 4f;
+                if (Night) pitch = -12f;
+                sun.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+                sun.intensity = Mathf.Lerp(0.6f, 2.4f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.06f : 1f);
+                sun.color = Color.Lerp(new Color(1.0f, 0.62f, 0.38f, 1f), new Color(1.0f, 0.86f, 0.70f, 1f), Mathf.Sin(Time01 * Mathf.PI));
+            }
+            RenderSettings.ambientIntensity = Mathf.Lerp(0.35f, 1.45f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.22f : 1f);
+            RenderSettings.fogDensity = Night ? 0.010f : 0.0045f;
+        }
+    }
+
+    /// The night attack vignette from the GDD: short, systemic, readable, and threatening
+    /// because it reacts to what the player does rather than walking past him.
+    ///
+    /// Rule: the Hollow is blind. It closes on Adam while he moves and stops dead when he
+    /// stands still. Rafiq growls as it gets nearer, and barks once when it is close, which
+    /// is the warning. Reaching Adam ends it without a death: it loses him and leaves.
+    public class NightAttack : MonoBehaviour
+    {
+        public static bool Done = false;
+
+        GameObject stalker;
+        Transform player;
+        float tension;          // 0..1, drives sound and the vignette
+        float lastPlayerPos;
+        bool triggered;
+        bool resolved;
+        float elapsed;
+
+        public static void Build()
+        {
+            GameObject go = new GameObject("NightAttack");
+            go.AddComponent<NightAttack>();
+        }
+
+        void Update()
+        {
+            if (Done || resolved) return;
+            if (!DayClock.Night) return;
+            if (player == null)
+            {
+                GameObject adam = GameObject.Find("Adam");
+                if (adam == null) return;
+                player = adam.transform;
+            }
+
+            elapsed += Time.deltaTime;
+            if (!triggered && DayClock.Time01 > 0.84f && elapsed > 2f)
+            {
+                triggered = true;
+                SpawnStalker();
+                RafiqAudio.Growl(0.6f);
+                Debug.Log("[TLD] Night attack: the Hollow is in the street.");
+            }
+            if (!triggered || stalker == null) return;
+
+            Vector3 pp = player.position;
+            float moved = Vector3.Distance(new Vector3(pp.x, 0f, pp.z), new Vector3(lastPlayerPos, 0f, lastPlayerPos));
+            bool playerMoving = moved > 0.002f;
+            lastPlayerPos = pp.x;
+
+            Vector3 sp = stalker.transform.position;
+            float dist = Vector3.Distance(new Vector3(sp.x, 0f, sp.z), new Vector3(pp.x, 0f, pp.z));
+            tension = Mathf.Clamp01(1f - dist / 22f);
+
+            // blind: it hears footsteps. moving pulls it in, standing still holds it
+            float speed = playerMoving ? Mathf.Lerp(0.7f, 2.2f, tension) : 0.05f;
+            Vector3 dir = new Vector3(pp.x - sp.x, 0f, pp.z - sp.z).normalized;
+            stalker.transform.position = sp + dir * speed * Time.deltaTime;
+            if (dir.sqrMagnitude > 0.01f)
+                stalker.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+
+            if (tension > 0.55f && Random.value < Time.deltaTime * 0.7f) RafiqAudio.Growl(tension);
+            if (dist < 6f && !resolved) RafiqAudio.Bark();
+
+            if (dist < 1.6f)
+            {
+                // it reaches him, and loses him: shake, one bark, it turns away
+                RafiqAudio.Bark();
+                CameraShake.Shake(0.5f, 0.35f);
+                resolved = true;
+                Done = true;
+                Debug.Log("[TLD] Night attack resolved: it passed him.");
+                StartCoroutine(Leave());
+            }
+            else if (elapsed > 60f)
+            {
+                resolved = true;
+                Done = true;
+                StartCoroutine(Leave());
+            }
+        }
+
+        System.Collections.IEnumerator Leave()
+        {
+            float t = 0f;
+            while (t < 2.5f && stalker != null)
+            {
+                t += Time.deltaTime;
+                stalker.transform.position += new Vector3(-1.4f, 0f, 0f) * Time.deltaTime;
+                yield return null;
+            }
+            if (stalker != null) Destroy(stalker);
+        }
+
+        void SpawnStalker()
+        {
+            GameObject prefab = Resources.Load<GameObject>("People/casual-man");
+            Vector3 spawn = player.position + new Vector3(0f, 0f, 0f);
+            spawn.x -= 18f;
+            spawn.y = 0.05f;
+            if (prefab != null)
+            {
+                stalker = Instantiate(prefab) as GameObject;
+                // one dark material over the whole body: no face, no colour, just a shape
+                Shader std = Shader.Find("Standard");
+                Material dark = new Material(std);
+                dark.color = new Color(0.045f, 0.045f, 0.05f, 1f);
+                dark.SetFloat("_Glossiness", 0.05f);
+                Renderer[] rs = stalker.GetComponentsInChildren<Renderer>();
+                for (int i = 0; i < rs.Length; i++)
+                {
+                    if (rs[i] == null) continue;
+                    Material[] mats = new Material[rs[i].sharedMaterials.Length];
+                    for (int k = 0; k < mats.Length; k++) mats[k] = dark;
+                    rs[i].sharedMaterials = mats;
+                }
+                Animation anim = stalker.GetComponentInChildren<Animation>();
+                if (anim != null) anim.Stop();
+            }
+            else
+            {
+                stalker = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                stalker.transform.localScale = new Vector3(0.5f, 0.9f, 0.5f);
+            }
+            stalker.name = "Hollow";
+            stalker.transform.position = spawn;
+            lastPlayerPos = player.position.x;
+        }
+    }
+
+    /// Rafiq, heard and not seen. Bark and growl are synthesised at runtime, so there is no
+    /// audio file to fetch and nothing to import.
+    public static class RafiqAudio
+    {
+        static AudioSource source;
+        static AudioClip bark;
+        static AudioClip growl;
+        static float nextBark;
+
+        static void Ensure()
+        {
+            if (source != null) return;
+            GameObject go = new GameObject("RafiqAudio");
+            source = go.AddComponent<AudioSource>();
+            source.spatialBlend = 0.65f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.maxDistance = 60f;
+            source.volume = 0.9f;
+            bark = MakeBark();
+            growl = MakeGrowl();
+        }
+
+        public static void Bark()
+        {
+            Ensure();
+            if (Time.time < nextBark) return;
+            nextBark = Time.time + 1.2f;
+            source.transform.position = ListenerAhead(6f);
+            source.PlayOneShot(bark, 1f);
+        }
+
+        public static void Growl(float tension)
+        {
+            Ensure();
+            source.transform.position = ListenerAhead(4f);
+            source.PlayOneShot(growl, Mathf.Clamp01(0.25f + tension * 0.65f));
+        }
+
+        static Vector3 ListenerAhead(float metres)
+        {
+            Camera c = Camera.main;
+            if (c == null) return new Vector3(-26f, 0.4f, 0f);
+            return c.transform.position + c.transform.forward * metres;
+        }
+
+        static AudioClip MakeBark()
+        {
+            int rate = 22050;
+            int n = (int)(rate * 0.34f);
+            float[] data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / rate;
+                float env = Mathf.Exp(-t * 14f) * Mathf.Clamp01(t * 60f);
+                float f = Mathf.Lerp(420f, 180f, t / 0.34f);
+                float v = Mathf.Sin(2f * Mathf.PI * f * t) * 0.6f + Mathf.Sin(4f * Mathf.PI * f * t) * 0.25f;
+                data[i] = v * env * 0.8f;
+            }
+            AudioClip clip = AudioClip.Create("RafiqBark", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        static AudioClip MakeGrowl()
+        {
+            int rate = 22050;
+            int n = (int)(rate * 0.9f);
+            float[] data = new float[n];
+            float noise = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / rate;
+                float env = Mathf.Clamp01(t * 6f) * Mathf.Clamp01((0.9f - t) * 4f);
+                float f = 88f + Mathf.Sin(t * 24f) * 12f;
+                noise = Mathf.Lerp(noise, Random.value * 2f - 1f, 0.35f);
+                data[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.5f + noise * 0.5f) * env * 0.5f;
+            }
+            AudioClip clip = AudioClip.Create("RafiqGrowl", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+    }
+
+    /// A short camera shake, used by the attack when the Hollow reaches Adam.
+    public class CameraShake : MonoBehaviour
+    {
+        static float amount;
+        static float decay;
+
+        public static void Shake(float strength, float seconds)
+        {
+            amount = strength;
+            decay = seconds;
+            Camera c = Camera.main;
+            if (c != null && c.GetComponent<CameraShake>() == null) c.gameObject.AddComponent<CameraShake>();
+        }
+
+        void LateUpdate()
+        {
+            if (amount <= 0f) return;
+            amount = Mathf.Max(0f, amount - Time.deltaTime / Mathf.Max(0.01f, decay));
+            transform.localPosition += new Vector3(Random.Range(-amount, amount), Random.Range(-amount, amount), 0f) * 0.15f;
+        }
+    }
+}
