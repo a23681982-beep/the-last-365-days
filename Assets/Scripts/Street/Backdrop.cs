@@ -11,8 +11,8 @@ namespace TLD
 
         public static void Build()
         {
-            intact = Make("Backdrops/street_intact", 41.0f, "Backdrop_Intact");
-            destroyed = Make("Backdrops/street_destroyed", 41.2f, "Backdrop_Destroyed");
+            intact = Make("Backdrops/street_intact", 73.0f, "Backdrop_Intact");
+            destroyed = Make("Backdrops/street_destroyed", 73.2f, "Backdrop_Destroyed");
             if (destroyed != null) destroyed.SetActive(false);
 
             GameObject host = new GameObject("BackdropSwitch");
@@ -28,7 +28,7 @@ namespace TLD
                 return null;
             }
 
-            float height = 56f;
+            float height = 70f;
             float width = height * 16f / 9f;
             float horizonFromTop = 0.516f;
             float top = 1.70f + horizonFromTop * height;
@@ -55,19 +55,7 @@ namespace TLD
             m.RecalculateBounds();
             mf.sharedMesh = m;
 
-            // Built-in shaders such as Unlit/Texture are stripped from a player build when
-            // nothing references them, so Shader.Find returns null there. Fall back through
-            // the shaders that survive stripping, and never let a missing shader abort the
-            // whole world build.
             Shader unlit = Shader.Find("Unlit/Texture");
-            if (unlit == null) unlit = Shader.Find("Sprites/Default");
-            if (unlit == null) unlit = Shader.Find("Standard");
-            if (unlit == null)
-            {
-                Debug.LogWarning("[TLD] No usable shader for backdrop " + name + "; skipping it.");
-                return go;
-            }
-
             Material mat = new Material(unlit);
             mat.mainTexture = tex;
             mat.color = Color.white;
