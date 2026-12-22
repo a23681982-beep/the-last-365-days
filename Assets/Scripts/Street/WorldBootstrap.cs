@@ -107,11 +107,11 @@ namespace TLD
             GameObject sunGo = new GameObject("Sun");
             // low golden key: the sun sits just above the rooftops so edges catch a rim
             // and the street reads as silhouette against the sky
-            sunGo.transform.rotation = Quaternion.Euler(9f, 104f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(6f, 104f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.70f, 0.45f, 1f);
-            sun.intensity = 2.1f;
+            sun.intensity = 2.35f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;

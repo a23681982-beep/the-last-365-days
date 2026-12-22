@@ -16,7 +16,7 @@ namespace TLD
         public float bloomThreshold = 0.72f;
         public float vignette = 0.42f;
         public float grain = 0.035f;
-        public Color shadowTint = new Color(0.80f, 0.92f, 1.12f, 1f);
+        public Color shadowTint = new Color(0.74f, 0.88f, 1.16f, 1f);
         public Color highlightTint = new Color(1.14f, 0.99f, 0.84f, 1f);
 
         // Distance atmosphere. The colour is the sky's, so geometry dissolves into

@@ -197,3 +197,10 @@ live in `Assets/Shaders/PostFX.shader` and read the camera depth texture, so geo
 into the horizon colour instead of ending at a grey wall. The sky shader adds a warm glow around
 the sun's direction so the sky has a light source in it. None of this simplifies the geometry -
 the street keeps its 262k triangles; the style is in the light and the colour.
+
+Atmosphere iteration 2 (05:10): the sun is down to 6 degrees and brighter, the sky behind it
+is lifted, and the shadows are cooler, so the roofline silhouettes against the sky instead of
+being lit flatly. Known open item from the Blender check: the lit-window quads sit 6 cm in
+front of the glass rather than behind it, so in a still frame they read as panels stuck on the
+wall. That is a street-FBX rebuild, not a shader change, and it waits until the first build
+proves the pipeline.
