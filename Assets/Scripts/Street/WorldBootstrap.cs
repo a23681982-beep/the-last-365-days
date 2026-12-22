@@ -113,7 +113,7 @@ namespace TLD
                 RenderSettings.skybox = sky;
                 RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Skybox;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = 0.90f;
+                RenderSettings.ambientIntensity = 1.35f;
                 DynamicGI.UpdateEnvironment();
 
                 // Prove the ambient came out of the sky rather than trusting the call.
@@ -144,7 +144,7 @@ namespace TLD
                 RenderSettings.ambientSkyColor = new Color(0.58f, 0.66f, 0.80f, 1f);
                 RenderSettings.ambientEquatorColor = new Color(0.50f, 0.52f, 0.56f, 1f);
                 RenderSettings.ambientGroundColor = new Color(0.26f, 0.25f, 0.24f, 1f);
-                RenderSettings.ambientIntensity = 0.90f;
+                RenderSettings.ambientIntensity = 1.35f;
                 Debug.LogWarning("[TLD] Sky: no skybox, gradient ambient.");
             }
 
@@ -178,7 +178,7 @@ namespace TLD
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
             fill.color = new Color(0.95f, 0.95f, 0.93f, 1f);
-            fill.intensity = 0.40f;
+            fill.intensity = 0.30f;
             fill.shadows = LightShadows.None;
         }
 
@@ -887,7 +887,7 @@ namespace TLD
             // the tonemapper is normalised around; exposureCalibration absorbs the fact
             // that the sun here is intensity 3.6 rather than 100,000 lux.
             fx.exposureEV = 13f;
-            fx.exposureCalibration = 0.50f;
+            fx.exposureCalibration = 0.56f;
             fx.contrast = 1.12f;
             fx.saturation = 1.05f;
             fx.bloomIntensity = 0.30f;
