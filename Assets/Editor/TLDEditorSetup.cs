@@ -60,7 +60,7 @@ namespace TLD
         void OnPreprocessModel()
         {
             string p = assetPath.Replace('\\', '/');
-            if (p.EndsWith("Resources/Models/Adam.fbx"))
+            if (p.EndsWith("Resources/Models/Adam.fbx") || p.EndsWith("Resources/Models/Crowd.fbx"))
             {
                 ModelImporter mi = (ModelImporter)assetImporter;
                 mi.animationType = ModelImporterAnimationType.Legacy;
@@ -69,6 +69,15 @@ namespace TLD
                 mi.importCameras = false;
                 mi.importLights = false;
                 mi.importVisibility = false;
+            }
+            else if (p.Contains("Resources/Models/Debris_"))
+            {
+                ModelImporter mi = (ModelImporter)assetImporter;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+                mi.importBlendShapes = false;
+                mi.importCameras = false;
+                mi.importLights = false;
             }
             else if (p.EndsWith("Resources/Models/Street.fbx"))
             {
@@ -87,10 +96,33 @@ namespace TLD
             TextureImporter ti = assetImporter as TextureImporter;
             if (ti == null) return;
             string p = assetPath.Replace('\\', '/');
-            if (p.Contains("/Resources/Textures/") && p.EndsWith("_nor.jpg"))
+            if (p.Contains("/Resources/Textures/") && (p.EndsWith("_nor.jpg") || p.EndsWith("_nor.png")))
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.maxTextureSize = 1024;
+            }
+            else if (p.EndsWith("concrete_mask.png"))
+            {
+                // metallic in R, smoothness in A: data, not colour
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.maxTextureSize = 1024;
+            }
+            else if (p.Contains("/Resources/Decals/"))
+            {
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.maxTextureSize = 512;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                if (p.EndsWith("_n.png"))
+                {
+                    ti.textureType = TextureImporterType.NormalMap;
+                    ti.sRGBTexture = false;
+                }
+                else
+                {
+                    ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                    ti.alphaIsTransparency = true;
+                }
             }
             else if (p.EndsWith("adam_normal.png"))
             {
