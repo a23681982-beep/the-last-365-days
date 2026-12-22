@@ -174,6 +174,23 @@ namespace TLD
             }
             Debug.Log("[TLD] Street placed at " + street.transform.position + " renderers " + all.Length +
                       " triangles " + tris + " bounds centre " + b.center + " size " + b.size);
+            // Probe the model to find where the walkable road actually is, rather than
+            // guessing a spawn point inside a 79 x 19 x 47 m box of geometry.
+            for (int px = -3; px <= 3; px++)
+            {
+                string row = "";
+                for (int pz = -3; pz <= 3; pz++)
+                {
+                    Vector3 origin = new Vector3(px * 11f, 40f, pz * 6f);
+                    RaycastHit hit;
+                    if (Physics.Raycast(origin, Vector3.down, out hit, 80f))
+                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->y" + hit.point.y.ToString("0.0") + " ";
+                    else
+                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->none ";
+                }
+                Debug.Log("[TLD] Road probe " + row);
+            }
+
             for (int i = 0; i < all.Length; i++)
             {
                 MeshFilter f = all[i].GetComponent<MeshFilter>();
@@ -410,7 +427,7 @@ namespace TLD
                 Collider pc = adam.GetComponent<Collider>();
                 if (pc != null) Destroy(pc);
             }
-            adam.transform.position = new Vector3(-26f, 0.2f, 0f);
+            adam.transform.position = new Vector3(-26f, 0.2f, 16.5f);
             adam.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
             CharacterController cc = adam.AddComponent<CharacterController>();
