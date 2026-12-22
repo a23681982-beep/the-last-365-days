@@ -130,17 +130,32 @@ namespace TLD
             }
             GameObject street = Instantiate(prefab) as GameObject;
             street.name = "Street";
-            street.transform.position = Vector3.zero;
-            street.transform.rotation = Quaternion.identity;
+
+            // Street.fbx arrives lying on its side: the exporter left the corridor's
+            // length on X but its width on Y and its height on Z, and the joined mesh
+            // carries a baked offset from the object origin it was joined into.
+            // These two lines are measured, not guessed: with them the corridor runs
+            // along X from -39.6 to +39.6, the road surface sits at y=0 and the street
+            // is centred on z=0.
+            street.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            street.transform.position = new Vector3(32.05f, 4.51f, 16.5f);
             street.isStatic = true;
 
-            MeshCollider mc = street.AddComponent<MeshCollider>();
-            mc.sharedMesh = null;
             Renderer[] rends = street.GetComponentsInChildren<Renderer>();
-            if (rends.Length > 0 && rends[0] != null)
+            MeshCollider mc = street.AddComponent<MeshCollider>();
+            MeshFilter mf = (rends.Length > 0 && rends[0] != null) ? rends[0].GetComponent<MeshFilter>() : null;
+            if (mf != null && mf.sharedMesh != null && mf.sharedMesh.isReadable)
             {
-                MeshFilter mf = rends[0].GetComponent<MeshFilter>();
-                if (mf != null) mc.sharedMesh = mf.sharedMesh;
+                mc.sharedMesh = mf.sharedMesh;
+                mc.convex = false;
+            }
+            else
+            {
+                // The importer may mark the mesh non-readable, in which case a
+                // MeshCollider cannot be built from it. The road slab carries its own
+                // collider, so the player still stands on something.
+                Destroy(mc);
+                Debug.LogWarning("[TLD] Street mesh is not readable; relying on the road collider for the ground.");
             }
             ApplyStreetMaterials(rends);
         }
@@ -263,8 +278,14 @@ namespace TLD
             go.name = name;
             go.transform.position = pos;
             go.transform.localScale = size;
+            // The road and the pavements keep their box collider: they are the floor
+            // the character actually stands on, and they do not depend on the street
+            // mesh being readable.
             Collider c = go.GetComponent<Collider>();
-            if (c != null) Destroy(c);
+            if (c != null && name != "RoadSurface" && !name.StartsWith("Pavement"))
+            {
+                Destroy(c);
+            }
             Renderer r = go.GetComponent<Renderer>();
             if (r != null) r.sharedMaterial = mat;
             go.isStatic = true;
