@@ -140,7 +140,7 @@ namespace TLD
             // These two lines are measured, not guessed: with them the corridor runs
             // along X from -39.6 to +39.6, the road surface sits at y=0 and the street
             // is centred on z=0.
-            street.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            street.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             street.transform.position = new Vector3(32.05f, 4.51f, 16.5f);
             street.isStatic = true;
 
