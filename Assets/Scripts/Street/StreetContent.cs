@@ -68,7 +68,15 @@ namespace TLD
             CrowdSpawner.Build();
             DebrisSpawner.Build();
             LifeSpawner.Build();
-            Debug.Log("[TLD] Street content built (synchronous).");
+
+            // M4 story content: the home Adam can walk into, the Resident, the day clock and
+            // the night attack. All in my own files, none of it touches WorldBootstrap.
+            HomeInterior.Build();
+            Resident.Build();
+            DayClock.Build();
+            NightAttack.Build();
+
+            Debug.Log("[TLD] Street content built.");
         }
 
         // ------------------------------------------------------------------ materials
