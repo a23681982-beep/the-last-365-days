@@ -38,17 +38,17 @@ namespace TLD
         public static Surface Asphalt()
         {
             // Wet-looking asphalt: fairly broad, dull sheen, no metal.
-            return new Surface("asphalt", new Color(0.62f, 0.62f, 0.64f, 1f), 0.18f, 0f, new Vector2(6f, 24f), 1f);
+            return new Surface("asphalt", new Color(0.85f, 0.85f, 0.87f, 1f), 0.16f, 0f, new Vector2(36f, 4f), 1f);
         }
 
         public static Surface Concrete()
         {
-            return new Surface("concrete", new Color(0.82f, 0.82f, 0.84f, 1f), 0.22f, 0f, new Vector2(4f, 24f), 1f);
+            return new Surface("concrete", new Color(0.82f, 0.82f, 0.84f, 1f), 0.22f, 0f, new Vector2(48f, 2f), 1f);
         }
 
         public static Surface Kerb()
         {
-            return new Surface("concrete", new Color(1.10f, 1.08f, 1.04f, 1f), 0.24f, 0f, new Vector2(40f, 1f), 1f);
+            return new Surface("concrete", new Color(1.10f, 1.08f, 1.04f, 1f), 0.24f, 0f, new Vector2(90f, 1f), 1f);
         }
 
         public static Surface Metal()

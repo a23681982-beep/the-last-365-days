@@ -17,8 +17,21 @@ namespace TLD
         bool warm;
         bool reported;
 
+        float smoothFps = 0f;
+        bool showHud = true;
+
+        void OnGUI()
+        {
+            if (!showHud) return;
+            float fps = smoothFps;
+            GUI.color = Color.white;
+            GUI.Label(new Rect(10f, 8f, 220f, 26f), Mathf.Max(1f, fps).ToString("F0") + " fps");
+        }
+
         void Update()
         {
+            float inst = Time.unscaledDeltaTime > 0f ? 1f / Time.unscaledDeltaTime : 0f;
+            smoothFps = smoothFps <= 0f ? inst : Mathf.Lerp(smoothFps, inst, 0.1f);
             if (reported) return;
             if (!warm)
             {

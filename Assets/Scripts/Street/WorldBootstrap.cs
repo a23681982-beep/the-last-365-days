@@ -90,7 +90,7 @@ namespace TLD
                 sky = new Material(hdriShader);
                 sky.SetTexture("_MainTex", hdri);
                 sky.SetFloat("_Exposure", 0.55f);
-                sky.SetFloat("_Rotation", 0f);
+                sky.SetFloat("_Rotation", 0.27f);
                 photographic = true;
             }
             else if (atmosShader != null && atmosShader.isSupported)
@@ -113,7 +113,7 @@ namespace TLD
                 RenderSettings.skybox = sky;
                 RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Skybox;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = 1.35f;
+                RenderSettings.ambientIntensity = 1.15f;
                 DynamicGI.UpdateEnvironment();
 
                 // Prove the ambient came out of the sky rather than trusting the call.
@@ -144,7 +144,7 @@ namespace TLD
                 RenderSettings.ambientSkyColor = new Color(0.58f, 0.66f, 0.80f, 1f);
                 RenderSettings.ambientEquatorColor = new Color(0.50f, 0.52f, 0.56f, 1f);
                 RenderSettings.ambientGroundColor = new Color(0.26f, 0.25f, 0.24f, 1f);
-                RenderSettings.ambientIntensity = 1.35f;
+                RenderSettings.ambientIntensity = 1.15f;
                 Debug.LogWarning("[TLD] Sky: no skybox, gradient ambient.");
             }
 
@@ -157,10 +157,10 @@ namespace TLD
         void BuildSun()
         {
             GameObject sunGo = new GameObject("Sun");
-            // Taken from the panorama itself: the brightest pixel of the HDRI sits at
-            // 58.7 degrees elevation and -6.7 degrees azimuth, and this rotation puts the
-            // directional light on exactly that line, so sky and shadows agree.
-            sunGo.transform.rotation = Quaternion.Euler(58.7f, -83.4f, 0f);
+            // The panorama's own sun sits at 58.7 degrees elevation; it is rotated round
+            // to -132 so the light comes across the street and both rows catch direct
+            // light. The skybox is rotated by the same amount, so they still agree.
+            sunGo.transform.rotation = Quaternion.Euler(52f, -132f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.95f, 0.88f, 1f);
@@ -822,8 +822,8 @@ namespace TLD
             fillGo.transform.localPosition = new Vector3(0f, 2.1f, -2.0f);
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Point;
-            fill.range = 5.0f;
-            fill.intensity = 3.2f;
+            fill.range = 6.0f;
+            fill.intensity = 5.0f;
             fill.color = new Color(1.0f, 0.99f, 0.97f, 1f);
             fill.shadows = LightShadows.None;
 
@@ -832,8 +832,8 @@ namespace TLD
             rimGo.transform.localPosition = new Vector3(0f, 2.35f, 2.1f);
             Light rim = rimGo.AddComponent<Light>();
             rim.type = LightType.Point;
-            rim.range = 4.6f;
-            rim.intensity = 3.8f;
+            rim.range = 5.5f;
+            rim.intensity = 6.0f;
             rim.color = new Color(0.82f, 0.88f, 1.0f, 1f);
             rim.shadows = LightShadows.None;
 
@@ -859,6 +859,22 @@ namespace TLD
 
             PlayerRig rig = adam.GetComponent<PlayerRig>();
             if (rig != null) rig.AttachCamera(cam);
+
+            // A key light riding on the camera. Adam is the one thing the camera always
+            // points at, and a rig bolted to his body cannot promise he is lit from the
+            // side the camera sees. This one can, at any sun angle and in any shadow.
+            GameObject keyGo = new GameObject("CameraKey");
+            keyGo.transform.SetParent(cam.transform, false);
+            keyGo.transform.localPosition = new Vector3(0.25f, 0.1f, 0.1f);
+            Light key = keyGo.AddComponent<Light>();
+            key.type = LightType.Spot;
+            key.spotAngle = 70f;
+            key.innerSpotAngle = 40f;
+            key.range = 7f;
+            key.intensity = 1.6f;
+            key.color = new Color(1.0f, 0.98f, 0.95f, 1f);
+            key.shadows = LightShadows.None;
+            key.renderMode = LightRenderMode.ForcePixel;
 
             // A front portrait, for judging the character's face and hair. Off unless the
             // player is started with -tldPortrait, so the normal build is untouched.
