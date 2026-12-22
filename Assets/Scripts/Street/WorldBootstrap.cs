@@ -230,12 +230,16 @@ namespace TLD
                     {
                         Material glow = new Material(std);
                         glow.name = src.name;
+                        // These are the lit-window quads. They sit proud of the glass, so a
+                        // strong emission turns them into white cards stuck on the wall.
+                        // Keep them amber and barely emissive so they read as light behind
+                        // a window rather than a panel in front of one.
                         Color c = n.Contains("shopglow")
-                            ? new Color(1.00f, 0.63f, 0.32f, 1f)
-                            : new Color(1.00f, 0.74f, 0.45f, 1f);
-                        glow.color = c * 0.35f;
+                            ? new Color(1.00f, 0.58f, 0.24f, 1f)
+                            : new Color(1.00f, 0.68f, 0.34f, 1f);
+                        glow.color = c * 0.18f;
                         glow.EnableKeyword("_EMISSION");
-                        glow.SetColor("_EmissionColor", c * 2.2f);
+                        glow.SetColor("_EmissionColor", c * 0.30f);
                         glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                         glow.SetFloat("_Glossiness", 0.1f);
                         mats[m] = glow;
