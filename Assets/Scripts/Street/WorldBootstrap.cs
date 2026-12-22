@@ -87,7 +87,7 @@ namespace TLD
                 }
                 RenderSettings.skybox = sky;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = 1.15f;
+                RenderSettings.ambientIntensity = 1.45f;
                 DynamicGI.UpdateEnvironment();
                 Debug.Log("[TLD] Sky: HDRI skybox active.");
             }
@@ -117,6 +117,16 @@ namespace TLD
             sun.shadowBias = 0.05f;
             sun.shadowNormalBias = 0.4f;
             RenderSettings.sun = sun;
+
+            // cool sky fill from the opposite side so the shaded row of buildings keeps
+            // its form instead of going black
+            GameObject fillGo = new GameObject("SkyFill");
+            fillGo.transform.rotation = Quaternion.Euler(24f, 288f, 0f);
+            Light fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Directional;
+            fill.color = new Color(0.52f, 0.66f, 0.92f, 1f);
+            fill.intensity = 0.75f;
+            fill.shadows = LightShadows.None;
         }
 
         // ------------------------------------------------------------------
@@ -273,20 +283,20 @@ namespace TLD
 
             Material walk = new Material(std);
             walk.name = "Pavement";
-            walk.color = new Color(0.42f, 0.42f, 0.43f, 1f);
+            walk.color = new Color(0.24f, 0.24f, 0.25f, 1f);
             if (concreteD != null) walk.mainTexture = concreteD;
             if (concreteN != null) { walk.SetTexture("_BumpMap", concreteN); walk.EnableKeyword("_NORMALMAP"); }
             walk.SetFloat("_Glossiness", 0.45f);
             if (concreteD != null) walk.mainTextureScale = new Vector2(6f, 40f);
 
             // road slab
-            MakeSlab("RoadSurface", new Vector3(0f, -0.02f, 0f), new Vector3(78f, 0.04f, 11f), road);
+            MakeSlab("RoadSurface", new Vector3(16f, -0.02f, 0f), new Vector3(110f, 0.04f, 11f), road);
             // pavements
-            MakeSlab("PavementL", new Vector3(0f, 0.09f, 7.5f), new Vector3(78f, 0.18f, 4f), walk);
-            MakeSlab("PavementR", new Vector3(0f, 0.09f, -7.5f), new Vector3(78f, 0.18f, 4f), walk);
+            MakeSlab("PavementL", new Vector3(16f, 0.09f, 7.5f), new Vector3(110f, 0.18f, 4f), walk);
+            MakeSlab("PavementR", new Vector3(16f, 0.09f, -7.5f), new Vector3(110f, 0.18f, 4f), walk);
             // kerb faces
-            MakeSlab("KerbL", new Vector3(0f, 0.09f, 5.5f), new Vector3(78f, 0.18f, 0.12f), walk);
-            MakeSlab("KerbR", new Vector3(0f, 0.09f, -5.5f), new Vector3(78f, 0.18f, 0.12f), walk);
+            MakeSlab("KerbL", new Vector3(16f, 0.09f, 5.5f), new Vector3(110f, 0.18f, 0.12f), walk);
+            MakeSlab("KerbR", new Vector3(16f, 0.09f, -5.5f), new Vector3(110f, 0.18f, 0.12f), walk);
         }
 
         void MakeSlab(string name, Vector3 pos, Vector3 size, Material mat)
@@ -372,6 +382,7 @@ namespace TLD
             }
             adam.transform.position = new Vector3(-26f, 0.2f, 0f);
             adam.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            DressAdam(adam);
 
             CharacterController cc = adam.AddComponent<CharacterController>();
             cc.height = 1.75f;
@@ -384,6 +395,38 @@ namespace TLD
             PlayerRig rig = adam.AddComponent<PlayerRig>();
             rig.Setup(adam.transform);
             return adam;
+        }
+
+        /// The character's material comes out of the FBX as a grey default when the embedded
+        /// texture is not picked up, which reads as a mannequin with no face and no hair.
+        /// Assign the scanned skin map explicitly so the head reads as a person.
+        void DressAdam(GameObject adam)
+        {
+            Shader std = Shader.Find("Standard");
+            Texture2D skin = Resources.Load<Texture2D>("Textures/adam_basecolor");
+            Texture2D skinN = Resources.Load<Texture2D>("Textures/adam_normal");
+            if (std == null) return;
+            if (skin == null)
+            {
+                Debug.LogWarning("[TLD] adam_basecolor missing; the character will render grey.");
+                return;
+            }
+            Material m = new Material(std);
+            m.name = "AdamSkin";
+            m.color = Color.white;
+            m.mainTexture = skin;
+            if (skinN != null) { m.SetTexture("_BumpMap", skinN); m.EnableKeyword("_NORMALMAP"); }
+            m.SetFloat("_Glossiness", 0.22f);
+            m.SetFloat("_Metallic", 0f);
+
+            Renderer[] rs = adam.GetComponentsInChildren<Renderer>();
+            for (int i = 0; i < rs.Length; i++)
+            {
+                if (rs[i] == null) continue;
+                Material[] mats = new Material[rs[i].sharedMaterials.Length];
+                for (int k = 0; k < mats.Length; k++) mats[k] = m;
+                rs[i].sharedMaterials = mats;
+            }
         }
 
         void BuildCamera(GameObject adam)

@@ -11,8 +11,8 @@ namespace TLD
 
         public static void Build()
         {
-            intact = Make("Backdrops/street_intact", 41.0f, "Backdrop_Intact");
-            destroyed = Make("Backdrops/street_destroyed", 41.2f, "Backdrop_Destroyed");
+            intact = Make("Backdrops/street_intact", 73.0f, "Backdrop_Intact");
+            destroyed = Make("Backdrops/street_destroyed", 73.2f, "Backdrop_Destroyed");
             if (destroyed != null) destroyed.SetActive(false);
 
             GameObject host = new GameObject("BackdropSwitch");
@@ -28,7 +28,7 @@ namespace TLD
                 return null;
             }
 
-            float height = 56f;
+            float height = 70f;
             float width = height * 16f / 9f;
             float horizonFromTop = 0.516f;
             float top = 1.70f + horizonFromTop * height;
