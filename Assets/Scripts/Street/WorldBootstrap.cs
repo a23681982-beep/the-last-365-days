@@ -136,8 +136,8 @@ namespace TLD
             fillGo.transform.rotation = Quaternion.Euler(18f, -76f, 0f);
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
-            fill.color = new Color(0.55f, 0.68f, 1.0f, 1f);
-            fill.intensity = 0.62f;
+            fill.color = new Color(0.62f, 0.70f, 0.92f, 1f);
+            fill.intensity = 0.80f;
             fill.shadows = LightShadows.None;
         }
 
