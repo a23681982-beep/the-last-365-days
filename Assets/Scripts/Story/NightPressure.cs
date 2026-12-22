@@ -19,12 +19,30 @@ namespace TLD
         public static void Build()
         {
             GameObject go = new GameObject("DayClock");
-            go.AddComponent<DayClock>();
+            DayClock clock = go.AddComponent<DayClock>();
+
+            string[] args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] != "-tldPhase") continue;
+                int phase = 0;
+                if (!int.TryParse(args[i + 1], out phase)) break;
+                float[] starts = { 0f, 0.08f, 0.32f, 0.56f, 0.68f, 0.80f, 0.96f };
+                phase = Mathf.Clamp(phase, 0, 6);
+                clock.elapsed = starts[phase] * DaySeconds + 1.0f;
+                Pinned = true;
+                Debug.Log("[TLD] Day clock pinned to phase " + phase + " (" + (clock.elapsed).ToString("F1") + "s).");
+                break;
+            }
         }
+
+        /// Pin the clock to a phase, so a still can be taken of dawn, noon or night
+        /// without waiting six real minutes for the day to reach it. -tldPhase 0..6.
+        public static bool Pinned = false;
 
         void Update()
         {
-            elapsed += Time.deltaTime;
+            if (!Pinned) elapsed += Time.deltaTime;
             Time01 = Mathf.Clamp01(elapsed / DaySeconds);
             Phase = PhaseFor(Time01);
             Night = Phase >= 5;
@@ -51,7 +69,10 @@ namespace TLD
                 sun.intensity = Mathf.Lerp(0.6f, 2.4f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.06f : 1f);
                 sun.color = Color.Lerp(new Color(1.0f, 0.62f, 0.38f, 1f), new Color(1.0f, 0.86f, 0.70f, 1f), Mathf.Sin(Time01 * Mathf.PI));
             }
-            RenderSettings.ambientIntensity = Mathf.Lerp(0.35f, 1.45f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.22f : 1f);
+            // The floor is 0.80, not 0.35: at dawn the buildings shadow the whole
+            // carriageway, and with a low ambient the road read as a black void under a
+            // bright sky. Real shadowed asphalt is mid grey with a blue cast.
+            RenderSettings.ambientIntensity = Mathf.Lerp(0.80f, 1.45f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.22f : 1f);
             RenderSettings.fogDensity = Night ? 0.010f : 0.0045f;
         }
     }

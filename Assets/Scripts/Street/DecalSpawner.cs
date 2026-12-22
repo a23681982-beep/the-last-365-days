@@ -27,6 +27,21 @@ namespace TLD
             placed += WallPass(root, texs);
             placed += GroundPass(root, texs);
             Debug.Log("[TLD] Decals placed: " + placed + " from " + texs.Length + " textures.");
+
+            // Anything that is not on a wall plane (z near the facade line) and not flat on
+            // the ground is a decal in the wrong place, and reads as a quad floating in air.
+            for (int i = 0; i < root.transform.childCount; i++)
+            {
+                Transform t = root.transform.GetChild(i);
+                float z = Mathf.Abs(t.position.z);
+                bool onWall = z > 8.5f;
+                bool onGround = Mathf.Abs(t.rotation.eulerAngles.x - 90f) < 5f;
+                if (!onWall && !onGround)
+                {
+                    Debug.LogWarning("[TLD] misplaced decal " + t.name + " at " + t.position.ToString("F2") +
+                                     " rot " + t.rotation.eulerAngles.ToString("F1"));
+                }
+            }
         }
 
         // ------------------------------------------------------------------ walls

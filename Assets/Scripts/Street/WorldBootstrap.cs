@@ -59,6 +59,7 @@ namespace TLD
             GameObject contentHost = new GameObject("TLD_StreetContent");
             contentHost.AddComponent<StreetContent>().BuildNow();
             ProbeRoadSurface();
+            KillStrayEmission();
             LogRendererBands();
             gameObject.AddComponent<PerfProbe>();
         }
@@ -979,6 +980,40 @@ namespace TLD
                       " | 0-15m " + b0 + " | 15-40m " + b1 + " | 40-90m " + b2 + " | 90m+ " + b3 +
                       " | skinned " + skinned + " | shadow casters " + casters +
                       " | mesh vertices " + verts);
+        }
+
+
+        // ------------------------------------------------------------------
+        /// A crowd instance was rendering brighter than anything else in the frame. Nothing
+        /// in the crowd sets emission, so this looks for whatever does and turns it off,
+        /// naming it in the log so the cause is known rather than guessed at.
+        void KillStrayEmission()
+        {
+            Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            int killed = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (r == null) continue;
+                Material[] mats = r.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    bool emissive = m.IsKeywordEnabled("_EMISSION");
+                    if (!emissive) continue;
+                    string n = r.name.ToLowerInvariant();
+                    string mn = m.name.ToLowerInvariant();
+                    if (mn.Contains("shopglow") || mn.Contains("winglow")) continue;   // the lit shop windows
+                    Debug.LogWarning("[TLD] stray emission on " + r.name + " material " + m.name +
+                                     " colour " + m.GetColor("_EmissionColor"));
+                    m.DisableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", Color.black);
+                    m.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+                    killed++;
+                }
+            }
+            Debug.Log("[TLD] stray emission cleared on " + killed + " material slots.");
         }
 
     }

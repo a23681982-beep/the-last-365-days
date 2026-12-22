@@ -75,7 +75,7 @@ namespace TLD
             if (p.Contains("/Resources/Home/"))
             {
                 TextureImporter home = (TextureImporter)assetImporter;
-                home.maxTextureSize = 512;
+                home.maxTextureSize = 256;
                 return;
             }
             if (!p.Contains("/Resources/Textures/PBR/")) return;
