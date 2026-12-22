@@ -82,3 +82,33 @@ Fixed on the way, both of which caused the earlier black frame:
 2. `Backdrop.Make` built a material from `Shader.Find("Unlit/Texture")`, which is stripped from players, and the null shader threw in `WorldBootstrap.Awake`, aborting the whole world build. It now falls back through `Sprites/Default` and `Standard`, and logs a warning instead of throwing.
 
 Next: find why the street instance and the character material do not survive into the player. Start with `WorldBootstrap`'s `Resources.Load<GameObject>("Models/Street")` path and the material assignment in `PlayerRig`.
+
+## CI: what the runner actually says (2026-12-22)
+
+The Actions tab had been failing on every push; nobody had read it. Twenty-six runs,
+all red. Run 27 is the informative one, because it got past the static checks and
+reached licensing. In order, the runner reported:
+
+1. `The license file's machine binding doesn't match this machine - falling back to
+   activating with the Unity account (UNITY_EMAIL/UNITY_PASSWORD) instead.`
+2. `Unity rejected the account credentials, or wants a second factor.`
+
+So the licence file activates, but a Unity Personal `.ulf` is bound to the machine it
+was activated on, and a GitHub runner is a different machine every time. The account
+route is then refused by Unity itself.
+
+What that means:
+
+- The `.ulf` route cannot work from a hosted runner. It is not a configuration
+  mistake to be fixed; the binding is the product.
+- The account route is refused, and the message covers two causes that look the same
+  from outside: a wrong password, or two-factor on the account. Until that is
+  separated, retrying it is a waste of a run.
+- Unity's own build service (Unity DevOps / Build Automation) is the route designed
+  for a runner with no Unity installed. It is a paid tier, and the user has not
+  approved it. Do not touch that cart without a yes.
+
+`tools/verify_project.py` previously failed any workflow that mentioned
+`UNITY_LICENSE`, on the belief that the file route was broken on Unity 6. The runner
+disproves that: the file activates and is then rejected for its binding. The rule now
+requires a licence source instead of forbidding one.
