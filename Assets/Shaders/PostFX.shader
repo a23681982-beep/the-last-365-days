@@ -87,7 +87,7 @@ Shader "Hidden/TLD/PostFX"
                 float eye = LinearEyeDepth(rawDepth);
                 float span = max(0.001, _FogFar.a - _FogStart);
                 float t = saturate((eye - _FogStart) / span);
-                float fogAmount = 1.0 - exp(-t * t * 2.2);
+                float fogAmount = 1.0 - exp(-t * t * 3.2);
                 // the sky is at the far plane and must keep its own colour
                 fogAmount *= step(eye, _FogFar.a * 0.985);
                 float3 fogCol = lerp(_FogNear.rgb, _FogFar.rgb, saturate(i.uv.y * 0.85 + 0.15));

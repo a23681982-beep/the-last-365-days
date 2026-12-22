@@ -137,7 +137,7 @@ namespace TLD
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
             fill.color = new Color(0.55f, 0.68f, 1.0f, 1f);
-            fill.intensity = 0.42f;
+            fill.intensity = 0.62f;
             fill.shadows = LightShadows.None;
         }
 
@@ -307,7 +307,7 @@ namespace TLD
 
             Material road = new Material(std);
             road.name = "Road";
-            road.color = new Color(0.16f, 0.16f, 0.17f, 1f);
+            road.color = new Color(0.22f, 0.22f, 0.23f, 1f);
             if (asphaltD != null) road.mainTexture = asphaltD;
             if (asphaltN != null) { road.SetTexture("_BumpMap", asphaltN); road.EnableKeyword("_NORMALMAP"); }
             road.SetFloat("_Glossiness", 0.78f);
@@ -546,17 +546,17 @@ namespace TLD
             if (cam == null) return;
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
-            fx.exposure = 0.55f;
+            fx.exposure = 0.62f;
             fx.contrast = 1.20f;
             fx.saturation = 0.94f;
             fx.bloomIntensity = 0.18f;
             fx.bloomThreshold = 1.0f;
             fx.vignette = 0.55f;
             fx.grain = 0.045f;
-            fx.fogStart = 7f;
-            fx.fogEnd = 155f;
+            fx.fogStart = 9f;
+            fx.fogEnd = 140f;
             fx.fogNearColor = new Color(0.10f, 0.115f, 0.15f, 1f);
-            fx.fogFarColor = new Color(0.40f, 0.45f, 0.55f, 1f);
+            fx.fogFarColor = new Color(0.44f, 0.44f, 0.50f, 1f);
             fx.enabled = true;
         }
     }
