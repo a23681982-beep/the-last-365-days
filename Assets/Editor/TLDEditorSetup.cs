@@ -12,9 +12,30 @@ namespace TLD
     {
         const string ScenePath = "Assets/Scenes/Street.unity";
 
+        const string AdamPath = "Assets/Resources/Models/Adam.fbx";
+
         static TLDEditorSetup()
         {
             EditorApplication.delayCall += OpenSceneIfNeeded;
+            EditorApplication.delayCall += FixAdamImport;
+        }
+
+        /// The character must import as Legacy so a plain Animation component can play the
+        /// walk clip. OnPreprocessModel only runs on first import, so if the FBX was imported
+        /// before this script existed the setting never applies. This checks the real importer
+        /// state and reimports once if it is wrong.
+        static void FixAdamImport()
+        {
+            if (Application.isBatchMode) return;
+            ModelImporter importer = AssetImporter.GetAtPath(AdamPath) as ModelImporter;
+            if (importer == null) return;
+            if (importer.animationType != ModelImporterAnimationType.Legacy || !importer.importAnimation)
+            {
+                importer.animationType = ModelImporterAnimationType.Legacy;
+                importer.importAnimation = true;
+                importer.SaveAndReimport();
+                Debug.Log("[TLD] Adam.fbx reimported with Legacy animation.");
+            }
         }
 
         static void OpenSceneIfNeeded()
