@@ -41,13 +41,11 @@ namespace TLD
             BuildSun();
             BuildSky();
             BuildStreet();
-            // Backdrops are off: the HDRI sky and the fog already carry the horizon, and the
-            // painted quads were standing between the camera and the street. They come back
-            // when the street reads on its own and they can be placed at the world edge.
-            // Backdrop.Build();
+            // Backdrop.Build();  // off until the street reads on its own
             BuildRoadAndKerbs();
             BuildStreetLights();
             GameObject adam = BuildAdam();
+            ProbeRoad();
             BuildCamera(adam);
             BuildPostFX();
         }
@@ -134,17 +132,24 @@ namespace TLD
             GameObject street = Instantiate(prefab) as GameObject;
             street.name = "Street";
 
-            // Street.fbx arrives lying on its side: the exporter left the corridor's
-            // length on X but its width on Y and its height on Z, and the joined mesh
-            // carries a baked offset from the object origin it was joined into.
-            // These two lines are measured, not guessed: with them the corridor runs
-            // along X from -39.6 to +39.6, the road surface sits at y=0 and the street
-            // is centred on z=0.
-            street.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            street.transform.position = new Vector3(32.05f, -4.49f, 16.5f);
-            street.isStatic = true;
-
+            // Street.fbx does not arrive upright, and which axis its width lands on has
+            // already changed once. So do not assume: measure it, stand it up if its width
+            // is on Y, then put its lowest point on y=0, its length centred on x=0 and its
+            // width centred on z=0. Whatever the exporter did, the street lands on the
+            // ground with the road running down the middle.
             Renderer[] rends = street.GetComponentsInChildren<Renderer>();
+            Bounds b = MeasureBounds(rends);
+            if (b.size.y > b.size.z)
+            {
+                street.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+                b = MeasureBounds(rends);
+            }
+            Vector3 shift = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+            street.transform.position = street.transform.position + shift;
+            street.isStatic = true;
+            Bounds placed = MeasureBounds(rends);
+            Debug.Log("[TLD] Street placed. centre " + placed.center + " size " + placed.size);
+
             MeshCollider mc = street.AddComponent<MeshCollider>();
             MeshFilter mf = (rends.Length > 0 && rends[0] != null) ? rends[0].GetComponent<MeshFilter>() : null;
             if (mf != null && mf.sharedMesh != null && mf.sharedMesh.isReadable)
@@ -154,89 +159,23 @@ namespace TLD
             }
             else
             {
-                // The importer may mark the mesh non-readable, in which case a
-                // MeshCollider cannot be built from it. The road slab carries its own
-                // collider, so the player still stands on something.
                 Destroy(mc);
-                Debug.LogWarning("[TLD] Street mesh is not readable; relying on the road collider for the ground.");
+                Debug.LogWarning("[TLD] Street mesh is not readable; the road slab carries the floor.");
             }
             ApplyStreetMaterials(rends);
-
-            Renderer[] all = street.GetComponentsInChildren<Renderer>(true);
-            Bounds b = new Bounds(street.transform.position, Vector3.zero);
-            int tris = 0;
-            for (int i = 0; i < all.Length; i++)
-            {
-                if (i == 0) b = all[i].bounds;
-                else b.Encapsulate(all[i].bounds);
-                MeshFilter f = all[i].GetComponent<MeshFilter>();
-                if (f != null && f.sharedMesh != null) tris += f.sharedMesh.triangles.Length / 3;
-            }
-            Debug.Log("[TLD] Street placed at " + street.transform.position + " renderers " + all.Length +
-                      " triangles " + tris + " bounds centre " + b.center + " size " + b.size);
-            // Probe the model to find where the walkable road actually is, rather than
-            // guessing a spawn point inside a 79 x 19 x 47 m box of geometry.
-            for (int px = -3; px <= 3; px++)
-            {
-                string row = "";
-                for (int pz = -3; pz <= 3; pz++)
-                {
-                    Vector3 origin = new Vector3(px * 11f, 40f, pz * 6f);
-                    RaycastHit hit;
-                    if (Physics.Raycast(origin, Vector3.down, out hit, 80f))
-                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->y" + hit.point.y.ToString("0.0") + " ";
-                    else
-                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->none ";
-                }
-                Debug.Log("[TLD] Road probe " + row);
-            }
-
-            for (int i = 0; i < all.Length; i++)
-            {
-                MeshFilter f = all[i].GetComponent<MeshFilter>();
-                int verts = f != null && f.sharedMesh != null ? f.sharedMesh.vertexCount : -1;
-                string matNames = "";
-                Material[] ms = all[i].sharedMaterials;
-                for (int k = 0; k < ms.Length; k++) matNames += (ms[k] != null ? ms[k].name + "/" + (ms[k].shader != null ? ms[k].shader.name : "noshader") : "null") + " ";
-                Debug.Log("[TLD] Street renderer " + i + " '" + all[i].name + "' verts " + verts +
-                          " bounds " + all[i].bounds.size + " mats " + matNames);
-            }
         }
 
-        /// Assigns a real material to every renderer on the character. The FBX's imported
-        /// materials do not survive into a player build reliably, and an unresolved material
-        /// renders as flat white under the bloom, which is what the first frame showed.
-        void DressCharacter(GameObject adam)
+        static Bounds MeasureBounds(Renderer[] rends)
         {
-            Shader std = Shader.Find("Standard");
-            if (std == null) std = Shader.Find("Sprites/Default");
-            Renderer[] rends = adam.GetComponentsInChildren<Renderer>(true);
-            Debug.Log("[TLD] Character renderers: " + rends.Length + " shader " + (std != null ? std.name : "NONE"));
+            bool first = true;
+            Bounds total = new Bounds(Vector3.zero, Vector3.zero);
             for (int i = 0; i < rends.Length; i++)
             {
-                Material[] mats = rends[i].sharedMaterials;
-                for (int m = 0; m < mats.Length; m++)
-                {
-                    Material src = mats[m];
-                    string srcShader = src != null && src.shader != null ? src.shader.name : "null";
-                    Texture tex = src != null ? src.mainTexture : null;
-                    Color c = new Color(0.52f, 0.44f, 0.38f, 1f);
-                    if (src != null && src.HasProperty("_Color"))
-                    {
-                        Color sc = src.color;
-                        if (sc.maxColorComponent < 0.95f) c = sc;
-                    }
-                    Material dst = new Material(std != null ? std : Shader.Find("Sprites/Default"));
-                    dst.name = src != null ? src.name : "Adam_" + i + "_" + m;
-                    if (tex != null) dst.mainTexture = tex;
-                    if (dst.HasProperty("_Color")) dst.SetColor("_Color", c);
-                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.15f);
-                    mats[m] = dst;
-                    Debug.Log("[TLD] Char mat " + i + "." + m + " from shader " + srcShader +
-                              " tex " + (tex != null ? tex.name : "none"));
-                }
-                rends[i].sharedMaterials = mats;
+                if (rends[i] == null) continue;
+                if (first) { total = rends[i].bounds; first = false; }
+                else total.Encapsulate(rends[i].bounds);
             }
+            return total;
         }
 
         void ApplyStreetMaterials(Renderer[] rends)
@@ -357,11 +296,16 @@ namespace TLD
             go.name = name;
             go.transform.position = pos;
             go.transform.localScale = size;
-            // The road and the pavements keep their box collider: they are the floor
-            // the character actually stands on, and they do not depend on the street
-            // mesh being readable.
+            // The road and the pavements are the floor the character stands on, so their
+            // collider is created explicitly and never depends on the street mesh being
+            // readable or on the primitive shipping one.
+            bool isFloor = (name == "RoadSurface") || name.StartsWith("Pavement");
             Collider c = go.GetComponent<Collider>();
-            if (c != null && name != "RoadSurface" && !name.StartsWith("Pavement"))
+            if (isFloor)
+            {
+                if (c == null) go.AddComponent<BoxCollider>();
+            }
+            else if (c != null)
             {
                 Destroy(c);
             }
@@ -427,8 +371,8 @@ namespace TLD
                 Collider pc = adam.GetComponent<Collider>();
                 if (pc != null) Destroy(pc);
             }
-            adam.transform.position = new Vector3(-26f, 0.2f, -6f);
-            adam.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            adam.transform.position = new Vector3(-26f, 0.2f, 0f);
+            adam.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
             CharacterController cc = adam.AddComponent<CharacterController>();
             cc.height = 1.75f;
@@ -443,6 +387,55 @@ namespace TLD
             PlayerRig rig = adam.AddComponent<PlayerRig>();
             rig.Setup(adam.transform);
             return adam;
+        }
+
+        void DressCharacter(GameObject adam)
+        {
+            Shader std = Shader.Find("Standard");
+            if (std == null) std = Shader.Find("Sprites/Default");
+            Renderer[] rends = adam.GetComponentsInChildren<Renderer>(true);
+            Debug.Log("[TLD] Character renderers: " + rends.Length + " shader " + (std != null ? std.name : "NONE"));
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Material[] mats = rends[i].sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material src = mats[m];
+                    Texture tex = src != null ? src.mainTexture : null;
+                    Color c = new Color(0.52f, 0.44f, 0.38f, 1f);
+                    if (src != null && src.HasProperty("_Color"))
+                    {
+                        Color sc = src.color;
+                        if (sc.maxColorComponent < 0.95f) c = sc;
+                    }
+                    Material dst = new Material(std);
+                    dst.name = src != null ? src.name : "Adam_" + i + "_" + m;
+                    if (tex != null) dst.mainTexture = tex;
+                    if (dst.HasProperty("_Color")) dst.SetColor("_Color", c);
+                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.15f);
+                    mats[m] = dst;
+                    Debug.Log("[TLD] Char mat " + i + "." + m + " tex " + (tex != null ? tex.name : "none"));
+                }
+                rends[i].sharedMaterials = mats;
+            }
+        }
+
+        void ProbeRoad()
+        {
+            for (int px = -3; px <= 3; px++)
+            {
+                string row = "";
+                for (int pz = -3; pz <= 3; pz++)
+                {
+                    Vector3 origin = new Vector3(px * 11f, 40f, pz * 6f);
+                    RaycastHit hit;
+                    if (Physics.Raycast(origin, Vector3.down, out hit, 80f))
+                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->y" + hit.point.y.ToString("0.0") + " ";
+                    else
+                        row += "(" + origin.x.ToString("0") + "," + origin.z.ToString("0") + ")->none ";
+                }
+                Debug.Log("[TLD] Road probe " + row);
+            }
         }
 
         void BuildCamera(GameObject adam)
@@ -463,8 +456,6 @@ namespace TLD
 
             PlayerRig rig = adam.GetComponent<PlayerRig>();
             if (rig != null) rig.AttachCamera(cam);
-            Debug.Log("[TLD] Camera at " + cam.transform.position + " rotation " + cam.transform.eulerAngles +
-                      " fov " + cam.fieldOfView + " skybox " + (cam.clearFlags == CameraClearFlags.Skybox));
         }
 
         void BuildPostFX()
