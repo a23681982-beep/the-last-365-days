@@ -61,6 +61,7 @@ namespace TLD
             ProbeRoadSurface();
             KillStrayEmission();
             NormalizeCrowdMaterials();
+            AuditCharacters();
             LogRendererBands();
             gameObject.AddComponent<PerfProbe>();
         }
@@ -1136,6 +1137,51 @@ namespace TLD
             Debug.Log("[TLD] far crowd bodies adjusted: " + farFixed + " slots.");
 
             Debug.Log("[TLD] crowd materials normalised: " + fixedCount + " slots across " + all.Length + " renderers scanned.");
+        }
+
+
+        // ------------------------------------------------------------------
+        /// Dumps every character renderer - the crowd and the Resident - with its material,
+        /// shader, texture and colour, and forces anything that would render as an untextured
+        /// white body to a mid grey. Written after three passes of guessing which character
+        /// was the white one; this names them instead.
+        void AuditCharacters()
+        {
+            Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            int white = 0, seen = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (r == null) continue;
+                bool isResident = r.name.ToLowerInvariant().Contains("resident") ||
+                                  (r.transform.root != null && r.transform.root.name.ToLowerInvariant().Contains("resident"));
+                bool isCrowd = r.GetComponentInParent<CrowdManager>() != null;
+                if (!isResident && !isCrowd) continue;
+
+                Material[] mats = r.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    seen++;
+                    Texture tex = m.mainTexture;
+                    Debug.Log("[TLD] character " + (isResident ? "RESIDENT " : "crowd ") + r.name +
+                              " [" + (r is SkinnedMeshRenderer ? "skinned" : "mesh") + "] mat " + m.name +
+                              " shader " + (m.shader == null ? "none" : m.shader.name) +
+                              " tex " + (tex == null ? "NONE" : tex.name) +
+                              " colour " + m.color.ToString("F2"));
+
+                    bool noTexture = tex == null;
+                    bool nearWhite = m.color.r > 0.8f && m.color.g > 0.8f && m.color.b > 0.8f;
+                    if (noTexture && nearWhite)
+                    {
+                        m.color = new Color(0.34f, 0.33f, 0.32f, 1f);
+                        white++;
+                    }
+                }
+            }
+            Debug.Log("[TLD] character audit: " + seen + " material slots across the crowd and the Resident, " +
+                      white + " forced to grey.");
         }
 
     }
