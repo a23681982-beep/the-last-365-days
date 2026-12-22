@@ -60,7 +60,7 @@ namespace TLD
         void OnPreprocessModel()
         {
             string p = assetPath.Replace('\\', '/');
-            if (p.EndsWith("Resources/Models/Adam.fbx") || p.EndsWith("Resources/Models/Crowd.fbx"))
+            if (p.EndsWith("Resources/Models/Adam.fbx") || p.Contains("/Resources/Crowd/"))
             {
                 ModelImporter mi = (ModelImporter)assetImporter;
                 mi.animationType = ModelImporterAnimationType.Legacy;
@@ -69,6 +69,15 @@ namespace TLD
                 mi.importCameras = false;
                 mi.importLights = false;
                 mi.importVisibility = false;
+            }
+            else if (p.Contains("/Resources/CrowdFar/"))
+            {
+                ModelImporter mi = (ModelImporter)assetImporter;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+                mi.importBlendShapes = false;
+                mi.importCameras = false;
+                mi.importLights = false;
             }
             else if (p.Contains("Resources/Models/Debris_"))
             {
