@@ -21,6 +21,9 @@ namespace TLD
         CharacterController cc;
         Animation anim;
         string walkClip = null;
+        // procedural fallback bones, used only when no clip could be loaded
+        Transform legL, legR, kneeL, kneeR, armL, armR, hips;
+        float stride = 0f;
         bool hasMouseAxes = true;
         Vector3 lastMouse;
         float currentSpeed = 0f;
@@ -54,7 +57,19 @@ namespace TLD
             }
             else
             {
-                Debug.LogWarning("[TLD] No walk clip found in Resources/Models. The character will move without leg animation.");
+                Debug.LogWarning("[TLD] No walk clip found in Resources/Models. Falling back to procedural legs.");
+                Transform[] all = GetComponentsInChildren<Transform>();
+                for (int i = 0; i < all.Length; i++)
+                {
+                    string n = all[i].name.ToLowerInvariant();
+                    if (legL == null && n.Contains("leftupleg")) legL = all[i];
+                    else if (legR == null && n.Contains("rightupleg")) legR = all[i];
+                    else if (kneeL == null && n.Contains("leftleg")) kneeL = all[i];
+                    else if (kneeR == null && n.Contains("rightleg")) kneeR = all[i];
+                    else if (armL == null && n.Contains("leftarm")) armL = all[i];
+                    else if (armR == null && n.Contains("rightarm")) armR = all[i];
+                    else if (hips == null && n.Contains("hips")) hips = all[i];
+                }
             }
             if (idle != null)
             {
@@ -148,12 +163,34 @@ namespace TLD
 
         void Animate()
         {
-            if (anim == null || walkClip == null) return;
+            if (walkClip == null)
+            {
+                AnimateProcedural();
+                return;
+            }
+            if (anim == null) return;
             AnimationState st = anim[walkClip];
             if (st == null) return;
             float s = Mathf.Clamp(currentSpeed / walkSpeed, 0f, 2.6f);
             st.speed = Mathf.Max(0.12f, s);
             st.weight = Mathf.Clamp01(currentSpeed * 2.5f + 0.15f);
+        }
+
+        /// Last-resort gait: swings the upper legs and arms with the character's speed so a
+        /// missing clip degrades to something that reads as walking, not a T-pose sliding.
+        void AnimateProcedural()
+        {
+            if (legL == null) return;
+            float speed01 = Mathf.Clamp01(currentSpeed / runSpeed);
+            stride += Time.deltaTime * Mathf.Lerp(1.6f, 6.4f, speed01);
+            float swing = Mathf.Sin(stride) * Mathf.Lerp(0f, 34f, speed01);
+            float knee = Mathf.Max(0f, Mathf.Sin(stride + 1.2f)) * Mathf.Lerp(0f, 42f, speed01);
+            legL.localRotation = Quaternion.Euler(swing, 0f, 0f);
+            legR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
+            if (kneeL != null) kneeL.localRotation = Quaternion.Euler(-knee, 0f, 0f);
+            if (kneeR != null) kneeR.localRotation = Quaternion.Euler(-Mathf.Max(0f, Mathf.Sin(stride + 1.2f + 3.14159f)) * Mathf.Lerp(0f, 42f, speed01), 0f, 0f);
+            if (armL != null) armL.localRotation = Quaternion.Euler(-swing * 0.6f, 0f, 0f);
+            if (armR != null) armR.localRotation = Quaternion.Euler(swing * 0.6f, 0f, 0f);
         }
 
         void UpdateCamera(bool instant)
