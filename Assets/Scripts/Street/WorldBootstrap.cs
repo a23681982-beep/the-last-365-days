@@ -739,11 +739,11 @@ namespace TLD
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
             fx.exposure = 0.62f;
-            fx.contrast = 1.20f;
+            fx.contrast = 1.13f;
             fx.saturation = 0.94f;
             fx.bloomIntensity = 0.18f;
             fx.bloomThreshold = 1.0f;
-            fx.vignette = 0.55f;
+            fx.vignette = 0.42f;
             fx.grain = 0.045f;
             fx.fogStart = 9f;
             fx.fogEnd = 140f;
