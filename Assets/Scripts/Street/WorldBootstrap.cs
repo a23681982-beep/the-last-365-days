@@ -207,6 +207,8 @@ namespace TLD
             Shader std = Shader.Find("Standard");
             if (std == null) return;
 
+            Texture2D concreteD = Resources.Load<Texture2D>("Textures/concrete_diff");
+            Texture2D concreteN = Resources.Load<Texture2D>("Textures/concrete_nor");
             Texture2D plasterD = Resources.Load<Texture2D>("Textures/facade_plaster_diff");
             Texture2D plasterN = Resources.Load<Texture2D>("Textures/facade_plaster_nor");
             Texture2D trimD = Resources.Load<Texture2D>("Textures/facade_trim_diff");
@@ -254,19 +256,25 @@ namespace TLD
 
                     bool isWall = n.Contains("facade") || n.Contains("plaster");
                     bool isTrim = n.Contains("trim") || n.Contains("objects");
-                    if (isWall && plasterD != null)
+                    if (isWall)
                     {
+                        Texture2D wallD = concreteD != null ? concreteD : plasterD;
+                        Texture2D wallN = concreteD != null ? concreteN : plasterN;
                         dst.color = tint;
-                        dst.mainTexture = plasterD;
-                        dst.mainTextureScale = new Vector2(4f, 3f);
-                        if (plasterN != null) { dst.SetTexture("_BumpMap", plasterN); dst.EnableKeyword("_NORMALMAP"); }
-                        dst.SetFloat("_Glossiness", 0.16f);
+                        if (wallD != null)
+                        {
+                            dst.mainTexture = wallD;
+                            dst.mainTextureScale = new Vector2(6f, 9f);
+                        }
+                        if (wallN != null) { dst.SetTexture("_BumpMap", wallN); dst.EnableKeyword("_NORMALMAP"); }
+                        dst.SetFloat("_Glossiness", 0.08f);
+                        dst.SetFloat("_Metallic", 0f);
                     }
                     else if (isTrim && trimD != null)
                     {
                         dst.color = tint;
                         dst.mainTexture = trimD;
-                        dst.mainTextureScale = new Vector2(2f, 2f);
+                        dst.mainTextureScale = new Vector2(4f, 3f);
                         if (trimN != null) { dst.SetTexture("_BumpMap", trimN); dst.EnableKeyword("_NORMALMAP"); }
                         dst.SetFloat("_Glossiness", 0.32f);
                         dst.SetFloat("_Metallic", 0.12f);
@@ -436,7 +444,7 @@ namespace TLD
                     // mid-tone: skin, jacket, trousers, shoes, hair.
                     Color[] palette = new Color[]
                     {
-                        new Color(0.42f, 0.40f, 0.38f, 1f),
+                        new Color(0.30f, 0.29f, 0.28f, 1f),
                         new Color(0.10f, 0.11f, 0.15f, 1f),
                         new Color(0.16f, 0.16f, 0.18f, 1f),
                         new Color(0.10f, 0.09f, 0.09f, 1f),
