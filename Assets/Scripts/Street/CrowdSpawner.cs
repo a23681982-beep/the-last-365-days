@@ -13,6 +13,9 @@ namespace TLD
     public class CrowdSpawner : MonoBehaviour
     {
         public const int Count = 200;
+
+        /// Set by -tldCross so a still can be taken with people actually on the crossing.
+        public static bool ForceCrossing = false;
         public const float NearBand = 15f;
         public const float FarBand = 80f;
 
@@ -279,6 +282,7 @@ namespace TLD
         // hundred times over. Budget is the number of bodies allowed to be fully animated
         // at once; the rest keep their pose, which nobody can see from 30 m away.
         public const int Budget = 48;
+
         const float AnimBand = 30f;
         const float ShadowBand = 15f;
         Animation[] anims;
@@ -423,8 +427,10 @@ namespace TLD
                 {
                     // At the crossing, and only there, a walker turns off the pavement and
                     // crosses. Everyone else keeps to the pavement for the whole street.
-                    if (!crossing[i] && Mathf.Abs(posX[i] - WorldBootstrap.CrossingX) < 1.4f &&
-                        Random.value < 0.02f)
+                    float reach = CrowdSpawner.ForceCrossing ? 14f : 1.4f;
+                    float chance = CrowdSpawner.ForceCrossing ? 0.35f : 0.06f;
+                    if (!crossing[i] && Mathf.Abs(posX[i] - WorldBootstrap.CrossingX) < reach &&
+                        Random.value < chance)
                     {
                         crossing[i] = true;
                         crossTarget[i] = posZ[i] > 0f ? -paveMid : paveMid;

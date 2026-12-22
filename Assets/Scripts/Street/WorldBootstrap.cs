@@ -1024,7 +1024,7 @@ namespace TLD
                 if (args[i] == "-tldPortrait") portrait = true;
                 if (args[i] == "-tldInside") inside = true;
                 if (args[i] == "-tldPhotos") photos = true;
-                if (args[i] == "-tldCross") cross = true;
+                if (args[i] == "-tldCross") { cross = true; CrowdSpawner.ForceCrossing = true; }
             }
             if (inside)
             {
@@ -1044,9 +1044,10 @@ namespace TLD
                 if (rig != null) rig.enabled = false;
                 // Stand on the pavement short of the crossing and look along it, so the bars
                 // and the people using them are in one frame.
-                Vector3 eye = new Vector3(CrossingX - 9f, 8.5f, 8.5f);
+                // On the pavement at the crossing, looking down the bars across the road.
+                Vector3 eye = new Vector3(CrossingX - 5.5f, 2.75f, 4.6f);
                 cam.transform.position = eye;
-                cam.transform.LookAt(new Vector3(CrossingX + 1f, 0f, -1f));
+                cam.transform.LookAt(new Vector3(CrossingX + 0.5f, 0.0f, -1.6f));
                 cam.fieldOfView = 55f;
                 Debug.Log("[TLD] Crossing camera at " + eye);
             }
@@ -1201,6 +1202,43 @@ namespace TLD
         /// unlit shader, and both render as white figures standing in a night street. This
         /// puts every crowd material on Standard with the same texture and colour, and no
         /// emission, so a person is lit by the street like everything else.
+        /// A muted street palette by material name. Nothing bright: a white or saturated shirt
+        /// is the loudest thing on a grey street and reads as a mistake, which is what the
+        /// library's own greys were doing in reverse.
+        static bool CrowdClothColour(string materialName, out Color colour)
+        {
+            string n = materialName.ToLowerInvariant();
+            colour = Color.white;
+            if (n.Contains("face")) return false;              // scanned face, keep it
+            if (n.Contains("hair") || n.Contains("skin")) return false;
+            if (n.Contains("hivis") || n.Contains("hat_yellow")) { colour = new Color(0.72f, 0.58f, 0.10f, 1f); return true; }
+            if (n.Contains("hat")) { colour = new Color(0.16f, 0.16f, 0.18f, 1f); return true; }
+            if (n.Contains("denim") || n.Contains("jean")) { colour = new Color(0.20f, 0.24f, 0.34f, 1f); return true; }
+            if (n.Contains("cargo") || n.Contains("trouser") || n.Contains("pant")) { colour = new Color(0.26f, 0.24f, 0.21f, 1f); return true; }
+            if (n.Contains("sole")) { colour = new Color(0.10f, 0.10f, 0.11f, 1f); return true; }
+            if (n.Contains("sneaker") || n.Contains("shoe") || n.Contains("leather") || n.Contains("boot"))
+            { colour = new Color(0.14f, 0.13f, 0.13f, 1f); return true; }
+            if (n.Contains("tee") || n.Contains("shirt") || n.Contains("top") || n.Contains("jacket") || n.Contains("coat"))
+            {
+                // a small rotation of muted cloth colours, picked by the name so a body keeps
+                // the same shirt every time it is spawned
+                int h = 0;
+                for (int i = 0; i < materialName.Length; i++) h = (h * 31 + materialName[i]) & 0x7fffffff;
+                Color[] cloth =
+                {
+                    new Color(0.30f, 0.33f, 0.40f, 1f),
+                    new Color(0.42f, 0.28f, 0.24f, 1f),
+                    new Color(0.24f, 0.30f, 0.26f, 1f),
+                    new Color(0.36f, 0.34f, 0.30f, 1f),
+                    new Color(0.22f, 0.24f, 0.28f, 1f)
+                };
+                colour = cloth[h % cloth.Length];
+                return true;
+            }
+            if (n.Contains("strap") || n.Contains("steel")) { colour = new Color(0.18f, 0.18f, 0.20f, 1f); return true; }
+            return false;
+        }
+
         void NormalizeCrowdMaterials()
         {
             Shader std = Shader.Find("Standard");
@@ -1249,6 +1287,61 @@ namespace TLD
                 if (changed) r.sharedMaterials = mats;
             }
             Debug.Log("[TLD] crowd materials set to instanced: " + instanced);
+
+            // The library bodies arrive with most slots carrying a colour and no texture, and
+            // those colours sit in a narrow grey band, which is why the crowd reads as pale
+            // mannequins. Give the cloth a real street palette by slot name. Faces keep their
+            // scanned texture and are not touched.
+            int recoloured = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (r.GetComponentInParent<CrowdManager>() == null) continue;
+                if (r.GetComponentInParent<Resident>() != null) continue;
+                Material[] mats = r.sharedMaterials;
+                bool changed = false;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    Color c;
+                    if (!CrowdClothColour(m.name, out c)) continue;
+                    m.color = c;
+                    changed = true;
+                    recoloured++;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+            Debug.Log("[TLD] crowd cloth recoloured on " + recoloured + " slots");
+
+            // Hair and skin are the two that decide whether a crowd reads as people, so they
+            // get their own pass rather than falling through the cloth palette.
+            int hairSkin = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (r.GetComponentInParent<CrowdManager>() == null) continue;
+                Material[] mats = r.sharedMaterials;
+                bool changed = false;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    string n = m.name.ToLowerInvariant();
+                    if (n.Contains("hair"))
+                    {
+                        m.color = new Color(0.10f, 0.08f, 0.07f, 1f);
+                        changed = true; hairSkin++;
+                    }
+                    else if (n.Contains("skin") && m.mainTexture == null)
+                    {
+                        m.color = new Color(0.55f, 0.40f, 0.31f, 1f);
+                        changed = true; hairSkin++;
+                    }
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+            Debug.Log("[TLD] crowd hair and skin set on " + hairSkin + " slots");
             // The far-LOD bodies are single-material meshes converted from the library
             // characters, and their texture does not survive that conversion: they render
             // as pure white, which at night reads as glowing people in the street. Give
