@@ -44,6 +44,7 @@ namespace TLD
             // Backdrop.Build();  // off until the street reads on its own
             BuildRoadAndKerbs();
             BuildRoadMarkings();
+            BuildDistantSkyline();
             BuildStreetLights();
             GameObject adam = BuildAdam();
             gameObject.AddComponent<ScreenshotProbe>();
@@ -378,6 +379,50 @@ namespace TLD
         // Road markings and kerbside detail. Everything here is geometry laid a few
         // millimetres over the asphalt: a street with a bare surface reads as a corridor,
         // and the paint is what gives the eye a scale to measure the street against.
+        // ------------------------------------------------------------------
+        // A low block of city beyond both ends of the street. Without it the far end of
+        // the road is a flat band of haze with nothing behind it. It has to sit far
+        // enough out and close enough in tone to the fog to read as distance rather
+        // than as a wall closing the street off.
+        void BuildDistantSkyline()
+        {
+            Shader std = Shader.Find("Standard");
+            Material far = new Material(std);
+            far.name = "DistantBlock";
+            far.color = new Color(0.33f, 0.33f, 0.37f, 1f);
+            far.SetFloat("_Glossiness", 0.04f);
+            far.SetFloat("_Metallic", 0f);
+
+            GameObject root = new GameObject("DistantSkyline");
+            int n = 24;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / (float)(n - 1);
+                float z = Mathf.Lerp(-90f, 90f, t);
+                float h = 8f + 16f * Mathf.Abs(Mathf.Sin(i * 1.7f));
+                float w = 12f + 10f * Mathf.Abs(Mathf.Cos(i * 2.3f));
+                float x = 78f + 22f * Mathf.Abs(Mathf.Sin(i * 0.9f));
+                if (i % 2 == 0) x = -x;
+
+                GameObject b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = "FarBlock";
+                b.transform.position = new Vector3(x, h * 0.5f, z);
+                b.transform.localScale = new Vector3(w, h, w);
+                Collider c = b.GetComponent<Collider>();
+                if (c != null) Destroy(c);
+                Renderer r = b.GetComponent<Renderer>();
+                if (r != null)
+                {
+                    r.sharedMaterial = far;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
+                b.transform.SetParent(root.transform, true);
+                b.isStatic = true;
+            }
+            Debug.Log("[TLD] Distant skyline: " + n + " blocks.");
+        }
+
         void BuildRoadMarkings()
         {
             Shader std = Shader.Find("Standard");
