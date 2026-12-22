@@ -41,7 +41,10 @@ namespace TLD
             BuildSun();
             BuildSky();
             BuildStreet();
-            Backdrop.Build();
+            // Backdrops are off: the HDRI sky and the fog already carry the horizon, and the
+            // painted quads were standing between the camera and the street. They come back
+            // when the street reads on its own and they can be placed at the world edge.
+            // Backdrop.Build();
             BuildRoadAndKerbs();
             BuildStreetLights();
             GameObject adam = BuildAdam();
@@ -143,6 +146,65 @@ namespace TLD
                 if (mf != null) mc.sharedMesh = mf.sharedMesh;
             }
             ApplyStreetMaterials(rends);
+
+            Renderer[] all = street.GetComponentsInChildren<Renderer>(true);
+            Bounds b = new Bounds(street.transform.position, Vector3.zero);
+            int tris = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (i == 0) b = all[i].bounds;
+                else b.Encapsulate(all[i].bounds);
+                MeshFilter f = all[i].GetComponent<MeshFilter>();
+                if (f != null && f.sharedMesh != null) tris += f.sharedMesh.triangles.Length / 3;
+            }
+            Debug.Log("[TLD] Street placed at " + street.transform.position + " renderers " + all.Length +
+                      " triangles " + tris + " bounds centre " + b.center + " size " + b.size);
+            for (int i = 0; i < all.Length; i++)
+            {
+                MeshFilter f = all[i].GetComponent<MeshFilter>();
+                int verts = f != null && f.sharedMesh != null ? f.sharedMesh.vertexCount : -1;
+                string matNames = "";
+                Material[] ms = all[i].sharedMaterials;
+                for (int k = 0; k < ms.Length; k++) matNames += (ms[k] != null ? ms[k].name + "/" + (ms[k].shader != null ? ms[k].shader.name : "noshader") : "null") + " ";
+                Debug.Log("[TLD] Street renderer " + i + " '" + all[i].name + "' verts " + verts +
+                          " bounds " + all[i].bounds.size + " mats " + matNames);
+            }
+        }
+
+        /// Assigns a real material to every renderer on the character. The FBX's imported
+        /// materials do not survive into a player build reliably, and an unresolved material
+        /// renders as flat white under the bloom, which is what the first frame showed.
+        void DressCharacter(GameObject adam)
+        {
+            Shader std = Shader.Find("Standard");
+            if (std == null) std = Shader.Find("Sprites/Default");
+            Renderer[] rends = adam.GetComponentsInChildren<Renderer>(true);
+            Debug.Log("[TLD] Character renderers: " + rends.Length + " shader " + (std != null ? std.name : "NONE"));
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Material[] mats = rends[i].sharedMaterials;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material src = mats[m];
+                    string srcShader = src != null && src.shader != null ? src.shader.name : "null";
+                    Texture tex = src != null ? src.mainTexture : null;
+                    Color c = new Color(0.52f, 0.44f, 0.38f, 1f);
+                    if (src != null && src.HasProperty("_Color"))
+                    {
+                        Color sc = src.color;
+                        if (sc.maxColorComponent < 0.95f) c = sc;
+                    }
+                    Material dst = new Material(std != null ? std : Shader.Find("Sprites/Default"));
+                    dst.name = src != null ? src.name : "Adam_" + i + "_" + m;
+                    if (tex != null) dst.mainTexture = tex;
+                    if (dst.HasProperty("_Color")) dst.SetColor("_Color", c);
+                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.15f);
+                    mats[m] = dst;
+                    Debug.Log("[TLD] Char mat " + i + "." + m + " from shader " + srcShader +
+                              " tex " + (tex != null ? tex.name : "none"));
+                }
+                rends[i].sharedMaterials = mats;
+            }
         }
 
         void ApplyStreetMaterials(Renderer[] rends)
@@ -338,6 +400,8 @@ namespace TLD
             cc.stepOffset = 0.35f;
             cc.skinWidth = 0.03f;
 
+            DressCharacter(adam);
+
             PlayerRig rig = adam.AddComponent<PlayerRig>();
             rig.Setup(adam.transform);
             return adam;
@@ -361,6 +425,8 @@ namespace TLD
 
             PlayerRig rig = adam.GetComponent<PlayerRig>();
             if (rig != null) rig.AttachCamera(cam);
+            Debug.Log("[TLD] Camera at " + cam.transform.position + " rotation " + cam.transform.eulerAngles +
+                      " fov " + cam.fieldOfView + " skybox " + (cam.clearFlags == CameraClearFlags.Skybox));
         }
 
         void BuildPostFX()
@@ -372,8 +438,8 @@ namespace TLD
             fx.exposure = 1.02f;
             fx.contrast = 1.14f;
             fx.saturation = 0.94f;
-            fx.bloomIntensity = 1.05f;
-            fx.bloomThreshold = 0.62f;
+            fx.bloomIntensity = 0.75f;
+            fx.bloomThreshold = 0.88f;
             fx.vignette = 0.55f;
             fx.grain = 0.045f;
             fx.fogStart = 7f;
