@@ -125,7 +125,7 @@ namespace TLD
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.94f, 0.84f, 1f);
-            sun.intensity = 1.1f;
+            sun.intensity = 0.9f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
@@ -431,38 +431,69 @@ namespace TLD
         {
             Shader std = Shader.Find("Standard");
             if (std == null) std = Shader.Find("Sprites/Default");
+
+            Color upper = new Color(0.20f, 0.20f, 0.22f, 1f);   // jacket
+            Color lower = new Color(0.09f, 0.09f, 0.10f, 1f);   // trousers
+            Color skin  = new Color(0.34f, 0.26f, 0.21f, 1f);   // head and hands
+
             Renderer[] rends = adam.GetComponentsInChildren<Renderer>(true);
-            Debug.Log("[TLD] Character renderers: " + rends.Length + " shader " + (std != null ? std.name : "NONE"));
+            Debug.Log("[TLD] Character renderers: " + rends.Length);
             for (int i = 0; i < rends.Length; i++)
             {
-                Material[] mats = rends[i].sharedMaterials;
-                for (int m = 0; m < mats.Length; m++)
+                Renderer r = rends[i];
+                SkinnedMeshRenderer smr = r as SkinnedMeshRenderer;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                Mesh mesh = smr != null ? smr.sharedMesh : (mf != null ? mf.sharedMesh : null);
+                if (mesh == null)
                 {
-                    Material src = mats[m];
-                    Texture tex = src != null ? src.mainTexture : null;
-                    // No texture ships with the character, so give each slot a distinct
-                    // mid-tone: skin, jacket, trousers, shoes, hair.
-                    Color[] palette = new Color[]
-                    {
-                        new Color(0.30f, 0.29f, 0.28f, 1f),
-                        new Color(0.10f, 0.11f, 0.15f, 1f),
-                        new Color(0.16f, 0.16f, 0.18f, 1f),
-                        new Color(0.10f, 0.09f, 0.09f, 1f),
-                        new Color(0.12f, 0.10f, 0.09f, 1f)
-                    };
-                    Color c = palette[(i + m) % palette.Length];
-                    Material dst = new Material(std);
-                    dst.name = src != null ? src.name : "Adam_" + i + "_" + m;
-                    if (tex != null) dst.mainTexture = tex;
-                    if (dst.HasProperty("_Color")) dst.SetColor("_Color", c);
-                    if (dst.HasProperty("_Glossiness")) dst.SetFloat("_Glossiness", 0.12f);
-                    if (dst.HasProperty("_EmissionColor")) dst.SetColor("_EmissionColor", Color.black);
-                    dst.DisableKeyword("_EMISSION");
-                    mats[m] = dst;
-                    Debug.Log("[TLD] Char mat " + i + "." + m + " shader " + dst.shader.name + " colour " + c +
-                              " emission " + (dst.HasProperty("_EmissionColor") ? dst.GetColor("_EmissionColor").ToString() : "n/a"));
+                    Debug.LogWarning("[TLD] Character renderer " + i + " has no mesh");
+                    continue;
                 }
-                rends[i].sharedMaterials = mats;
+
+                Material jacket = new Material(std); jacket.name = "Adam_Jacket"; jacket.color = upper;
+                Material trousers = new Material(std); trousers.name = "Adam_Trousers"; trousers.color = lower;
+                Material skinMat = new Material(std); skinMat.name = "Adam_Skin"; skinMat.color = skin;
+                if (jacket.HasProperty("_Glossiness")) { jacket.SetFloat("_Glossiness", 0.10f); trousers.SetFloat("_Glossiness", 0.08f); skinMat.SetFloat("_Glossiness", 0.25f); }
+
+                // Split the single-slot mesh by height: below the hip line is trousers,
+                // the top band is head and hands, everything between is the jacket.
+                try
+                {
+                    Vector3[] verts = mesh.vertices;
+                    float minY = float.MaxValue, maxY = float.MinValue;
+                    for (int v = 0; v < verts.Length; v++)
+                    {
+                        if (verts[v].y < minY) minY = verts[v].y;
+                        if (verts[v].y > maxY) maxY = verts[v].y;
+                    }
+                    float hipLine = Mathf.Lerp(minY, maxY, 0.52f);
+                    float headLine = Mathf.Lerp(minY, maxY, 0.88f);
+
+                    int[] tris = mesh.triangles;
+                    var lowerIdx = new System.Collections.Generic.List<int>();
+                    var midIdx = new System.Collections.Generic.List<int>();
+                    var headIdx = new System.Collections.Generic.List<int>();
+                    for (int t = 0; t < tris.Length; t += 3)
+                    {
+                        float y = (verts[tris[t]].y + verts[tris[t + 1]].y + verts[tris[t + 2]].y) / 3f;
+                        if (y < hipLine) { lowerIdx.Add(tris[t]); lowerIdx.Add(tris[t + 1]); lowerIdx.Add(tris[t + 2]); }
+                        else if (y > headLine) { headIdx.Add(tris[t]); headIdx.Add(tris[t + 1]); headIdx.Add(tris[t + 2]); }
+                        else { midIdx.Add(tris[t]); midIdx.Add(tris[t + 1]); midIdx.Add(tris[t + 2]); }
+                    }
+
+                    mesh.subMeshCount = 3;
+                    mesh.SetTriangles(lowerIdx, 0);
+                    mesh.SetTriangles(midIdx, 1);
+                    mesh.SetTriangles(headIdx, 2);
+                    r.sharedMaterials = new Material[] { trousers, jacket, skinMat };
+                    Debug.Log("[TLD] Character split: trousers " + (lowerIdx.Count / 3) + " tris, jacket " +
+                              (midIdx.Count / 3) + " tris, head/hands " + (headIdx.Count / 3) + " tris");
+                }
+                catch (System.Exception e)
+                {
+                    r.sharedMaterials = new Material[] { new Material(std) { color = upper } };
+                    Debug.LogWarning("[TLD] Character split failed (" + e.Message + "), using one tone.");
+                }
             }
         }
 
@@ -511,7 +542,7 @@ namespace TLD
             if (cam == null) return;
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
-            fx.exposure = 0.70f;
+            fx.exposure = 0.55f;
             fx.contrast = 1.20f;
             fx.saturation = 0.94f;
             fx.bloomIntensity = 0.18f;
