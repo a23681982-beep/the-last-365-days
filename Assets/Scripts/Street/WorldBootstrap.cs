@@ -44,7 +44,9 @@ namespace TLD
             // Backdrop.Build();  // off until the street reads on its own
             BuildRoadAndKerbs();
             BuildRoadMarkings();
-            BuildDistantSkyline();
+            // The distant blocks read as a flat grey band through the gap between the two
+            // rows; the painted backdrop does the same job and does not band.
+            // BuildDistantSkyline();
             BuildStreetLights();
             GameObject adam = BuildAdam();
             gameObject.AddComponent<ScreenshotProbe>();
@@ -609,6 +611,8 @@ namespace TLD
             adam.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
             DressAdam(adam);
 
+            BuildAdamLights(adam);
+
             CharacterController cc = adam.AddComponent<CharacterController>();
             cc.height = 1.75f;
             cc.radius = 0.32f;
@@ -760,6 +764,35 @@ namespace TLD
             }
         }
 
+        /// A third-person character is backlit by definition: the camera sits behind him
+        /// and the sun is in front, so without his own lights he is a silhouette for the
+        /// whole game. Two short-range lights ride with him - a soft fill on the camera
+        /// side and a cool rim from in front - kept tight so the street keeps its grade.
+        void BuildAdamLights(GameObject adam)
+        {
+            GameObject fillGo = new GameObject("AdamFill");
+            fillGo.transform.SetParent(adam.transform, false);
+            fillGo.transform.localPosition = new Vector3(0f, 2.1f, -2.0f);
+            Light fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Point;
+            fill.range = 5.0f;
+            fill.intensity = 3.2f;
+            fill.color = new Color(1.0f, 0.94f, 0.88f, 1f);
+            fill.shadows = LightShadows.None;
+
+            GameObject rimGo = new GameObject("AdamRim");
+            rimGo.transform.SetParent(adam.transform, false);
+            rimGo.transform.localPosition = new Vector3(0f, 2.35f, 2.1f);
+            Light rim = rimGo.AddComponent<Light>();
+            rim.type = LightType.Point;
+            rim.range = 4.6f;
+            rim.intensity = 3.8f;
+            rim.color = new Color(0.72f, 0.82f, 1.0f, 1f);
+            rim.shadows = LightShadows.None;
+
+            Debug.Log("[TLD] Adam light rig: fill + rim attached.");
+        }
+
         void BuildCamera(GameObject adam)
         {
             Camera cam = Camera.main;
@@ -779,6 +812,22 @@ namespace TLD
 
             PlayerRig rig = adam.GetComponent<PlayerRig>();
             if (rig != null) rig.AttachCamera(cam);
+
+            // A front portrait, for judging the character's face and hair. Off unless the
+            // player is started with -tldPortrait, so the normal build is untouched.
+            string[] args = System.Environment.GetCommandLineArgs();
+            bool portrait = false;
+            for (int i = 0; i < args.Length; i++) if (args[i] == "-tldPortrait") portrait = true;
+            if (portrait)
+            {
+                if (rig != null) rig.enabled = false;
+                Vector3 fwd = adam.transform.forward;
+                Vector3 head = adam.transform.position + Vector3.up * 1.62f;
+                cam.transform.position = head + fwd * 1.9f + Vector3.up * 0.06f;
+                cam.transform.LookAt(head);
+                cam.fieldOfView = 34f;
+                Debug.Log("[TLD] Portrait camera: head at " + head + " camera at " + cam.transform.position);
+            }
         }
 
         void BuildPostFX()
