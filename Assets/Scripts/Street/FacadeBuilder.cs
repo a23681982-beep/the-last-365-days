@@ -34,10 +34,10 @@ namespace TLD
         // four wall finishes, so no two neighbours are the same wall
         static readonly Color[] WallTints =
         {
-            new Color(0.62f, 0.60f, 0.57f, 1f),
-            new Color(0.72f, 0.63f, 0.55f, 1f),
-            new Color(0.50f, 0.50f, 0.52f, 1f),
-            new Color(0.78f, 0.75f, 0.70f, 1f)
+            new Color(0.84f, 0.82f, 0.78f, 1f),   // pale plaster
+            new Color(0.88f, 0.76f, 0.64f, 1f),   // warm brick
+            new Color(0.74f, 0.75f, 0.77f, 1f),   // grey concrete
+            new Color(0.93f, 0.91f, 0.87f, 1f)    // off-white render
         };
 
         // ------------------------------------------------------------------ meshes
@@ -138,7 +138,7 @@ namespace TLD
             var metal = new MeshBuilder();
             var glow = new MeshBuilder();
 
-            Material mTrim = MaterialFor("Trim", new Color(0.80f, 0.78f, 0.74f, 1f), false);
+            Material mTrim = MaterialFor("Trim", new Color(0.92f, 0.90f, 0.86f, 1f), false);
             Material mGlass = MaterialFor("Glass", new Color(0.05f, 0.06f, 0.08f, 1f), false);
             Material mMetal = MaterialFor("Metal", new Color(0.13f, 0.13f, 0.14f, 1f), false);
 

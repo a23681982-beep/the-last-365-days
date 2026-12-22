@@ -28,14 +28,10 @@ namespace TLD
                 return null;
             }
 
-<<<<<<< HEAD
             // Tall enough that the painting's top edge is above the camera's view at this
             // distance. The painted horizon stays at eye height whatever the height, so
             // raising it only pushes the edge out of frame.
             float height = 88f;
-=======
-            float height = 70f;
->>>>>>> 3a0ceeb
             float width = height * 16f / 9f;
             float horizonFromTop = 0.516f;
             float top = 1.70f + horizonFromTop * height;

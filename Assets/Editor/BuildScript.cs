@@ -102,6 +102,7 @@ namespace TheLast365Days.EditorTools
             {
                 Directory.CreateDirectory(outputPath);
                 ConfigurePlayer();
+                EnsureProceduralSkyMaterial();
                 string scene = EnsureScene();
                 if (string.IsNullOrEmpty(scene) || !File.Exists(scene))
                 {
@@ -176,10 +177,54 @@ namespace TheLast365Days.EditorTools
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.runInBackground = true;
-            PlayerSettings.colorSpace = ColorSpace.Gamma;
+            // Linear, not Gamma. In Gamma space lighting is computed on gamma values, so
+            // bright light clips and shadow crushes and the whole picture reads as flat
+            // mud no matter how the lights are tuned. Every daylight look depends on this.
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
+        }
+
+        /// <summary>
+        /// Writes the project settings and generated assets a plain CLI build relies on
+        /// (the CLI build does not run Build, so colour space and the sky material have to
+        /// exist in the project itself). Run once per change with -executeMethod.
+        /// </summary>
+        public static void GenerateAssets()
+        {
+            ConfigurePlayer();
+            EnsureProceduralSkyMaterial();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[TL365] GenerateAssets done. colorSpace=" + PlayerSettings.colorSpace +
+                      " scene=" + StreetScenePath);
+        }
+
+        /// <summary>
+        /// Built-in shaders are stripped from player builds unless something inside the
+        /// build references them, and Shader.Find("Skybox/Procedural") at runtime finds
+        /// nothing in a player. A material asset under Resources is a reference the build
+        /// keeps, so the sky survives. Generated once, then it is just another asset.
+        /// </summary>
+        static void EnsureProceduralSkyMaterial()
+        {
+            const string directory = "Assets/Resources/Sky";
+            const string path = directory + "/ProceduralSky.mat";
+            if (File.Exists(path)) return;
+            Shader shader = Shader.Find("Skybox/Procedural");
+            if (shader == null)
+            {
+                Debug.LogWarning("[TL365] Skybox/Procedural not found; the game falls back to gradient ambient.");
+                return;
+            }
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            Material sky = new Material(shader);
+            sky.name = "ProceduralSky";
+            AssetDatabase.CreateAsset(sky, path);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[TL365] Generated " + path + " so the procedural sky is in the build.");
         }
 
         static string EnsureScene()

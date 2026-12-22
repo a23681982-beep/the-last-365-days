@@ -21,7 +21,9 @@ namespace TLD
 
             Material paper = new Material(std);
             paper.name = "Scrap";
-            paper.color = new Color(0.78f, 0.76f, 0.70f, 1f);
+            // Paper on a wet road is dull, not white. At 0.78 these 26 untextured quads
+            // blew out under the sun and read as white cards floating over the carriageway.
+            paper.color = new Color(0.40f, 0.39f, 0.36f, 1f);
             paper.SetFloat("_Glossiness", 0.08f);
             paper.SetFloat("_Metallic", 0f);
 
@@ -29,7 +31,7 @@ namespace TLD
             {
                 GameObject go = new GameObject("Scrap");
                 go.transform.SetParent(root.transform, false);
-                go.transform.position = new Vector3(Random.Range(-36f, 60f), Random.Range(0.05f, 0.6f), Random.Range(-5f, 5f));
+                go.transform.position = new Vector3(Random.Range(-36f, 60f), Random.Range(0.02f, 0.14f), Random.Range(-5f, 5f));
 
                 Mesh mesh = DoubleSidedQuad(Random.Range(0.16f, 0.28f), Random.Range(0.20f, 0.34f));
                 MeshFilter mf = go.AddComponent<MeshFilter>();

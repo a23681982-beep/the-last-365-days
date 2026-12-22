@@ -9,15 +9,21 @@ namespace TLD
     [RequireComponent(typeof(Camera))]
     public class PostFX : MonoBehaviour
     {
-        public float exposure = 1.06f;
+        // Exposure is stated in EV, the way a camera states it. The tonemapper in the
+        // shader is ACES-fitted and normalised so that 13 EV of daylight lands sunlit
+        // concrete just under white; exposureCalibration absorbs the difference between
+        // this scene's sun intensity and real-world luminance.
+        public float exposureEV = 13f;
+        public float exposureCalibration = 1.55f;
+        public float exposure = 1f;
         public float contrast = 1.06f;
         public float saturation = 1.04f;
         public float bloomIntensity = 0.85f;
         public float bloomThreshold = 0.72f;
         public float vignette = 0.42f;
         public float grain = 0.035f;
-        public Color shadowTint = new Color(0.74f, 0.88f, 1.16f, 1f);
-        public Color highlightTint = new Color(1.14f, 0.99f, 0.84f, 1f);
+        public Color shadowTint = new Color(0.94f, 0.97f, 1.05f, 1f);
+        public Color highlightTint = new Color(1.04f, 1.00f, 0.97f, 1f);
 
         // Distance atmosphere. The colour is the sky's, so geometry dissolves into
         // the horizon instead of stopping at a wall of fog.
@@ -82,7 +88,7 @@ namespace TLD
             Graphics.Blit(blur, small, mat, 1);
 
             mat.SetTexture("_BloomTex", small);
-            mat.SetFloat("_Exposure", exposure);
+            mat.SetFloat("_Exposure", exposure * exposureCalibration * Mathf.Pow(2f, exposureEV - 13f));
             mat.SetFloat("_Contrast", contrast);
             mat.SetFloat("_Saturation", saturation);
             mat.SetFloat("_BloomIntensity", bloomIntensity);

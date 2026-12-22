@@ -1,0 +1,90 @@
+using System.Text;
+using UnityEngine;
+
+namespace TLD
+{
+    /// Frame-time distribution and renderer counts by distance band, printed once the
+    /// scene has settled. A single average frame time hides the spikes that actually
+    /// make a build feel bad, so this reports the median, the 95th percentile and the
+    /// worst frame, and says how many renderers are in each band around the camera.
+    public class PerfProbe : MonoBehaviour
+    {
+        public int warmupFrames = 20;
+        public int sampleFrames = 120;
+
+        float[] samples = new float[512];
+        int count;
+        bool warm;
+        bool reported;
+
+        void Update()
+        {
+            if (reported) return;
+            if (!warm)
+            {
+                if (Time.frameCount < warmupFrames) return;
+                warm = true;
+            }
+            if (count < samples.Length) samples[count++] = Time.unscaledDeltaTime * 1000f;
+            if (count < sampleFrames) return;
+            reported = true;
+            Report();
+        }
+
+        void Report()
+        {
+            float[] sorted = new float[count];
+            System.Array.Copy(samples, sorted, count);
+            System.Array.Sort(sorted);
+            float min = sorted[0];
+            float median = sorted[count / 2];
+            float p95 = sorted[Mathf.Min(count - 1, Mathf.RoundToInt(count * 0.95f))];
+            float max = sorted[count - 1];
+            float mean = 0f;
+            for (int i = 0; i < count; i++) mean += sorted[i];
+            mean /= count;
+
+            Debug.Log("[TLD] frame time ms: n=" + count +
+                      " min " + min.ToString("F1") +
+                      " median " + median.ToString("F1") +
+                      " mean " + mean.ToString("F1") +
+                      " p95 " + p95.ToString("F1") +
+                      " max " + max.ToString("F1"));
+
+            // A simple histogram, so the shape is visible and not just the summary.
+            float[] edges = new float[] { 8f, 16f, 33f, 50f, 100f, 200f, 100000f };
+            StringBuilder sb = new StringBuilder("[TLD] frame time histogram:");
+            int at = 0;
+            for (int e = 0; e < edges.Length; e++)
+            {
+                int inBucket = 0;
+                while (at < count && sorted[at] <= edges[e]) { at++; inBucket++; }
+                sb.Append(" <= ").Append(edges[e].ToString("F0")).Append("ms:").Append(inBucket);
+            }
+            Debug.Log(sb.ToString());
+
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector3 eye = cam.transform.position;
+            Renderer[] rends = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            int b0 = 0, b1 = 0, b2 = 0, b3 = 0, casters = 0;
+            long verts = 0;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Renderer r = rends[i];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                float d = Vector3.Distance(eye, r.bounds.center);
+                if (d <= 15f) b0++;
+                else if (d <= 40f) b1++;
+                else if (d <= 90f) b2++;
+                else b3++;
+                if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) casters++;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) verts += mf.sharedMesh.vertexCount;
+            }
+            Debug.Log("[TLD] renderers: total " + rends.Length +
+                      " | 0-15m " + b0 + " | 15-40m " + b1 + " | 40-90m " + b2 + " | 90m+ " + b3 +
+                      " | shadow casters " + casters + " | mesh vertices " + verts);
+        }
+    }
+}
