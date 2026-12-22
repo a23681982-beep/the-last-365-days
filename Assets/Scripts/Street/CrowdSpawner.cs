@@ -271,6 +271,22 @@ namespace TLD
         float[] nextBandCheck;
         int bandCursor;
         const int BandChecksPerFrame = 12;
+
+        // What the street can afford. A body inside the animation band is skinned every
+        // frame and casts a shadow, and that is what a mid-range card cannot pay for two
+        // hundred times over. Budget is the number of bodies allowed to be fully animated
+        // at once; the rest keep their pose, which nobody can see from 30 m away.
+        public const int Budget = 48;
+        const float AnimBand = 30f;
+        const float ShadowBand = 15f;
+        Animation[] anims;
+        Renderer[] nearRend;
+        bool[] animOn;
+        int costCursor;
+        int hotCount;
+        int shadowCount;
+        float nextCostReport = -1f;
+        bool didFullPass;
         const float MinX = -36f, MaxX = 60f;
 
         public void Init(int n)
@@ -281,12 +297,25 @@ namespace TLD
             posX = new float[n]; posZ = new float[n]; speed = new float[n];
             dir = new int[n]; role = new int[n]; onRoad = new bool[n];
             nextBandCheck = new float[n];
+            anims = new Animation[n];
+            nearRend = new Renderer[n];
+            animOn = new bool[n];
+            // every body starts animated and casting, so the counters start full and the
+            // pass counts down from there; starting at zero made the log read negative
+            hotCount = n;
+            shadowCount = n;
         }
 
         public void SetBody(int i, GameObject near, GameObject far)
         {
             nearObj[i] = near;
             farObj[i] = far;
+            if (near != null)
+            {
+                anims[i] = near.GetComponentInChildren<Animation>();
+                nearRend[i] = near.GetComponentInChildren<Renderer>();
+                animOn[i] = true;
+            }
         }
 
         public void Setup(int i, int r, float x, float z, int d, float s, bool road)
@@ -307,10 +336,70 @@ namespace TLD
             camZ = p.z;
         }
 
+        /// The budget pass: distance bands for animation and shadows, and a hard cap on how
+        /// many bodies may be animated at once. Spread over frames like the band check, and
+        /// allocation free.
+        void CostPass()
+        {
+            if (cam == null || anims == null) return;
+            Vector3 eye = cam.transform.position;
+            Vector3 fwd = cam.transform.forward;
+
+            // The first pass covers the whole crowd at once so the numbers are in the log
+            // on frame one; after that it is spread over frames.
+            int iterations = didFullPass ? BandChecksPerFrame : count;
+            for (int n = 0; n < iterations; n++)
+            {
+                int i = costCursor;
+                costCursor = (costCursor + 1) % count;
+                GameObject go = nearObj[i];
+                if (go == null) continue;
+
+                Vector3 to = go.transform.position - eye;
+                float d = to.magnitude;
+                bool inFront = Vector3.Dot(fwd, to) > 0f;
+
+                bool want = d < AnimBand && inFront;
+                // A hard cap, not a one-way switch: when the crowd is over budget the pass
+                // also takes animation away as it comes round, so the street settles at the
+                // number the card can pay for instead of climbing past it.
+                if (want && hotCount >= Budget && !animOn[i]) want = false;
+                else if (want && animOn[i] && hotCount > Budget) want = false;
+                if (want != animOn[i])
+                {
+                    animOn[i] = want;
+                    hotCount += want ? 1 : -1;
+                    if (anims[i] != null) anims[i].enabled = want;
+                }
+
+                if (nearRend[i] != null)
+                {
+                    bool cast = d < ShadowBand;
+                    UnityEngine.Rendering.ShadowCastingMode mode = cast
+                        ? UnityEngine.Rendering.ShadowCastingMode.On
+                        : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    if (nearRend[i].shadowCastingMode != mode)
+                    {
+                        nearRend[i].shadowCastingMode = mode;
+                        shadowCount += cast ? 1 : -1;
+                    }
+                }
+            }
+
+            didFullPass = true;
+            if (Time.time > nextCostReport)
+            {
+                nextCostReport = Time.time + 20f;
+                Debug.Log("[TLD] crowd budget: " + hotCount + " animated, " + shadowCount +
+                          " casting shadows, budget " + Budget + " (of " + count + " bodies)");
+            }
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
             RefreshCamera();
+            CostPass();
 
             for (int i = 0; i < count; i++)
             {

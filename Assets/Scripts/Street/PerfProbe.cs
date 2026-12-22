@@ -73,6 +73,71 @@ namespace TLD
             Report();
         }
 
+        /// What the scene actually costs the GPU: triangles, draw calls (one per submesh,
+        /// plus one more pass for every shadow caster under the sun), unique materials, and
+        /// whether the picture is being drawn at the size of the window or upscaled.
+        void ReportCost(Renderer[] rends)
+        {
+            long tris = 0;
+            long skinnedTris = 0;
+            int submeshes = 0;
+            int casterSubmeshes = 0;
+            int skinned = 0;
+            int visible = 0;
+            var materials = new System.Collections.Generic.HashSet<Material>();
+            var meshTris = new System.Collections.Generic.Dictionary<int, int>();
+            var meshSubs = new System.Collections.Generic.Dictionary<int, int>();
+
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Renderer r = rends[i];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                visible++;
+
+                Mesh mesh = null;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (mf != null) mesh = mf.sharedMesh;
+                SkinnedMeshRenderer smr = r as SkinnedMeshRenderer;
+                if (smr != null) mesh = smr.sharedMesh;
+                if (mesh == null) continue;
+
+                int id = mesh.GetInstanceID();
+                int t;
+                if (!meshTris.TryGetValue(id, out t))
+                {
+                    t = mesh.triangles.Length / 3;
+                    meshTris[id] = t;
+                }
+                int subs;
+                if (!meshSubs.TryGetValue(id, out subs))
+                {
+                    subs = Mathf.Max(1, mesh.subMeshCount);
+                    meshSubs[id] = subs;
+                }
+
+                tris += t;
+                submeshes += subs;
+                if (smr != null) { skinned++; skinnedTris += t; }
+                if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) casterSubmeshes += subs;
+
+                Material[] mats = r.sharedMaterials;
+                for (int m = 0; m < mats.Length; m++) if (mats[m] != null) materials.Add(mats[m]);
+            }
+
+            Camera cam = Camera.main;
+            string screen = Screen.width + "x" + Screen.height;
+            string camRect = cam != null ? cam.pixelWidth + "x" + cam.pixelHeight : "no camera";
+
+            Debug.Log("[TLD] cost: visible renderers " + visible +
+                      " | triangles " + tris +
+                      " | skinned renderers " + skinned + " (" + skinnedTris + " tris)" +
+                      " | draw calls est " + submeshes + " main + " + casterSubmeshes + " shadow" +
+                      " | unique materials " + materials.Count);
+            Debug.Log("[TLD] screen " + screen + " | camera " + camRect +
+                      " | upscale " + (cam != null && (cam.pixelWidth < Screen.width || cam.pixelHeight < Screen.height)
+                                          ? "YES" : "no"));
+        }
+
         void Report()
         {
             float[] sorted = new float[count];
@@ -124,6 +189,7 @@ namespace TLD
                 MeshFilter mf = r.GetComponent<MeshFilter>();
                 if (mf != null && mf.sharedMesh != null) verts += mf.sharedMesh.vertexCount;
             }
+            ReportCost(rends);
             Debug.Log("[TLD] renderers: total " + rends.Length +
                       " | 0-15m " + b0 + " | 15-40m " + b1 + " | 40-90m " + b2 + " | 90m+ " + b3 +
                       " | shadow casters " + casters + " | mesh vertices " + verts);

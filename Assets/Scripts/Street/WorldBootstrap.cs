@@ -1079,6 +1079,7 @@ namespace TLD
             Shader std = Shader.Find("Standard");
             if (std == null) return;
             int fixedCount = 0;
+            int instanced = 0;
             Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
             for (int i = 0; i < all.Length; i++)
             {
@@ -1092,6 +1093,14 @@ namespace TLD
                 {
                     Material m = mats[k];
                     if (m == null) continue;
+                    // Instancing is the only way the same body drawn twenty times costs one
+                    // batch instead of nine: the crowd shares 144 materials across 202 bodies,
+                    // and every one of those material slots was its own draw call.
+                    if (!m.enableInstancing)
+                    {
+                        m.enableInstancing = true;
+                        instanced++;
+                    }
                     bool unlit = m.shader == null || !m.shader.name.StartsWith("Standard");
                     bool emissive = m.IsKeywordEnabled("_EMISSION");
                     if (!unlit && !emissive) continue;
@@ -1102,6 +1111,8 @@ namespace TLD
                     n.SetFloat("_Glossiness", 0.25f);
                     n.SetFloat("_Metallic", 0f);
                     n.DisableKeyword("_EMISSION");
+                    n.enableInstancing = true;
+                    instanced++;
                     mats[k] = n;
                     changed = true;
                     fixedCount++;
@@ -1110,6 +1121,7 @@ namespace TLD
                 }
                 if (changed) r.sharedMaterials = mats;
             }
+            Debug.Log("[TLD] crowd materials set to instanced: " + instanced);
             // The far-LOD bodies are single-material meshes converted from the library
             // characters, and their texture does not survive that conversion: they render
             // as pure white, which at night reads as glowing people in the street. Give
