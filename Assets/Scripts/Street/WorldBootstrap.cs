@@ -244,10 +244,34 @@ namespace TLD
 
         int countTextured = 0;
 
+        /// A material that writes nothing and leaves the framebuffer untouched. The
+        /// original street mesh carries flat painted facades; FacadeBuilder now builds real
+        /// ones in front of them, and leaving both visible reads as scaffolding over a
+        /// building. This hides the painted walls without touching the lamps, bins or cars
+        /// that share the same mesh.
+        static Material InvisibleMaterial()
+        {
+            Shader std = Shader.Find("Standard");
+            if (std == null) return null;
+            Material m = new Material(std);
+            m.name = "HiddenPaintedWall";
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.Zero);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            m.SetInt("_ZWrite", 0);
+            m.SetInt("_Mode", 3);
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.DisableKeyword("_ALPHABLEND_ON");
+            m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.renderQueue = 2500;
+            m.color = new Color(0f, 0f, 0f, 0f);
+            return m;
+        }
+
         void ApplyStreetMaterials(Renderer[] rends)
         {
             Shader std = Shader.Find("Standard");
             if (std == null) return;
+            Material hiddenWall = InvisibleMaterial();
 
             Texture2D concreteD = Resources.Load<Texture2D>("Textures/concrete_diff");
             Texture2D concreteN = Resources.Load<Texture2D>("Textures/concrete_nor");
@@ -346,6 +370,14 @@ namespace TLD
                         dst.SetFloat("_Glossiness", 0.25f);
                     }
                     if (dst.mainTexture != null) countTextured++;
+                    // The painted wall skins are replaced by real geometry from
+                    // FacadeBuilder; hide them so the two do not stack.
+                    if (hiddenWall != null &&
+                        (n.Contains("facade") || n.Contains("plaster") || n.Contains("trim")))
+                    {
+                        mats[m] = hiddenWall;
+                        continue;
+                    }
                     mats[m] = dst;
                 }
                 rends[i].sharedMaterials = mats;
@@ -583,8 +615,8 @@ namespace TLD
                     Light l = go.AddComponent<Light>();
                     l.type = LightType.Point;
                     l.range = 16f;
-                    l.intensity = 2.4f;
-                    l.color = new Color(1.0f, 0.93f, 0.84f, 1f);
+                    l.intensity = 1.7f;
+                    l.color = new Color(1.0f, 0.97f, 0.94f, 1f);
                     l.shadows = LightShadows.Soft;
                     l.shadowStrength = 0.7f;
                 }
