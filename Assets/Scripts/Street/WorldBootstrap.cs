@@ -65,10 +65,15 @@ namespace TLD
         // ------------------------------------------------------------------
         void BuildSky()
         {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.56f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.30f, 0.33f, 0.40f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.13f, 0.13f, 0.15f, 1f);
+            RenderSettings.ambientIntensity = 1f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0045f;
-            RenderSettings.fogColor = HorizonColor;
+            RenderSettings.fogColor = new Color(0.42f, 0.46f, 0.55f, 1f);
 
             Texture2D skyTex = Resources.Load<Texture2D>("Sky/dusk");
             Shader skyShader = Shader.Find("TLD/SkyDusk");
@@ -88,10 +93,17 @@ namespace TLD
                     sky.SetFloat("_SunSize", 0.9994f);
                 }
                 RenderSettings.skybox = sky;
-                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = 1.15f;
+                // The HDRI is a dusk painting: its own ambient is warm, and using it as
+                // ambient light tints every surface orange. Keep it as the visible sky,
+                // but light the scene with a cool blue-grey sky/ground gradient so the
+                // shadows go blue against the warm key.
                 DynamicGI.UpdateEnvironment();
-                Debug.Log("[TLD] Sky: HDRI skybox active.");
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.56f, 1f);
+                RenderSettings.ambientEquatorColor = new Color(0.28f, 0.31f, 0.38f, 1f);
+                RenderSettings.ambientGroundColor = new Color(0.11f, 0.11f, 0.13f, 1f);
+                RenderSettings.ambientIntensity = 1f;
+                Debug.Log("[TLD] Sky: HDRI skybox active, ambient cool Trilight.");
             }
             else
             {
@@ -119,6 +131,14 @@ namespace TLD
             sun.shadowBias = 0.05f;
             sun.shadowNormalBias = 0.4f;
             RenderSettings.sun = sun;
+
+            GameObject fillGo = new GameObject("FillLight");
+            fillGo.transform.rotation = Quaternion.Euler(18f, -76f, 0f);
+            Light fill = fillGo.AddComponent<Light>();
+            fill.type = LightType.Directional;
+            fill.color = new Color(0.55f, 0.68f, 1.0f, 1f);
+            fill.intensity = 0.42f;
+            fill.shadows = LightShadows.None;
         }
 
         // ------------------------------------------------------------------
@@ -164,6 +184,7 @@ namespace TLD
                 Debug.LogWarning("[TLD] Street mesh is not readable; the road slab carries the floor.");
             }
             ApplyStreetMaterials(rends);
+            Debug.Log("[TLD] Street materials with a texture: " + countTextured);
         }
 
         static Bounds MeasureBounds(Renderer[] rends)
@@ -179,6 +200,8 @@ namespace TLD
             return total;
         }
 
+        int countTextured = 0;
+
         void ApplyStreetMaterials(Renderer[] rends)
         {
             Shader std = Shader.Find("Standard");
@@ -189,6 +212,8 @@ namespace TLD
             Texture2D trimD = Resources.Load<Texture2D>("Textures/facade_trim_diff");
             Texture2D trimN = Resources.Load<Texture2D>("Textures/facade_trim_nor");
 
+            int withTex = 0;
+            countTextured = 0;
             for (int i = 0; i < rends.Length; i++)
             {
                 Material[] mats = rends[i].sharedMaterials;
@@ -196,6 +221,7 @@ namespace TLD
                 {
                     Material src = mats[m];
                     if (src == null) continue;
+                    if (src.mainTexture != null) withTex++;
                     string n = src.name.ToLowerInvariant();
 
                     if (n.Contains("shopglow") || n.Contains("winglow"))
@@ -232,6 +258,7 @@ namespace TLD
                     {
                         dst.color = tint;
                         dst.mainTexture = plasterD;
+                        dst.mainTextureScale = new Vector2(4f, 3f);
                         if (plasterN != null) { dst.SetTexture("_BumpMap", plasterN); dst.EnableKeyword("_NORMALMAP"); }
                         dst.SetFloat("_Glossiness", 0.16f);
                     }
@@ -239,6 +266,7 @@ namespace TLD
                     {
                         dst.color = tint;
                         dst.mainTexture = trimD;
+                        dst.mainTextureScale = new Vector2(2f, 2f);
                         if (trimN != null) { dst.SetTexture("_BumpMap", trimN); dst.EnableKeyword("_NORMALMAP"); }
                         dst.SetFloat("_Glossiness", 0.32f);
                         dst.SetFloat("_Metallic", 0.12f);
@@ -249,6 +277,7 @@ namespace TLD
                         if (src.mainTexture != null) dst.mainTexture = src.mainTexture;
                         dst.SetFloat("_Glossiness", 0.25f);
                     }
+                    if (dst.mainTexture != null) countTextured++;
                     mats[m] = dst;
                 }
                 rends[i].sharedMaterials = mats;
@@ -484,7 +513,7 @@ namespace TLD
             fx.fogStart = 7f;
             fx.fogEnd = 155f;
             fx.fogNearColor = new Color(0.10f, 0.115f, 0.15f, 1f);
-            fx.fogFarColor = HorizonColor;
+            fx.fogFarColor = new Color(0.40f, 0.45f, 0.55f, 1f);
             fx.enabled = true;
         }
     }
