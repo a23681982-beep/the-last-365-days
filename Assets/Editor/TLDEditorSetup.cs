@@ -55,6 +55,41 @@ namespace TLD
         }
     }
 
+    /// Import settings for the photoscanned material pack and the HDRI. Without this a
+    /// normal map arrives as an sRGB colour texture and the surface bumps come out wrong,
+    /// and an HDRI arrives gamma-decoded.
+    public class TLDTextureImport : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            string p = assetPath.Replace('\\', '/');
+            if (p.EndsWith(".hdr"))
+            {
+                TextureImporter hdr = (TextureImporter)assetImporter;
+                hdr.textureType = TextureImporterType.Default;
+                hdr.sRGBTexture = false;
+                hdr.maxTextureSize = 2048;
+                hdr.wrapMode = TextureWrapMode.Repeat;
+                return;
+            }
+            if (!p.Contains("/Resources/Textures/PBR/")) return;
+
+            TextureImporter ti = (TextureImporter)assetImporter;
+            ti.maxTextureSize = 2048;
+            ti.anisoLevel = 4;
+            if (p.EndsWith("_normal.jpg") || p.EndsWith("_normal.png"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.sRGBTexture = false;
+            }
+            else
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = true;
+            }
+        }
+    }
+
     public class TLDModelImport : AssetPostprocessor
     {
         void OnPreprocessModel()

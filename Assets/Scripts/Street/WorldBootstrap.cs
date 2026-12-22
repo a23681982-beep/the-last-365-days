@@ -58,6 +58,7 @@ namespace TLD
             GameObject contentHost = new GameObject("TLD_StreetContent");
             contentHost.AddComponent<StreetContent>().BuildNow();
             ProbeRoadSurface();
+            LogRendererBands();
             gameObject.AddComponent<PerfProbe>();
         }
 
@@ -75,24 +76,26 @@ namespace TLD
         // ------------------------------------------------------------------
         void BuildSky()
         {
-            // Unity's procedural skybox: real atmosphere, a sun disc, blue overhead and a
-            // pale horizon, and the scene's ambient light sampled FROM it instead of from
-            // a flat colour. A flat ambient fills every shadow with one value, which is
-            // what made the street read as mud.
-            //
-            // Built-in shaders are stripped from player builds unless something inside the
-            // build references them, so the sky material is generated into Resources by
-            // BuildScript before the player is built and loaded from there. Shader.Find is
-            // only the in-editor fallback.
-            Shader skyShader = Resources.Load<Shader>("Shaders/AtmosphericSky");
-            Material sky = null;
-            if (skyShader != null && skyShader.isSupported) sky = new Material(skyShader);
+            // A photographed sky. The HDRI is an equirectangular panorama; the sun light
+            // is placed from the same direction as the sun in the panorama, so the shadows
+            // and the sky agree. Ambient is sampled from the sky, not from a flat colour.
+            Texture2D hdri = Resources.Load<Texture2D>("Sky/daylight");
+            Shader hdriShader = Resources.Load<Shader>("Shaders/HDRIsky");
+            Shader atmosShader = Resources.Load<Shader>("Shaders/AtmosphericSky");
 
-            bool skyOk = false;
-            if (sky != null)
+            Material sky = null;
+            bool photographic = false;
+            if (hdri != null && hdriShader != null && hdriShader.isSupported)
             {
-                // The sun is placed before this runs, so the disc in the sky matches the
-                // light that is actually casting the shadows.
+                sky = new Material(hdriShader);
+                sky.SetTexture("_MainTex", hdri);
+                sky.SetFloat("_Exposure", 0.55f);
+                sky.SetFloat("_Rotation", 0f);
+                photographic = true;
+            }
+            else if (atmosShader != null && atmosShader.isSupported)
+            {
+                sky = new Material(atmosShader);
                 sky.SetColor("_SkyTint", new Color(0.52f, 0.60f, 0.78f, 1f));
                 sky.SetColor("_GroundColor", new Color(0.24f, 0.23f, 0.22f, 1f));
                 sky.SetFloat("_Exposure", 0.72f);
@@ -102,14 +105,18 @@ namespace TLD
                     Vector3 toSun = -RenderSettings.sun.transform.forward;
                     sky.SetVector("_SunDir", new Vector4(toSun.x, toSun.y, toSun.z, 0f));
                 }
+            }
+
+            bool skyOk = false;
+            if (sky != null)
+            {
                 RenderSettings.skybox = sky;
                 RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Skybox;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
-                RenderSettings.ambientIntensity = 0.85f;
+                RenderSettings.ambientIntensity = 0.90f;
                 DynamicGI.UpdateEnvironment();
 
-                // Prove the ambient actually came out of the skybox rather than trusting
-                // the call: if the probe is black the scene renders unlit, so fall back.
+                // Prove the ambient came out of the sky rather than trusting the call.
                 Vector3[] dirs = new Vector3[3];
                 dirs[0] = Vector3.up;
                 dirs[1] = new Vector3(0.6f, 0.25f, 0.8f).normalized;
@@ -120,13 +127,14 @@ namespace TLD
                 if (lum > 0.02f)
                 {
                     skyOk = true;
-                    Debug.Log("[TLD] Sky: atmospheric skybox, ambient sampled from it. probe " +
+                    Debug.Log("[TLD] Sky: " + (photographic ? "HDRI panorama" : "atmospheric shader") +
+                              ", ambient sampled from it. probe " +
                               cols[0].grayscale.ToString("F3") + "/" + cols[1].grayscale.ToString("F3") +
                               "/" + cols[2].grayscale.ToString("F3"));
                 }
                 else
                 {
-                    Debug.LogWarning("[TLD] Sky: skybox ambient probe came back black (" + lum.ToString("F3") + "), using gradient ambient.");
+                    Debug.LogWarning("[TLD] Sky: ambient probe came back black (" + lum.ToString("F3") + "), using gradient ambient.");
                 }
             }
 
@@ -136,12 +144,10 @@ namespace TLD
                 RenderSettings.ambientSkyColor = new Color(0.58f, 0.66f, 0.80f, 1f);
                 RenderSettings.ambientEquatorColor = new Color(0.50f, 0.52f, 0.56f, 1f);
                 RenderSettings.ambientGroundColor = new Color(0.26f, 0.25f, 0.24f, 1f);
-                RenderSettings.ambientIntensity = 1.20f;
-                Debug.LogWarning("[TLD] Sky: sky shader unavailable, gradient ambient.");
+                RenderSettings.ambientIntensity = 0.90f;
+                Debug.LogWarning("[TLD] Sky: no skybox, gradient ambient.");
             }
 
-            // Distance haze in the sky's own colour, so geometry dissolves into the
-            // horizon instead of stopping at a grey wall.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0032f;
@@ -151,14 +157,14 @@ namespace TLD
         void BuildSun()
         {
             GameObject sunGo = new GameObject("Sun");
-            // 41 degrees up and a little ahead of the camera: high enough that the road
-            // does not mirror the disc straight back at the eye, low enough that the light
-            // rakes along the facades and the shadows run down the street.
-            sunGo.transform.rotation = Quaternion.Euler(41f, 199f, 0f);
+            // Taken from the panorama itself: the brightest pixel of the HDRI sits at
+            // 58.7 degrees elevation and -6.7 degrees azimuth, and this rotation puts the
+            // directional light on exactly that line, so sky and shadows agree.
+            sunGo.transform.rotation = Quaternion.Euler(58.7f, -83.4f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.95f, 0.88f, 1f);
-            sun.intensity = 2.6f;
+            sun.intensity = 2.0f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 1.0f;
             sun.shadowBias = 0.04f;
@@ -171,8 +177,8 @@ namespace TLD
             fillGo.transform.rotation = Quaternion.Euler(30f, 19f, 0f);
             Light fill = fillGo.AddComponent<Light>();
             fill.type = LightType.Directional;
-            fill.color = new Color(0.60f, 0.70f, 0.92f, 1f);
-            fill.intensity = 0.22f;
+            fill.color = new Color(0.95f, 0.95f, 0.93f, 1f);
+            fill.intensity = 0.40f;
             fill.shadows = LightShadows.None;
         }
 
@@ -402,24 +408,9 @@ namespace TLD
             Texture2D concreteD = Resources.Load<Texture2D>("Textures/concrete_diff");
             Texture2D concreteN = Resources.Load<Texture2D>("Textures/concrete_nor");
 
-            Material road = new Material(std);
-            road.name = "Road";
-            road.color = new Color(0.62f, 0.62f, 0.63f, 1f);
-            if (asphaltD != null) road.mainTexture = asphaltD;
-            if (asphaltN != null) { road.SetTexture("_BumpMap", asphaltN); road.EnableKeyword("_NORMALMAP"); }
-            // Wet asphalt has a wide, dull sheen. A high glossiness turns every lamp into a
-            // long orange streak down the carriageway, which is the pool he keeps pointing at.
-            road.SetFloat("_Glossiness", 0.06f);
-            road.SetFloat("_Metallic", 0.0f);
-            if (asphaltD != null) road.mainTextureScale = new Vector2(10f, 46f);
-
-            Material walk = new Material(std);
-            walk.name = "Pavement";
-            walk.color = new Color(0.24f, 0.24f, 0.25f, 1f);
-            if (concreteD != null) walk.mainTexture = concreteD;
-            if (concreteN != null) { walk.SetTexture("_BumpMap", concreteN); walk.EnableKeyword("_NORMALMAP"); }
-            walk.SetFloat("_Glossiness", 0.22f);
-            if (concreteD != null) walk.mainTextureScale = new Vector2(6f, 40f);
+            // Photoscanned surfaces instead of one hand-painted texture tinted four ways.
+            Material road = PBR.Make("Road", PBR.Asphalt());
+            Material walk = PBR.Make("Pavement", PBR.Concrete());
 
             // road slab
             MakeSlab("RoadSurface", new Vector3(16f, -0.02f, 0f), new Vector3(110f, 0.04f, 11f), road);
@@ -428,13 +419,7 @@ namespace TLD
             MakeSlab("PavementR", new Vector3(16f, 0.09f, -7.5f), new Vector3(110f, 0.18f, 4f), walk);
             // Kerb stones: a lighter concrete than either the asphalt or the pavement, so
             // the road has a visible edge instead of ending in a shadow line.
-            Material kerb = new Material(std);
-            kerb.name = "KerbStone";
-            kerb.color = new Color(0.56f, 0.55f, 0.53f, 1f);
-            if (concreteD != null) kerb.mainTexture = concreteD;
-            if (concreteN != null) { kerb.SetTexture("_BumpMap", concreteN); kerb.EnableKeyword("_NORMALMAP"); }
-            kerb.SetFloat("_Glossiness", 0.18f);
-            if (concreteD != null) kerb.mainTextureScale = new Vector2(8f, 1f);
+            Material kerb = PBR.Make("KerbStone", PBR.Kerb());
             MakeSlab("KerbL", new Vector3(16f, 0.10f, 5.46f), new Vector3(110f, 0.20f, 0.22f), kerb);
             MakeSlab("KerbR", new Vector3(16f, 0.10f, -5.46f), new Vector3(110f, 0.20f, 0.22f), kerb);
         }
@@ -504,7 +489,7 @@ namespace TLD
             // slab, however dark its colour, reads as a panel lying on the surface.
             Texture2D patchD = Resources.Load<Texture2D>("Textures/asphalt_diff");
             Texture2D patchN = Resources.Load<Texture2D>("Textures/asphalt_nor");
-            patch.color = new Color(0.19f, 0.19f, 0.20f, 1f);
+            patch.color = new Color(0.42f, 0.42f, 0.43f, 1f);
             if (patchD != null) { patch.mainTexture = patchD; patch.mainTextureScale = new Vector2(2.4f, 9f); }
             if (patchN != null) { patch.SetTexture("_BumpMap", patchN); patch.EnableKeyword("_NORMALMAP"); }
             patch.SetFloat("_Glossiness", 0.22f);
@@ -902,8 +887,8 @@ namespace TLD
             // the tonemapper is normalised around; exposureCalibration absorbs the fact
             // that the sun here is intensity 3.6 rather than 100,000 lux.
             fx.exposureEV = 13f;
-            fx.exposureCalibration = 0.66f;
-            fx.contrast = 1.06f;
+            fx.exposureCalibration = 0.50f;
+            fx.contrast = 1.12f;
             fx.saturation = 1.05f;
             fx.bloomIntensity = 0.30f;
             fx.bloomThreshold = 0.92f;
@@ -943,6 +928,38 @@ namespace TLD
                 n++;
             }
             Debug.Log("[TLD] road-surface census: " + n + " objects at or below 1.2 m over the carriageway.");
+        }
+
+
+        // ------------------------------------------------------------------
+        /// Renderer counts by distance band, logged the moment the street is built. The
+        /// software renderer in the capture box cannot produce a frame-time distribution,
+        /// but the counts are the number the gameplay pass actually needs to see.
+        void LogRendererBands()
+        {
+            Camera cam = Camera.main;
+            Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
+            Renderer[] rends = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            int b0 = 0, b1 = 0, b2 = 0, b3 = 0, casters = 0, skinned = 0;
+            long verts = 0;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Renderer r = rends[i];
+                if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                float d = Vector3.Distance(eye, r.bounds.center);
+                if (d <= 15f) b0++;
+                else if (d <= 40f) b1++;
+                else if (d <= 90f) b2++;
+                else b3++;
+                if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) casters++;
+                if (r is SkinnedMeshRenderer) skinned++;
+                MeshFilter mf = r.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null) verts += mf.sharedMesh.vertexCount;
+            }
+            Debug.Log("[TLD] renderers: total " + rends.Length +
+                      " | 0-15m " + b0 + " | 15-40m " + b1 + " | 40-90m " + b2 + " | 90m+ " + b3 +
+                      " | skinned " + skinned + " | shadow casters " + casters +
+                      " | mesh vertices " + verts);
         }
 
     }

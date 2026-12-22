@@ -54,7 +54,7 @@ Shader "TLD/AtmosphericSky"
                 // Blue zenith, pale horizon. The exponent controls how fast the blue
                 // arrives as you look up; 0.45 keeps a wide pale band at eye level, which
                 // is what real haze does.
-                float3 zenith = float3(0.13, 0.30, 0.62) * _SkyTint.rgb * 2.0;
+                float3 zenith = float3(0.26, 0.38, 0.56) * _SkyTint.rgb * 2.0;
                 float3 horizon = float3(0.58, 0.66, 0.78);
                 float3 sky = lerp(horizon, zenith, pow(up, 0.45));
 

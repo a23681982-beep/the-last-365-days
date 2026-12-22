@@ -59,7 +59,10 @@ namespace TLD
             if (Built) return;
             Built = true;
             MeasureFacadeLine();
-            UpgradeSurfaceMaterials();
+            // The road, pavements and kerbs now carry photoscanned materials of their own.
+            // The old pass replaced their maps with one concrete set, which is exactly the
+            // "everything is the same grey" look we are leaving behind.
+            // UpgradeSurfaceMaterials();
             FacadeBuilder.Build();
             DecalSpawner.Build();
             CrowdSpawner.Build();

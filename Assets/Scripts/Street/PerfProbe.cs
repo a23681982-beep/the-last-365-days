@@ -9,8 +9,8 @@ namespace TLD
     /// worst frame, and says how many renderers are in each band around the camera.
     public class PerfProbe : MonoBehaviour
     {
-        public int warmupFrames = 20;
-        public int sampleFrames = 120;
+        public int warmupFrames = 1;
+        public int sampleFrames = 3;
 
         float[] samples = new float[512];
         int count;
@@ -26,7 +26,13 @@ namespace TLD
                 warm = true;
             }
             if (count < samples.Length) samples[count++] = Time.unscaledDeltaTime * 1000f;
-            if (count < sampleFrames) return;
+            // Every frame is precious on a software renderer, so print each one.
+            Debug.Log("[TLD] frame " + Time.frameCount + " took " +
+                      (Time.unscaledDeltaTime * 1000f).ToString("F0") + " ms, realtime " +
+                      Time.realtimeSinceStartup.ToString("F1") + " s");
+            // The software renderer can take a second per frame, so a frame count alone
+            // would never be reached inside a capture window. Whichever comes first.
+            if (count < sampleFrames && Time.realtimeSinceStartup < 45f) return;
             reported = true;
             Report();
         }

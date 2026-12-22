@@ -146,6 +146,12 @@ namespace TLD
                 if (tex == null) continue;
                 Material mat = DecalMaterial(tex, texs);
                 if (mat == null) continue;
+                // Potholes and manholes are masks with white fill: left white they read as
+                // pale rectangles lying on the road, which is exactly what he kept seeing.
+                // Only the painted arrow is meant to be light.
+                mat.color = cat == "RoadMarking_ArrowStraight"
+                    ? new Color(0.62f, 0.61f, 0.58f, 1f)
+                    : new Color(0.30f, 0.30f, 0.32f, 1f);
 
                 float z = Random.Range(-4.6f, 4.6f);
                 if (cat == "RoadMarking_ArrowStraight") z = (Random.value < 0.5f ? 1f : -1f) * Random.Range(2.2f, 3.4f);
@@ -165,7 +171,11 @@ namespace TLD
                 Texture2D t = texs[i];
                 if (t == null) continue;
                 if (t.name.EndsWith("_n")) continue;
-                if (!t.name.StartsWith(cat)) continue;
+                // The pack is named Decal_<Category>_NN, so the category is not at the
+                // start of the name. Matching on StartsWith(cat) found nothing and the
+                // whole pack placed zero decals.
+                string bare = t.name.StartsWith("Decal_") ? t.name.Substring(6) : t.name;
+                if (!bare.StartsWith(cat)) continue;
                 n++;
                 // reservoir sampling: one pass, no list allocation
                 if (Random.Range(0, n) == 0) hit = t;

@@ -140,7 +140,8 @@ namespace TLD
 
             Material mTrim = MaterialFor("Trim", new Color(0.92f, 0.90f, 0.86f, 1f), false);
             Material mGlass = MaterialFor("Glass", new Color(0.05f, 0.06f, 0.08f, 1f), false);
-            Material mMetal = MaterialFor("Metal", new Color(0.13f, 0.13f, 0.14f, 1f), false);
+            Material mMetal = PBR.Make("Metal", PBR.Metal());
+            if (mMetal == null) mMetal = MaterialFor("Metal", new Color(0.13f, 0.13f, 0.14f, 1f), false);
 
             float x = xMin;
             int guard = 0;
@@ -171,7 +172,10 @@ namespace TLD
 
             for (int i = 0; i < wall.Length; i++)
             {
-                Material m = MaterialFor("Wall" + i, WallTints[i], true);
+                // Brick, painted plaster and stone in turn, each its own photographed set,
+                // instead of one concrete tinted four ways.
+                Material m = PBR.Make("Wall" + i, PBR.Facade(i));
+                if (m == null) m = MaterialFor("Wall" + i, WallTints[i], true);
                 wall[i].Build("FacadeWall_" + side + "_" + i, m);
             }
             trim.Build("FacadeTrim_" + side, mTrim);
