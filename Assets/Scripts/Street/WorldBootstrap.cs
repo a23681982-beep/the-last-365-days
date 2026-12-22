@@ -121,11 +121,11 @@ namespace TLD
             GameObject sunGo = new GameObject("Sun");
             // low golden key: the sun sits just above the rooftops so edges catch a rim
             // and the street reads as silhouette against the sky
-            sunGo.transform.rotation = Quaternion.Euler(6f, 104f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(18f, 104f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1.0f, 0.70f, 0.45f, 1f);
-            sun.intensity = 0.95f;
+            sun.color = new Color(1.0f, 0.94f, 0.84f, 1f);
+            sun.intensity = 1.1f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
@@ -245,10 +245,10 @@ namespace TLD
 
                     // The street FBX carries one material per facade tint, so the two
                     // sides of the street are not the same colour. Match by name.
-                    Color tint = new Color(0.95f, 0.93f, 0.90f, 1f);
-                    if (n.Contains("facade_pale")) tint = new Color(0.86f, 0.88f, 0.92f, 1f);
-                    else if (n.Contains("facade_brick")) tint = new Color(1.00f, 0.88f, 0.79f, 1f);
-                    else if (n.Contains("facade_dark")) tint = new Color(0.62f, 0.64f, 0.70f, 1f);
+                    Color tint = new Color(0.90f, 0.89f, 0.87f, 1f);
+                    if (n.Contains("facade_pale")) tint = new Color(0.84f, 0.85f, 0.88f, 1f);
+                    else if (n.Contains("facade_brick")) tint = new Color(0.86f, 0.80f, 0.75f, 1f);
+                    else if (n.Contains("facade_dark")) tint = new Color(0.58f, 0.59f, 0.62f, 1f);
                     else if (n.Contains("trim_stone")) tint = new Color(0.88f, 0.89f, 0.92f, 1f);
                     else if (n.Contains("trim_dark")) tint = new Color(0.52f, 0.53f, 0.58f, 1f);
 
@@ -436,7 +436,7 @@ namespace TLD
                     // mid-tone: skin, jacket, trousers, shoes, hair.
                     Color[] palette = new Color[]
                     {
-                        new Color(0.38f, 0.27f, 0.21f, 1f),
+                        new Color(0.42f, 0.40f, 0.38f, 1f),
                         new Color(0.10f, 0.11f, 0.15f, 1f),
                         new Color(0.16f, 0.16f, 0.18f, 1f),
                         new Color(0.10f, 0.09f, 0.09f, 1f),
