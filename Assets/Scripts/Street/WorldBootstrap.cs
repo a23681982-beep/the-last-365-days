@@ -48,6 +48,8 @@ namespace TLD
             // rows; the painted backdrop does the same job and does not band.
             // BuildDistantSkyline();
             BuildStreetLights();
+            CrowdSpawner.Build();
+            DebrisSpawner.Build();
             GameObject adam = BuildAdam();
             gameObject.AddComponent<ScreenshotProbe>();
             ProbeRoad();
