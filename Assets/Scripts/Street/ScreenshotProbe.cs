@@ -11,14 +11,13 @@ namespace TLD
         IEnumerator Start()
         {
             Debug.Log("[TLD] ScreenshotProbe started, frame " + Time.frameCount);
-            yield return new WaitForSeconds(1f);
-            ScreenCapture.CaptureScreenshot("/tmp/shot_1s.png");
-            yield return new WaitForSeconds(2f);
-            ScreenCapture.CaptureScreenshot("/tmp/shot_3s.png");
-            yield return new WaitForSeconds(3f);
-            ScreenCapture.CaptureScreenshot("/tmp/shot_6s.png");
-            Debug.Log("[TLD] Engine screenshots requested at 1s, 3s and 6s");
-            yield return new WaitForSeconds(1f);
+            yield return new WaitForSeconds(55f);
+            ScreenCapture.CaptureScreenshot("/tmp/shot_55s.png");
+            Debug.Log("[TLD] capture at 55s, frame " + Time.frameCount);
+            yield return new WaitForSeconds(40f);
+            ScreenCapture.CaptureScreenshot("/tmp/shot_95s.png");
+            Debug.Log("[TLD] capture at 95s, frame " + Time.frameCount);
+            yield return new WaitForSeconds(6f);
             Application.Quit();
         }
     }

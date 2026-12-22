@@ -10,6 +10,8 @@ Shader "TLD/SkyDusk"
         _SunColor ("Sun colour", Color) = (1.0,0.62,0.32,1)
         _SunPower ("Sun glow", Float) = 6.0
         _SunSize ("Sun size", Float) = 0.9993
+        _CloudColor ("Cloud colour", Color) = (0.52,0.47,0.50,1)
+        _CloudAmount ("Cloud amount", Float) = 0.55
     }
     SubShader
     {
@@ -31,6 +33,26 @@ Shader "TLD/SkyDusk"
             float4 _SunColor;
             float _SunPower;
             float _SunSize;
+            float4 _CloudColor;
+            float _CloudAmount;
+
+            float hash21(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float vnoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = hash21(i);
+                float b = hash21(i + float2(1.0, 0.0));
+                float c2 = hash21(i + float2(0.0, 1.0));
+                float d2 = hash21(i + float2(1.0, 1.0));
+                return lerp(lerp(a, b, f.x), lerp(c2, d2, f.x), f.y);
+            }
+            float fbm(float2 p)
+            {
+                float v = 0.0, a = 0.5;
+                for (int k = 0; k < 4; k++) { v += a * vnoise(p); p *= 2.03; a *= 0.5; }
+                return v;
+            }
 
             struct v2f
             {
@@ -58,6 +80,15 @@ Shader "TLD/SkyDusk"
                 float cosAngle = dot(d, sunDir);
                 float glow = pow(saturate(cosAngle), _SunPower);
                 c += _SunColor.rgb * glow * 1.6;
+
+                // A thin broken cloud layer: without it the sky is a clean gradient and
+                // reads as a backdrop rather than as weather.
+                float2 cuv = float2(u * 7.0, v * 11.0);
+                float clouds = fbm(cuv + float2(_Time.y * 0.004, 0.0));
+                float mask = smoothstep(0.02, 0.30, d.y) * (1.0 - smoothstep(0.45, 0.95, d.y));
+                float band = smoothstep(0.52, 0.86, clouds) * mask * _CloudAmount;
+                float3 cloudLit = _CloudColor.rgb * (0.65 + 0.9 * glow);
+                c = lerp(c, cloudLit, band);
                 float disc = smoothstep(_SunSize, 1.0, cosAngle);
                 c += _SunColor.rgb * disc * 8.0;
 
