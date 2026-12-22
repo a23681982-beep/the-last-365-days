@@ -95,6 +95,15 @@ namespace TLD
             }
             if (cameraKey != null) cameraKey.intensity = Mathf.Lerp(1.1f, 0.30f, nightness);
 
+            // Lamp pools at night: low, warm, and only as the sky goes down, so the road
+            // catches a few circles of light instead of going black between shopfronts.
+            for (int i = 0; i < WorldBootstrap.StreetLamps.Count; i++)
+            {
+                Light lamp = WorldBootstrap.StreetLamps[i];
+                if (lamp == null) continue;
+                lamp.intensity = Mathf.Lerp(0.35f, 2.6f, nightness);
+            }
+
             Color dayFog = new Color(0.63f, 0.69f, 0.77f, 1f);
             Color nightFog = new Color(0.045f, 0.055f, 0.085f, 1f);
             RenderSettings.fogColor = Color.Lerp(dayFog, nightFog, nightness);

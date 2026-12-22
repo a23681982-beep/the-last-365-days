@@ -49,6 +49,7 @@ namespace TLD
                 room.transform.rotation = Quaternion.identity;   // their -Z is the door wall
                 AddColliders(room.transform);
                 ApplyPaintedSurfaces(room);
+                LightTheRoom(room);
                 doorLeaf = FindDeep(room.transform, "door_leaf");
 
                 // Prove the set is actually there and the size the README claims:
@@ -93,6 +94,45 @@ namespace TLD
             sensor.home = this;
 
             Debug.Log("[TLD] Home interior: living room set at " + RoomX + ", outside face " + wallPlane);
+        }
+
+        /// A room with no light of its own reads as a black hole at dawn, which is exactly
+        /// what the first interior frame looked like. Two warm points and a soft ceiling
+        /// bounce are enough to see the furniture without lighting the street through the
+        /// doorway.
+        void LightTheRoom(GameObject room)
+        {
+            Bounds b = new Bounds(room.transform.position + new Vector3(0f, 1.4f, 2f), new Vector3(5f, 2.6f, 4f));
+            Renderer[] rs = room.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0)
+            {
+                b = rs[0].bounds;
+                for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            }
+
+            GameObject ceiling = new GameObject("HomeCeilingLight");
+            ceiling.transform.SetParent(room.transform, false);
+            ceiling.transform.position = new Vector3(b.center.x, b.max.y - 0.25f, b.center.z);
+            Light c = ceiling.AddComponent<Light>();
+            c.type = LightType.Point;
+            c.range = 7f;
+            c.intensity = 3.2f;
+            c.color = new Color(1.0f, 0.90f, 0.78f, 1f);
+            c.shadows = LightShadows.Soft;
+            c.shadowStrength = 0.6f;
+
+            GameObject corner = new GameObject("HomeCornerLight");
+            corner.transform.SetParent(room.transform, false);
+            corner.transform.position = new Vector3(b.min.x + 0.8f, b.max.y - 0.6f, b.max.z - 0.9f);
+            Light k = corner.AddComponent<Light>();
+            k.type = LightType.Point;
+            k.range = 5f;
+            k.intensity = 1.6f;
+            k.color = new Color(1.0f, 0.84f, 0.66f, 1f);
+            k.shadows = LightShadows.None;
+
+            Debug.Log("[TLD] Home lights: ceiling at " + ceiling.transform.position.ToString("F2") +
+                      ", corner at " + corner.transform.position.ToString("F2"));
         }
 
         /// FBX does not carry emission, so the five painted or glowing surfaces get it back

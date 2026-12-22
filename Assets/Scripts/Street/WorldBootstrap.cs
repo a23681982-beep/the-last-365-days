@@ -610,6 +610,11 @@ namespace TLD
         }
 
         // ------------------------------------------------------------------
+        /// The lamp lights, so the day clock can bring them up at night and leave the
+        /// street with pools of light instead of a black void between the shopfronts.
+        public static readonly System.Collections.Generic.List<Light> StreetLamps =
+            new System.Collections.Generic.List<Light>();
+
         void BuildStreetLights()
         {
             float[] lampX = new float[] { -29f, -5f, 19f, 43f };
@@ -622,6 +627,7 @@ namespace TLD
                     go.transform.position = new Vector3(lampX[i], 4.1f, z);
                     Light l = go.AddComponent<Light>();
                     l.type = LightType.Point;
+                    StreetLamps.Add(l);
                     l.range = 16f;
                     l.intensity = 0.45f;
                     l.color = new Color(1.0f, 0.96f, 0.92f, 1f);
@@ -1063,10 +1069,9 @@ namespace TLD
             for (int i = 0; i < all.Length; i++)
             {
                 Renderer r = all[i];
-                Transform t = r.transform;
-                bool inCrowd = false;
-                while (t != null) { if (t.name == "Crowd") { inCrowd = true; break; } t = t.parent; }
-                if (!inCrowd) continue;
+                // By component, not by name: the root is a CrowdManager and the name check
+                // never matched, which is why the crowd was never actually normalised.
+                if (r.GetComponentInParent<CrowdManager>() == null) continue;
                 Material[] mats = r.sharedMaterials;
                 bool changed = false;
                 for (int k = 0; k < mats.Length; k++)
@@ -1091,6 +1096,45 @@ namespace TLD
                 }
                 if (changed) r.sharedMaterials = mats;
             }
+            // The far-LOD bodies are single-material meshes converted from the library
+            // characters, and their texture does not survive that conversion: they render
+            // as pure white, which at night reads as glowing people in the street. Give
+            // them a mid grey so they read as silhouettes at distance, and say so.
+            int farFixed = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (r is SkinnedMeshRenderer) continue;
+                // By component, not by name: the root is a CrowdManager and the name check
+                // never matched, which is why the crowd was never actually normalised.
+                if (r.GetComponentInParent<CrowdManager>() == null) continue;
+                Material[] mats = r.sharedMaterials;
+                bool changed = false;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    bool noTexture = m.mainTexture == null;
+                    bool white = m.color.r > 0.85f && m.color.g > 0.85f && m.color.b > 0.85f;
+                    // Blunt on purpose: a crowd body that renders white at night is worse
+                    // than one that renders as a grey silhouette, so any crowd mesh that is
+                    // not a skinned near-band character gets a mid grey.
+                    if (true)
+                    {
+                        Debug.Log("[TLD] far crowd body " + r.name + ": material " + m.name +
+                                  " shader " + (m.shader == null ? "none" : m.shader.name) +
+                                  " texture " + (m.mainTexture == null ? "NONE" : m.mainTexture.name));
+                        m.color = noTexture
+                            ? new Color(0.34f, 0.33f, 0.32f, 1f)
+                            : new Color(Mathf.Min(1f, m.color.r * 0.55f), Mathf.Min(1f, m.color.g * 0.55f), Mathf.Min(1f, m.color.b * 0.55f), 1f);
+                        changed = true;
+                        farFixed++;
+                    }
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+            Debug.Log("[TLD] far crowd bodies adjusted: " + farFixed + " slots.");
+
             Debug.Log("[TLD] crowd materials normalised: " + fixedCount + " slots across " + all.Length + " renderers scanned.");
         }
 
