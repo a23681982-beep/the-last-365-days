@@ -34,10 +34,10 @@ namespace TLD
         // four wall finishes, so no two neighbours are the same wall
         static readonly Color[] WallTints =
         {
-            new Color(0.84f, 0.82f, 0.78f, 1f),   // pale plaster
-            new Color(0.88f, 0.76f, 0.64f, 1f),   // warm brick
-            new Color(0.74f, 0.75f, 0.77f, 1f),   // grey concrete
-            new Color(0.93f, 0.91f, 0.87f, 1f)    // off-white render
+            new Color(0.86f, 0.84f, 0.80f, 1f),
+            new Color(0.92f, 0.82f, 0.74f, 1f),
+            new Color(0.72f, 0.72f, 0.73f, 1f),
+            new Color(1.00f, 0.97f, 0.92f, 1f)
         };
 
         // ------------------------------------------------------------------ meshes
@@ -172,10 +172,7 @@ namespace TLD
 
             for (int i = 0; i < wall.Length; i++)
             {
-                // Brick, painted plaster and stone in turn, each its own photographed set,
-                // instead of one concrete tinted four ways.
-                Material m = PBR.Make("Wall" + i, PBR.Facade(i));
-                if (m == null) m = MaterialFor("Wall" + i, WallTints[i], true);
+                Material m = MaterialFor("Wall" + i, WallTints[i], i % 2 == 0);
                 wall[i].Build("FacadeWall_" + side + "_" + i, m);
             }
             trim.Build("FacadeTrim_" + side, mTrim);
@@ -377,6 +374,15 @@ namespace TLD
                 if (diff != null) m.mainTexture = diff;
                 if (nor != null) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.8f); }
                 m.SetFloat("_Glossiness", 0.22f);
+                m.SetFloat("_Metallic", 0f);
+            }
+            else if (name.StartsWith("Wall"))
+            {
+                Texture2D diff = Resources.Load<Texture2D>("Textures/facade_plaster_diff");
+                Texture2D nor = Resources.Load<Texture2D>("Textures/facade_plaster_nor");
+                if (diff != null) m.mainTexture = diff;
+                if (nor != null) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.7f); }
+                m.SetFloat("_Glossiness", 0.18f);
                 m.SetFloat("_Metallic", 0f);
             }
             else if (name == "Glass")
