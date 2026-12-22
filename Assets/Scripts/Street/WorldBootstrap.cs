@@ -10,6 +10,11 @@ namespace TLD
     {
         public static bool Built = false;
 
+        /// The colour where the street meets the sky. The sky shader, the built-in fog
+        /// and the post-effect distance fog all use this exact value: if they disagree
+        /// the horizon reads as a band and the whole atmospheric effect dies.
+        public static readonly Color HorizonColor = new Color(0.46f, 0.38f, 0.35f, 1f);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoBoot()
         {
@@ -61,7 +66,7 @@ namespace TLD
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.0045f;
-            RenderSettings.fogColor = new Color(0.115f, 0.130f, 0.165f, 1f);
+            RenderSettings.fogColor = HorizonColor;
 
             Texture2D skyTex = Resources.Load<Texture2D>("Sky/dusk");
             Shader skyShader = Shader.Find("TLD/SkyDusk");
@@ -71,7 +76,7 @@ namespace TLD
                 sky.SetTexture("_MainTex", skyTex);
                 sky.SetFloat("_Exposure", 1.25f);
                 sky.SetColor("_Tint", new Color(1f, 1f, 1f, 1f));
-                sky.SetColor("_HorizonColor", RenderSettings.fogColor);
+                sky.SetColor("_HorizonColor", HorizonColor);
                 if (RenderSettings.sun != null)
                 {
                     Vector3 toSun = -RenderSettings.sun.transform.forward;
@@ -177,24 +182,36 @@ namespace TLD
 
                     Material dst = new Material(std);
                     dst.name = src.name;
-                    if (n.Contains("plaster") && plasterD != null)
+
+                    // The street FBX carries one material per facade tint, so the two
+                    // sides of the street are not the same colour. Match by name.
+                    Color tint = new Color(0.95f, 0.93f, 0.90f, 1f);
+                    if (n.Contains("facade_pale")) tint = new Color(0.86f, 0.88f, 0.92f, 1f);
+                    else if (n.Contains("facade_brick")) tint = new Color(1.00f, 0.88f, 0.79f, 1f);
+                    else if (n.Contains("facade_dark")) tint = new Color(0.62f, 0.64f, 0.70f, 1f);
+                    else if (n.Contains("trim_stone")) tint = new Color(0.88f, 0.89f, 0.92f, 1f);
+                    else if (n.Contains("trim_dark")) tint = new Color(0.52f, 0.53f, 0.58f, 1f);
+
+                    bool isWall = n.Contains("facade") || n.Contains("plaster");
+                    bool isTrim = n.Contains("trim") || n.Contains("objects");
+                    if (isWall && plasterD != null)
                     {
-                        dst.color = new Color(0.95f, 0.93f, 0.90f, 1f);
+                        dst.color = tint;
                         dst.mainTexture = plasterD;
                         if (plasterN != null) { dst.SetTexture("_BumpMap", plasterN); dst.EnableKeyword("_NORMALMAP"); }
-                        dst.SetFloat("_Glossiness", 0.18f);
+                        dst.SetFloat("_Glossiness", 0.16f);
                     }
-                    else if ((n.Contains("trim") || n.Contains("objects")) && trimD != null)
+                    else if (isTrim && trimD != null)
                     {
-                        dst.color = new Color(0.90f, 0.90f, 0.92f, 1f);
+                        dst.color = tint;
                         dst.mainTexture = trimD;
                         if (trimN != null) { dst.SetTexture("_BumpMap", trimN); dst.EnableKeyword("_NORMALMAP"); }
-                        dst.SetFloat("_Glossiness", 0.35f);
-                        dst.SetFloat("_Metallic", 0.15f);
+                        dst.SetFloat("_Glossiness", 0.32f);
+                        dst.SetFloat("_Metallic", 0.12f);
                     }
                     else
                     {
-                        dst.color = src.color;
+                        dst.color = tint;
                         if (src.mainTexture != null) dst.mainTexture = src.mainTexture;
                         dst.SetFloat("_Glossiness", 0.25f);
                     }
@@ -362,7 +379,7 @@ namespace TLD
             fx.fogStart = 7f;
             fx.fogEnd = 155f;
             fx.fogNearColor = new Color(0.10f, 0.115f, 0.15f, 1f);
-            fx.fogFarColor = new Color(0.46f, 0.38f, 0.35f, 1f);
+            fx.fogFarColor = HorizonColor;
             fx.enabled = true;
         }
     }
