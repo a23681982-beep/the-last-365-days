@@ -100,10 +100,13 @@ namespace TLD
                 // shadows go blue against the warm key.
                 DynamicGI.UpdateEnvironment();
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-                RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.56f, 1f);
-                RenderSettings.ambientEquatorColor = new Color(0.28f, 0.31f, 0.38f, 1f);
-                RenderSettings.ambientGroundColor = new Color(0.11f, 0.11f, 0.13f, 1f);
-                RenderSettings.ambientIntensity = 1f;
+                // The shaded side of the street is lit by bounce, not by sky, so the
+                // equator term is warmer and a touch stronger than the sky term. Without
+                // it the near-left facades collapse to silhouette.
+                RenderSettings.ambientSkyColor = new Color(0.34f, 0.42f, 0.54f, 1f);
+                RenderSettings.ambientEquatorColor = new Color(0.38f, 0.35f, 0.36f, 1f);
+                RenderSettings.ambientGroundColor = new Color(0.13f, 0.12f, 0.12f, 1f);
+                RenderSettings.ambientIntensity = 1.15f;
                 Debug.Log("[TLD] Sky: HDRI skybox active, ambient cool Trilight.");
             }
             else
