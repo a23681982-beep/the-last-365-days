@@ -435,10 +435,10 @@ namespace TLD
             if (cam == null) return;
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
-            fx.exposure = 1.02f;
-            fx.contrast = 1.14f;
+            fx.exposure = 0.82f;
+            fx.contrast = 1.22f;
             fx.saturation = 0.94f;
-            fx.bloomIntensity = 0.75f;
+            fx.bloomIntensity = 0.45f;
             fx.bloomThreshold = 0.88f;
             fx.vignette = 0.55f;
             fx.grain = 0.045f;
