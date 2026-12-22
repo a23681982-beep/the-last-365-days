@@ -1,0 +1,101 @@
+name: unity-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A Unity Personal licence hands out one seat per activation, so never run two builds at once.
+concurrency:
+  group: unity-licence
+  cancel-in-progress: false
+
+env:
+  UNITY_VERSION: 6000.3.31f1
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.3.31f1-webgl-4.0.0
+
+jobs:
+  verify:
+    name: Verify project layout (no Unity needed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Static checks
+        run: python3 tools/verify_project.py
+
+  build-webgl:
+    name: Build WebGL
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+
+      # No UNITY_LICENSE secret on purpose: with only an email and password, the
+      # game-ci CLI picks its "personal" licensing method and activates through
+      # Unity's licensing client. The .ulf file route is broken on Unity 6.
+      - name: Build (fails when the project does not compile)
+        uses: game-ci/unity-builder@v6.0.1
+        with:
+          targetPlatform: WebGL
+          customImage: ${{ env.UNITY_IMAGE }}
+          cliVersion: v0.1.82
+          buildMethod: TheLast365Days.EditorTools.BuildScript.BuildWebGL
+          versioning: Custom
+          version: 0.1.0
+          allowDirtyBuild: true
+
+      - name: Check a runnable player was produced
+        if: always()
+        run: python3 tools/check_build.py build/WebGL
+
+      - name: Upload WebGL player
+        uses: actions/upload-artifact@v7
+        with:
+          name: the-last-365-days-webgl
+          path: build/WebGL
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy-webgl:
+    name: Publish playable build
+    needs: build-webgl
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: the-last-365-days-webgl
+          path: build/WebGL
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/WebGL
+      - id: deployment
+        uses: actions/deploy-pages@v5

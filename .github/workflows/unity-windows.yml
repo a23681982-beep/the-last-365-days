@@ -1,0 +1,58 @@
+name: unity-windows
+
+# Manual only: a Windows standalone build costs far more minutes than WebGL,
+# and WebGL is what we use to prove the project compiles and runs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-licence
+  cancel-in-progress: false
+
+env:
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.3.31f1-windows-mono-4.0.0
+
+jobs:
+  build-windows:
+    name: Build Windows 64
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Unity Library
+        uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-Windows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Windows64-
+
+      - name: Build
+        uses: game-ci/unity-builder@v6.0.1
+        with:
+          targetPlatform: StandaloneWindows64
+          customImage: ${{ env.UNITY_IMAGE }}
+          cliVersion: v0.1.82
+          buildMethod: TheLast365Days.EditorTools.BuildScript.BuildWindows
+          versioning: Custom
+          version: 0.1.0
+          allowDirtyBuild: true
+
+      - name: Check the player was produced
+        if: always()
+        run: python3 tools/check_build.py build/StandaloneWindows64
+
+      - name: Upload Windows player
+        uses: actions/upload-artifact@v7
+        with:
+          name: the-last-365-days-windows
+          path: build/StandaloneWindows64
+          if-no-files-found: error
+          retention-days: 30
