@@ -171,6 +171,22 @@ namespace TLD
             Bounds placed = MeasureBounds(rends);
             Debug.Log("[TLD] Street placed. centre " + placed.center + " size " + placed.size);
 
+            // One-shot census of the model's submeshes: the street is a single mesh with
+            // one submesh per material, so the pale car shapes can only be identified by
+            // the material they use, not by a node name.
+            Renderer[] parts = street.GetComponentsInChildren<Renderer>(true);
+            for (int r = 0; r < parts.Length; r++)
+            {
+                Material[] subs = parts[r].sharedMaterials;
+                Debug.Log("[TLD] renderer " + parts[r].name + " has " + subs.Length + " submeshes");
+                for (int m = 0; m < subs.Length; m++)
+                {
+                    Material sm = subs[m];
+                    Debug.Log("[TLD]   submesh " + m + " mat " + (sm == null ? "none" : sm.name) +
+                              " tex " + (sm == null || sm.mainTexture == null ? "no" : "yes"));
+                }
+            }
+
             MeshCollider mc = street.AddComponent<MeshCollider>();
             MeshFilter mf = (rends.Length > 0 && rends[0] != null) ? rends[0].GetComponent<MeshFilter>() : null;
             if (mf != null && mf.sharedMesh != null && mf.sharedMesh.isReadable)
@@ -243,6 +259,20 @@ namespace TLD
                         glow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                         glow.SetFloat("_Glossiness", 0.1f);
                         mats[m] = glow;
+                        continue;
+                    }
+
+                    if (n.Contains("covered_car"))
+                    {
+                        // The two parked cars arrive as untinted shapes, which read as
+                        // pale blobs. They are covered cars, so give them a tarpaulin:
+                        // dark, matte, with just enough sheen to catch the sky.
+                        Material tarp = new Material(std);
+                        tarp.name = src.name;
+                        tarp.color = new Color(0.13f, 0.14f, 0.16f, 1f);
+                        tarp.SetFloat("_Glossiness", 0.22f);
+                        tarp.SetFloat("_Metallic", 0.05f);
+                        mats[m] = tarp;
                         continue;
                     }
 
