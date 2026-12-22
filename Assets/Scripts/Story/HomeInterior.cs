@@ -94,18 +94,35 @@ namespace TLD
                     string n = mats[k].name.ToLowerInvariant();
                     float e = -1f;
                     if (n.Contains("wall_plate")) e = 0.90f;
+                    else if (n.Contains("street_outside")) e = 0.55f;
                     else if (n.Contains("ceiling_plate")) e = 0.65f;
-                    else if (n.Contains("street_outside")) e = 2.40f;
                     else if (n.Contains("tv_screen")) e = 3.00f;
                     else if (n.Contains("picture_canvas")) e = 1.00f;
                     if (e < 0f) continue;
 
+                    // Unlit rather than Standard-with-emission: a painted plate is meant to
+                    // read as lit wherever the sun is, and an emissive Standard material
+                    // spills into the street through the doorway - which is how a wall plate
+                    // ended up as a white shape lying on the road.
                     Color baseCol = mats[k].color;
-                    Material m = new Material(mats[k]);
-                    m.name = mats[k].name + "_emissive";
-                    m.EnableKeyword("_EMISSION");
-                    m.SetColor("_EmissionColor", new Color(baseCol.r * e, baseCol.g * e, baseCol.b * e, 1f));
-                    m.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.None;
+                    Material m = null;
+                    Shader unlit = Resources.Load<Shader>("Shaders/UnlitTexture");
+                    if (unlit != null && unlit.isSupported)
+                    {
+                        m = new Material(unlit);
+                        m.name = mats[k].name + "_unlit";
+                        m.mainTexture = mats[k].mainTexture;
+                        float k2 = Mathf.Clamp(e, 0.55f, 1.35f);
+                        m.color = new Color(baseCol.r * k2, baseCol.g * k2, baseCol.b * k2, 1f);
+                    }
+                    else
+                    {
+                        m = new Material(mats[k]);
+                        m.name = mats[k].name + "_emissive";
+                        m.EnableKeyword("_EMISSION");
+                        m.SetColor("_EmissionColor", new Color(baseCol.r * e, baseCol.g * e, baseCol.b * e, 1f));
+                        m.globalIlluminationFlags = UnityEngine.MaterialGlobalIlluminationFlags.None;
+                    }
                     mats[k] = m;
                 }
                 rs[i].sharedMaterials = mats;

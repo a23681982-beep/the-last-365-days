@@ -60,6 +60,7 @@ namespace TLD
             contentHost.AddComponent<StreetContent>().BuildNow();
             ProbeRoadSurface();
             KillStrayEmission();
+            NormalizeCrowdMaterials();
             LogRendererBands();
             gameObject.AddComponent<PerfProbe>();
         }
@@ -882,7 +883,22 @@ namespace TLD
             // player is started with -tldPortrait, so the normal build is untouched.
             string[] args = System.Environment.GetCommandLineArgs();
             bool portrait = false;
-            for (int i = 0; i < args.Length; i++) if (args[i] == "-tldPortrait") portrait = true;
+            bool inside = false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "-tldPortrait") portrait = true;
+                if (args[i] == "-tldInside") inside = true;
+            }
+            if (inside)
+            {
+                if (rig != null) rig.enabled = false;
+                // Inside the home, looking at the room from the doorway.
+                Vector3 eye = new Vector3(-20f, 1.62f, StreetContent.WallZPlus + 2.3f);
+                cam.transform.position = eye;
+                cam.transform.LookAt(new Vector3(-20f, 1.35f, eye.z + 4f));
+                cam.fieldOfView = 62f;
+                Debug.Log("[TLD] Interior camera at " + eye);
+            }
             if (portrait)
             {
                 if (rig != null) rig.enabled = false;
@@ -1014,6 +1030,50 @@ namespace TLD
                 }
             }
             Debug.Log("[TLD] stray emission cleared on " + killed + " material slots.");
+        }
+
+
+        // ------------------------------------------------------------------
+        /// The crowd bodies come from a character library, and their materials arrive with
+        /// whatever the exporter left on them - some carry emission, some come in on an
+        /// unlit shader, and both render as white figures standing in a night street. This
+        /// puts every crowd material on Standard with the same texture and colour, and no
+        /// emission, so a person is lit by the street like everything else.
+        void NormalizeCrowdMaterials()
+        {
+            Shader std = Shader.Find("Standard");
+            if (std == null) return;
+            int fixedCount = 0;
+            Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Renderer r = all[i];
+                if (!(r is SkinnedMeshRenderer)) continue;
+                Material[] mats = r.sharedMaterials;
+                bool changed = false;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    Material m = mats[k];
+                    if (m == null) continue;
+                    bool unlit = m.shader == null || !m.shader.name.StartsWith("Standard");
+                    bool emissive = m.IsKeywordEnabled("_EMISSION");
+                    if (!unlit && !emissive) continue;
+                    Material n = new Material(std);
+                    n.name = m.name + "_std";
+                    n.mainTexture = m.mainTexture;
+                    n.color = m.color;
+                    n.SetFloat("_Glossiness", 0.25f);
+                    n.SetFloat("_Metallic", 0f);
+                    n.DisableKeyword("_EMISSION");
+                    mats[k] = n;
+                    changed = true;
+                    fixedCount++;
+                    Debug.Log("[TLD] crowd material normalised: " + m.name + " was on " +
+                              (m.shader == null ? "no shader" : m.shader.name));
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+            Debug.Log("[TLD] crowd materials normalised: " + fixedCount + " slots.");
         }
 
     }
