@@ -742,6 +742,22 @@ namespace TLD
                 for (int k = 0; k < mats.Length; k++) mats[k] = m;
                 rs[i].sharedMaterials = mats;
             }
+
+            // A material can be assigned and still be wrong, so report what the renderer
+            // actually holds at play time rather than trusting the import.
+            for (int i = 0; i < rs.Length; i++)
+            {
+                Material[] live = rs[i].sharedMaterials;
+                for (int k = 0; k < live.Length; k++)
+                {
+                    Material lm = live[k];
+                    if (lm == null) { Debug.LogWarning("[TLD] adam material null on " + rs[i].name); continue; }
+                    Texture2D tx = lm.mainTexture as Texture2D;
+                    Debug.Log("[TLD] adam mat " + lm.name + " on " + rs[i].name +
+                              " tex " + (tx == null ? "NONE" : tx.name + " " + tx.width + "x" + tx.height) +
+                              " colour " + lm.color);
+                }
+            }
         }
 
         void BuildCamera(GameObject adam)
