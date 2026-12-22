@@ -58,6 +58,7 @@ Shader "Hidden/TLD/PostFX"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
+            float4 _MainTex_TexelSize;
             sampler2D _BloomTex;
             sampler2D _CameraDepthTexture;
 
@@ -78,9 +79,53 @@ Shader "Hidden/TLD/PostFX"
                 return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
             }
 
+            // FXAA 3.11 (console variant). MSAA fixes geometry edges but leaves the thin
+            // stuff - railings, window frames, a crowd at distance - shimmering, and that
+            // shimmer is what "بيكسلات كتير" means. This is the cheap, reliable answer.
+            float fxLuma(float3 c)
+            {
+                return dot(c, float3(0.299, 0.587, 0.114));
+            }
+
+            float3 fxFetch(float2 uv)
+            {
+                return tex2D(_MainTex, uv).rgb;
+            }
+
+            float3 ApplyFXAA(float2 uv)
+            {
+                float2 px = _MainTex_TexelSize.xy;
+                float3 rgbM = fxFetch(uv);
+                float3 rgbNW = fxFetch(uv + float2(-px.x, -px.y));
+                float3 rgbNE = fxFetch(uv + float2(px.x, -px.y));
+                float3 rgbSW = fxFetch(uv + float2(-px.x, px.y));
+                float3 rgbSE = fxFetch(uv + float2(px.x, px.y));
+
+                float lM = fxLuma(rgbM);
+                float lNW = fxLuma(rgbNW);
+                float lNE = fxLuma(rgbNE);
+                float lSW = fxLuma(rgbSW);
+                float lSE = fxLuma(rgbSE);
+
+                float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+                float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+
+                if (lMax - lMin < max(0.0312, lMax * 0.125)) return rgbM;
+
+                float2 dir = float2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+                float dirReduce = max((lNW + lNE + lSW + lSE) * 0.25 * 0.03125, 1.0 / 128.0);
+                float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+                dir = clamp(dir * rcpDirMin, -8.0, 8.0) * px;
+
+                float3 rgbA = 0.5 * (fxFetch(uv + dir * (1.0 / 3.0 - 0.5)) + fxFetch(uv + dir * (2.0 / 3.0 - 0.5)));
+                float3 rgbB = rgbA * 0.5 + 0.25 * (fxFetch(uv + dir * -0.5) + fxFetch(uv + dir * 0.5));
+                float lB = fxLuma(rgbB);
+                return (lB < lMin || lB > lMax) ? rgbA : rgbB;
+            }
+
             fixed4 fragComposite (v2f_img i) : SV_Target
             {
-                float3 c = tex2D(_MainTex, i.uv).rgb;
+                float3 c = ApplyFXAA(i.uv);
 
                 // ---- distance atmosphere, coloured like the sky ----
                 float rawDepth = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.uv);

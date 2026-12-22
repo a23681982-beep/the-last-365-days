@@ -68,14 +68,20 @@ namespace TLD
                 TextureImporter hdr = (TextureImporter)assetImporter;
                 hdr.textureType = TextureImporterType.Default;
                 hdr.sRGBTexture = false;
-                hdr.maxTextureSize = 2048;
+                hdr.maxTextureSize = 512;
                 hdr.wrapMode = TextureWrapMode.Repeat;
+                return;
+            }
+            if (p.Contains("/Resources/Home/"))
+            {
+                TextureImporter home = (TextureImporter)assetImporter;
+                home.maxTextureSize = 512;
                 return;
             }
             if (!p.Contains("/Resources/Textures/PBR/")) return;
 
             TextureImporter ti = (TextureImporter)assetImporter;
-            ti.maxTextureSize = 2048;
+            ti.maxTextureSize = 512;
             ti.anisoLevel = 4;
             if (p.EndsWith("_normal.jpg") || p.EndsWith("_normal.png"))
             {
@@ -143,14 +149,14 @@ namespace TLD
             if (p.Contains("/Resources/Textures/") && (p.EndsWith("_nor.jpg") || p.EndsWith("_nor.png")))
             {
                 ti.textureType = TextureImporterType.NormalMap;
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 512;
             }
             else if (p.EndsWith("concrete_mask.png"))
             {
                 // metallic in R, smoothness in A: data, not colour
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 512;
             }
             else if (p.Contains("/Resources/Decals/"))
             {
@@ -171,16 +177,16 @@ namespace TLD
             else if (p.EndsWith("adam_normal.png"))
             {
                 ti.textureType = TextureImporterType.NormalMap;
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 512;
             }
             else if (p.EndsWith("adam_basecolor.png"))
             {
-                ti.maxTextureSize = 1024;
+                ti.maxTextureSize = 512;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
             }
             else if (p.Contains("/Resources/Backdrops/"))
             {
-                ti.maxTextureSize = 2048;
+                ti.maxTextureSize = 512;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 ti.mipmapEnabled = false;
             }

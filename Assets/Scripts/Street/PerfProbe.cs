@@ -19,13 +19,36 @@ namespace TLD
 
         float smoothFps = 0f;
         bool showHud = true;
+        bool showDay = true;
+
+        static string DayPhaseName()
+        {
+            switch (DayClock.Phase)
+            {
+                case 0: return "dawn";
+                case 1: return "morning";
+                case 2: return "afternoon";
+                case 3: return "dusk";
+                case 4: return "evening";
+                case 5: return "night";
+                default: return "deep night";
+            }
+        }
 
         void OnGUI()
         {
             if (!showHud) return;
             float fps = smoothFps;
             GUI.color = Color.white;
-            GUI.Label(new Rect(10f, 8f, 220f, 26f), Mathf.Max(1f, fps).ToString("F0") + " fps");
+            GUI.Label(new Rect(10f, 8f, 260f, 26f), Mathf.Max(1f, fps).ToString("F0") + " fps");
+            if (showDay)
+            {
+                float secs = DayClock.Time01 * DayClock.DaySeconds;
+                GUI.Label(new Rect(10f, 30f, 320f, 26f),
+                          "day " + Mathf.Floor(secs / 60f).ToString("F0") + ":" +
+                          (secs % 60f).ToString("00") + " / " + DayClock.DaySeconds.ToString("F0") + "s   " +
+                          DayPhaseName());
+            }
         }
 
         void Update()

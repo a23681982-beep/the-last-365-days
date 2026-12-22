@@ -37,6 +37,7 @@ namespace TLD
         // ------------------------------------------------------------------
         void Build()
         {
+            DayVerify.Run();
             ConfigureQuality();
             BuildSun();
             BuildSky();

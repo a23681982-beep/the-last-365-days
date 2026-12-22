@@ -31,7 +31,7 @@ namespace TLD
             Apply();
         }
 
-        static int PhaseFor(float t)
+        public static int PhaseFor(float t)
         {
             float[] edges = { 0.08f, 0.32f, 0.56f, 0.68f, 0.80f, 0.96f, 1f };
             for (int i = 0; i < edges.Length; i++) if (t <= edges[i]) return i;
