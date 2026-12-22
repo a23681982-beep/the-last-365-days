@@ -1148,7 +1148,11 @@ namespace TLD
         void AuditCharacters()
         {
             Renderer[] all = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
-            int white = 0, seen = 0;
+            int white = 0, seen = 0, repaired = 0;
+            // Tried restoring each body's atlas on every slot. It made the crowd paler,
+            // not more correct: the slots do not all sample the same atlas region, so the
+            // repair painted skin texture over clothing. The grey fallback below stays.
+            Debug.Log("[TLD] crowd atlas repair skipped (it painted skin over clothing).");
             for (int i = 0; i < all.Length; i++)
             {
                 Renderer r = all[i];

@@ -56,6 +56,14 @@ namespace TLD
                 }
             }
 
+            // The exporter kept one material's texture link and dropped the other seven;
+            // all eight slots sample the same 256px atlas, so put the atlas back on every
+            // slot and the shirt, suit, tie and skin come back with it.
+            int repaired = 0;
+            Renderer[] rds = go.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rds.Length; i++) repaired += CharacterSkin.Repair(rds[i], "People/business-man.fbm");
+            Debug.Log("[TLD] Resident textures repaired on " + repaired + " slots.");
+
             Resident r = go.AddComponent<Resident>();
             r.body = go.transform;
             Instance = r;
