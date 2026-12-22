@@ -142,3 +142,49 @@ Drop the prologue into `Assets/`. Two rules, both enforced by `tools/verify_proj
 
 Then run `python3 tools/verify_project.py` before pushing. It catches the cheap mistakes in
 seconds instead of twenty minutes into a build.
+
+## The playable street (second scene, merged 22 Dec)
+
+`Assets/Scenes/Street.unity` is a playable street: a third-person character on a real road
+with a camera behind him, WASD to move, Shift to run, mouse to look, B to switch the street
+between intact and destroyed. It is built at runtime by `Assets/Scripts/Street/` from assets
+in `Assets/Resources/`, so the scene file itself holds one object and nothing to wire by hand.
+`Assets/Editor/BuildScript.cs` builds this scene when it is present and falls back to the
+generated smoke scene when it is not.
+
+Namespaces are `TLD.*` and do not touch `TheLast365Days.*`. The two scenes are independent:
+one is the cutscene/smoke pipeline, the other is the street.
+
+The street assets were authored on Unity 6000.0 and the project is pinned at 6000.3.31f1.
+Nothing in the street code is version specific - it uses the built-in render pipeline, the
+legacy Input Manager and legacy animation, and no packages beyond the built-in modules
+(`com.unity.modules.animation` was added for the walk clip).
+
+### What is proven, and what is not
+
+Proven: the four runtime scripts (`WorldBootstrap`, `PlayerRig`, `PostFX`, `Backdrop`) compile
+against a hand-written Unity API stub with the real C# 9 compiler, zero errors; the scene
+references its builder script by GUID and that GUID is in the shipped `.meta`; every
+`Resources` path in code matches a file in the repo.
+
+Not proven, because nothing here has run in Unity: that the FBX imports with its walk clip
+intact, that the character stands on the ground rather than falling through it, that the two
+shaders compile on a real GPU, and that the painted backdrop's horizon meets the 3D road
+without showing a seam. The failure modes are made survivable rather than invisible - the
+post effect checks `Shader.isSupported` and falls back to a plain passthrough, the sky falls
+back to flat ambient, the builder spawns placeholders if a model is missing - but the first
+person to see this run is whoever opens the first green build.
+
+### Assets and licences
+
+All CC0, commercial use, no attribution required:
+
+- `Assets/Resources/Models/Street.fbx` - 78 m corridor, 262k triangles, built from Poly Haven
+  `modular_urban_apartments_facade` plus `street_lamp_01`, `fire_hydrant`, `metal_trash_can`,
+  `covered_car`, `concrete_road_barrier`.
+- `Assets/Resources/Sky/dusk.hdr` - Poly Haven `evening_road_01`.
+- `Assets/Resources/Textures/` - Poly Haven `asphalt_02`, `concrete_pavement_02`, and the
+  facade plaster/trim maps.
+- `Assets/Resources/Models/Adam.fbx` - Grab3D "Man in t-shirt", rigged, clips `walk` and `run`.
+  He is a stand-in: the real Adam needs his own clothes and idle/turn animations.
+- `Assets/Resources/Backdrops/` - the two approved street paintings.

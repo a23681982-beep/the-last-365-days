@@ -1,0 +1,82 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace TLD
+{
+    /// Opens the street scene the first time the project is opened, and puts
+    /// the character FBX on the Legacy animation path so the walk clip can be
+    /// played by a plain Animation component with no Animator setup.
+    [InitializeOnLoad]
+    public class TLDEditorSetup
+    {
+        const string ScenePath = "Assets/Scenes/Street.unity";
+
+        static TLDEditorSetup()
+        {
+            EditorApplication.delayCall += OpenSceneIfNeeded;
+        }
+
+        static void OpenSceneIfNeeded()
+        {
+            // Never touch scenes in a headless build: the build script owns that.
+            if (Application.isBatchMode) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            UnityEngine.SceneManagement.Scene active = EditorSceneManager.GetActiveScene();
+            if (string.IsNullOrEmpty(active.path) && active.rootCount == 0)
+            {
+                if (System.IO.File.Exists(ScenePath))
+                {
+                    EditorSceneManager.OpenScene(ScenePath);
+                    Debug.Log("[TLD] Opened " + ScenePath);
+                }
+            }
+        }
+    }
+
+    public class TLDModelImport : AssetPostprocessor
+    {
+        void OnPreprocessModel()
+        {
+            string p = assetPath.Replace('\\', '/');
+            if (p.EndsWith("Resources/Models/Adam.fbx"))
+            {
+                ModelImporter mi = (ModelImporter)assetImporter;
+                mi.animationType = ModelImporterAnimationType.Legacy;
+                mi.importAnimation = true;
+                mi.importBlendShapes = false;
+                mi.importCameras = false;
+                mi.importLights = false;
+                mi.importVisibility = false;
+            }
+            else if (p.EndsWith("Resources/Models/Street.fbx"))
+            {
+                ModelImporter mi = (ModelImporter)assetImporter;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+                mi.importBlendShapes = false;
+                mi.importCameras = false;
+                mi.importLights = false;
+                mi.generateSecondaryUV = false;
+            }
+        }
+
+        void OnPreprocessTexture()
+        {
+            TextureImporter ti = assetImporter as TextureImporter;
+            if (ti == null) return;
+            string p = assetPath.Replace('\\', '/');
+            if (p.Contains("/Resources/Textures/") && p.EndsWith("_nor.jpg"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.maxTextureSize = 1024;
+            }
+            else if (p.Contains("/Resources/Backdrops/"))
+            {
+                ti.maxTextureSize = 2048;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.mipmapEnabled = false;
+            }
+        }
+    }
+}

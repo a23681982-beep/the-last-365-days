@@ -18,6 +18,13 @@ namespace TheLast365Days.EditorTools
     {
         public const string ScenePath = "Assets/Scenes/Main.unity";
 
+        /// <summary>
+        /// The playable street. When it is present it is the scene the build ships:
+        /// a street you can walk down is worth more to look at than a plane and a capsule.
+        /// The smoke scene stays as the fallback for a checkout that has no street yet.
+        /// </summary>
+        public const string StreetScenePath = "Assets/Scenes/Street.unity";
+
         [MenuItem("365 Days/Build/WebGL")]
         public static void BuildWebGLMenu()
         {
@@ -176,6 +183,25 @@ namespace TheLast365Days.EditorTools
         }
 
         static string EnsureScene()
+        {
+            if (File.Exists(StreetScenePath))
+            {
+                RegisterFirst(StreetScenePath);
+                Debug.Log("[TL365] Building the street scene: " + StreetScenePath);
+                return StreetScenePath;
+            }
+            return EnsureSmokeScene();
+        }
+
+        static void RegisterFirst(string path)
+        {
+            var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            list.RemoveAll(e => e.path == path);
+            list.Insert(0, new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+        }
+
+        static string EnsureSmokeScene()
         {
             string directory = Path.GetDirectoryName(ScenePath);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
