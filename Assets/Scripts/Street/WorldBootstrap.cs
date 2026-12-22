@@ -45,6 +45,7 @@ namespace TLD
             BuildRoadAndKerbs();
             BuildStreetLights();
             GameObject adam = BuildAdam();
+            gameObject.AddComponent<ScreenshotProbe>();
             ProbeRoad();
             BuildCamera(adam);
             BuildPostFX();
