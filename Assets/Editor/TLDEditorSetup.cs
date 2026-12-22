@@ -96,10 +96,43 @@ namespace TLD
             TextureImporter ti = assetImporter as TextureImporter;
             if (ti == null) return;
             string p = assetPath.Replace('\\', '/');
-            if (p.Contains("/Resources/Textures/") && p.EndsWith("_nor.jpg"))
+            if (p.Contains("/Resources/Textures/") && (p.EndsWith("_nor.jpg") || p.EndsWith("_nor.png")))
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.maxTextureSize = 1024;
+            }
+            else if (p.EndsWith("concrete_mask.png"))
+            {
+                // metallic in R, smoothness in A: data, not colour
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                ti.maxTextureSize = 1024;
+            }
+            else if (p.Contains("/Resources/Decals/"))
+            {
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.maxTextureSize = 512;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                if (p.EndsWith("_n.png"))
+                {
+                    ti.textureType = TextureImporterType.NormalMap;
+                    ti.sRGBTexture = false;
+                }
+                else
+                {
+                    ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                    ti.alphaIsTransparency = true;
+                }
+            }
+            else if (p.EndsWith("adam_normal.png"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.maxTextureSize = 1024;
+            }
+            else if (p.EndsWith("adam_basecolor.png"))
+            {
+                ti.maxTextureSize = 1024;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
             }
             else if (p.Contains("/Resources/Backdrops/"))
             {

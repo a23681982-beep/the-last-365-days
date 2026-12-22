@@ -48,13 +48,15 @@ namespace TLD
             // rows; the painted backdrop does the same job and does not band.
             // BuildDistantSkyline();
             BuildStreetLights();
-            CrowdSpawner.Build();
-            DebrisSpawner.Build();
+            // CrowdSpawner, DebrisSpawner and the decals are owned by StreetContent now,
+            // which waits for the street and measures the facade line before placing them.
             GameObject adam = BuildAdam();
             gameObject.AddComponent<ScreenshotProbe>();
             ProbeRoad();
             BuildCamera(adam);
             BuildPostFX();
+            GameObject contentHost = new GameObject("TLD_StreetContent");
+            contentHost.AddComponent<StreetContent>().BuildNow();
         }
 
         void ConfigureQuality()
