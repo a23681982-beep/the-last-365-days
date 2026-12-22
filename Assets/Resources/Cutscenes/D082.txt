@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 82). Edit freely; delete the marker line to protect the file.
+
+id: D082
+tier: T3
+title: D082_Discovery
+trigger: day 82
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_082
+
+fade 0.3 clear
+title Moe's old photographs and a fuel ledger
+wait 3.0
+flag discovered_day_082
+fade 0.4 black

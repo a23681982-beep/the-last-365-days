@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 91). Edit freely; delete the marker line to protect the file.
+
+id: D091
+tier: T3
+title: D091_Discovery
+trigger: day 91
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_091
+
+fade 0.3 clear
+title First Plated Hollow: armored, slow, heavy
+wait 3.0
+flag discovered_day_091
+fade 0.4 black

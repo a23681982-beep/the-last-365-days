@@ -98,6 +98,19 @@ One deliberate limit: the player currently draws subtitles and fades, and treats
 `sound` steps as cues for the real cinematic layer. It is a working spine, not a finished
 cutscene renderer.
 
+## Generated stings (D and R)
+
+The 214 discovery and 188 reward stings are not hand-written. `tools/generate_stings.py` reads
+the day plan's beats column and emits one T3 scene per sting: a push-in, a caption, a flag, and
+for rewards the item named after "Reward:" in the beat. It never overwrites a hand-authored file
+(the generated ones carry a marker comment), and its output goes through the same parser and the
+same verify step as everything else.
+
+Captions that read like a note to the team rather than prose for a player are listed in
+`docs/sting-review.md` with the reason. That is a review queue, not a blocker: fix the caption in
+the generated file (delete the marker line to protect it) or fix the beat in the day plan and
+regenerate.
+
 ## The day plan (GDD Appendix B)
 
 `Assets/Resources/Calendar/day_plan.txt` is all 365 days transcribed from Appendix B, one line

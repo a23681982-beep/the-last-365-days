@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 341). Edit freely; delete the marker line to protect the file.
+
+id: D341
+tier: T3
+title: D341_Discovery
+trigger: day 341
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_341
+
+fade 0.3 clear
+title Camp: a shared fire with refugees waiting for the gate
+wait 3.0
+flag discovered_day_341
+fade 0.4 black

@@ -1,0 +1,43 @@
+# S01 - Awakening (D1, Pilgrim Rest Stop). GDD Appendix A, T1 landmark.
+# Hand-authored: this is the first minute of the game proper.
+
+id: S01
+tier: T1
+title: S01_Awakening
+trigger: day 1
+runtime: 90
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day1_gameplay
+camera: rest_stop_wreck
+audio: wind_and_rafiq_breath
+sets: rafiq_guards_adam, sound_rule_taught
+awards: sketchbook_page_01
+journal: Rafiq would not leave my chest. A Hollow slept in a van and never heard us.
+
+fade 1.0 clear
+camera rest_stop_wreck
+say narrator: The Pilgrim Rest Stop. The highway behind it is a broken line of cars.
+say narrator: Rafiq is lying across Adam's chest, awake, watching the lot.
+say adam: (quiet) Good boy. Down. Down.
+sound collar_tag_clink
+say narrator: The tag rings once against the buckle. Rafiq freezes. So does Adam.
+wait 1.5
+camera van_nearby
+say narrator: In the van beside them, something sits up. A head tilts. It listens.
+sound hollow_slow_breath
+say narrator: It does not see them. It hears them.
+wait 2.0
+say narrator: Adam takes the tag in his fist and holds it still. The head lowers again.
+cut
+camera wreck_seat
+say narrator: Under the seat, wedged against a bent door, a page of Dalia's sketchbook.
+say narrator: A house. A window. A lamp drawn in yellow pencil, pressed hard enough to tear.
+item sketchbook_page_01
+wait 1.5
+camera adam_and_rafiq
+say adam: (whisper) Shoes off. We go quiet.
+say narrator: The first rule of the year, learned in a rest stop: listen before you move.
+fade 1.0 black
+flag s01_finished

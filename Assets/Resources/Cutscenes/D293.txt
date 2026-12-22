@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 293). Edit freely; delete the marker line to protect the file.
+
+id: D293
+tier: T3
+title: D293_Discovery
+trigger: day 293
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_293
+
+fade 0.3 clear
+title Cave: frozen bats, a bear skeleton, a hunter's pack
+wait 3.0
+flag discovered_day_293
+fade 0.4 black

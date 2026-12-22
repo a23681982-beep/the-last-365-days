@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 180). Edit freely; delete the marker line to protect the file.
+
+id: R180
+tier: T3
+title: R180_Reward
+trigger: day 180
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_180
+
+fade 0.3 clear
+title Adam sits through the night with the collar in his hand
+wait 3.0
+flag rewarded_day_180
+fade 0.4 black

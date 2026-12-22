@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 246). Edit freely; delete the marker line to protect the file.
+
+id: D246
+tier: T3
+title: D246_Discovery
+trigger: day 246
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_246
+
+fade 0.3 clear
+title Maya Brandt, the whistleblower, meets Adam at the gate
+wait 3.0
+flag discovered_day_246
+fade 0.4 black

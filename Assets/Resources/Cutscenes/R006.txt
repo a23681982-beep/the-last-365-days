@@ -1,0 +1,20 @@
+# GENERATED from the day plan (day 6). Edit freely; delete the marker line to protect the file.
+
+id: R006
+tier: T3
+title: R006_Reward
+trigger: day 6
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_006
+
+fade 0.3 clear
+title Found: a canteen
+wait 3.0
+item a_canteen
+flag rewarded_day_006
+fade 0.4 black

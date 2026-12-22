@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 118). Edit freely; delete the marker line to protect the file.
+
+id: R118
+tier: T3
+title: R118_Reward
+trigger: day 118
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_118
+
+fade 0.3 clear
+title Pharaoh's End: the final hunt at the ravine
+wait 3.0
+flag rewarded_day_118
+fade 0.4 black

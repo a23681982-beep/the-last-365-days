@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 151). Edit freely; delete the marker line to protect the file.
+
+id: R151
+tier: T3
+title: R151_Reward
+trigger: day 151
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_151
+
+fade 0.3 clear
+title Alarm triggers on the surface; Hollow gather at the main door by sound
+wait 3.0
+flag rewarded_day_151
+fade 0.4 black

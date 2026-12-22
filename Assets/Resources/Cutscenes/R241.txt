@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 241). Edit freely; delete the marker line to protect the file.
+
+id: R241
+tier: T3
+title: R241_Reward
+trigger: day 241
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_241
+
+fade 0.3 clear
+title The first Brute breaks through a bulkhead door, drawn by the handcar's wheels
+wait 3.0
+flag rewarded_day_241
+fade 0.4 black

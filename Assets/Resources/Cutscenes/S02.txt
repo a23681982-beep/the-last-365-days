@@ -1,0 +1,41 @@
+# S02 - First Night (D3, 14 Willow Row). GDD Appendix A, T1 landmark.
+
+id: S02
+tier: T1
+title: S02_FirstNight
+trigger: day 3
+runtime: 100
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day3_gameplay
+camera: bedroom_under_bed
+audio: house_creaks_and_shuffling
+sets: first_night_survived, relay_hill_lead, dalia_birthday_dream
+journal: Yusuf left a note. Relay Hill. That is where the radio still talks.
+
+fade 1.0 clear
+camera bedroom_under_bed
+say narrator: Under the bed, with a coat for a blanket and Rafiq against his back.
+say narrator: In the hall, the Hollow shuffle past. Slow. Even. Blind.
+sound shuffling_feet
+wait 2.5
+say narrator: Rafiq's tail thumps once against the floorboards. Adam puts a hand on it.
+say adam: (whisper) Not tonight, boy.
+wait 2.0
+cut
+camera hardware_store_counter
+say narrator: Morning. The hardware store on the corner, and Yusuf Karam's handwriting on a receipt.
+say narrator: WE LEFT FOR THE RADIO TOWER. RELAY HILL. THE LAMP IS STILL ON.
+item yusuf_note
+cut
+camera dream_birthday
+sound dalia_laughing
+say dalia: (dream) Papa, look. Seven candles.
+say narrator: Dalia's seventh birthday, in a kitchen that still has walls.
+say mariam: (dream) Make a wish before the wax goes on the cake.
+wait 2.0
+camera bedroom_under_bed
+say narrator: Adam wakes with his hand closed around nothing.
+fade 1.2 black
+flag s02_finished

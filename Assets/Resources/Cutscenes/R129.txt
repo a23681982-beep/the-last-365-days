@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 129). Edit freely; delete the marker line to protect the file.
+
+id: R129
+tier: T3
+title: R129_Reward
+trigger: day 129
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_129
+
+fade 0.3 clear
+title Calm
+wait 3.0
+flag rewarded_day_129
+fade 0.4 black

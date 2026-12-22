@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 276). Edit freely; delete the marker line to protect the file.
+
+id: D276
+tier: T3
+title: D276_Discovery
+trigger: day 276
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_276
+
+fade 0.3 clear
+title Mariam's voice: a message tucked into a broadcast
+wait 3.0
+flag discovered_day_276
+fade 0.4 black

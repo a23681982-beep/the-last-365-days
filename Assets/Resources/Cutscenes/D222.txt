@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 222). Edit freely; delete the marker line to protect the file.
+
+id: D222
+tier: T3
+title: D222_Discovery
+trigger: day 222
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_222
+
+fade 0.3 clear
+title Cloister: hand-written scripture, a vegetable garden, monks sitting in meditation
+wait 3.0
+flag discovered_day_222
+fade 0.4 black

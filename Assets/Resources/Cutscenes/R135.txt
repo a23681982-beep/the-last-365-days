@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 135). Edit freely; delete the marker line to protect the file.
+
+id: R135
+tier: T3
+title: R135_Reward
+trigger: day 135
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_135
+
+fade 0.3 clear
+title Bunker mess hall: hot meal, a soldier's harmonica, Rafiq's first bunker nap
+wait 3.0
+flag rewarded_day_135
+fade 0.4 black

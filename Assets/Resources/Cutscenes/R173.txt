@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 173). Edit freely; delete the marker line to protect the file.
+
+id: R173
+tier: T3
+title: R173_Reward
+trigger: day 173
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_173
+
+fade 0.3 clear
+title A short walk with Rafiq in Adam's arms to the dock
+wait 3.0
+flag rewarded_day_173
+fade 0.4 black

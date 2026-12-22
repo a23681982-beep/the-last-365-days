@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 235). Edit freely; delete the marker line to protect the file.
+
+id: R235
+tier: T3
+title: R235_Reward
+trigger: day 235
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_235
+
+fade 0.3 clear
+title Handcar test run: rails hum, wheels are quieter than boots
+wait 3.0
+flag rewarded_day_235
+fade 0.4 black

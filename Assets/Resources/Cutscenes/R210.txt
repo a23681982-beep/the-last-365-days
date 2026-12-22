@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 210). Edit freely; delete the marker line to protect the file.
+
+id: R210
+tier: T3
+title: R210_Reward
+trigger: day 210
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_210
+
+fade 0.3 clear
+title Mara's ranch: stalls, saddles, a grave marker for a dog named Biscuit
+wait 3.0
+flag rewarded_day_210
+fade 0.4 black

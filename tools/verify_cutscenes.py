@@ -20,9 +20,11 @@ STEP_VERBS = {
     "say", "wait", "fade", "cut", "camera", "sound", "flag", "item",
     "journal", "title", "choice", "option",
 }
+# GDD 5.3 fixes most tiers; S is T1 for the landmark scenes and T2 for the rest,
+# and K is T2 unless a death is witnessed, so those accept a range.
 TIER_PREFIX = {
-    "TH": "T2", "P": "T1", "S": "T1", "A": "T1", "E": "T1",
-    "Q": "T2", "D": "T3", "R": "T3", "K": "T2", "V": "T2",
+    "TH": ("T2",), "P": ("T1",), "S": ("T1", "T2"), "A": ("T1",), "E": ("T1",),
+    "Q": ("T2",), "D": ("T3",), "R": ("T3",), "K": ("T1", "T2"), "V": ("T2",),
 }
 REQUIRED = {"id", "tier", "title", "trigger"}
 
@@ -117,12 +119,12 @@ def check_file(path):
 
     cutscene_id = header.get("id", "")
     if cutscene_id:
-        expected_tier = tier_for(cutscene_id)
-        if expected_tier is None:
+        allowed = tier_for(cutscene_id)
+        if allowed is None:
             errors.append("%s: id '%s' does not follow the GDD 5.3 scheme" % (name, cutscene_id))
-        elif header.get("tier") and header["tier"].upper() != expected_tier:
-            errors.append("%s: tier %s does not match id %s (expected %s)"
-                          % (name, header["tier"], cutscene_id, expected_tier))
+        elif header.get("tier") and header["tier"].upper() not in allowed:
+            errors.append("%s: tier %s is not allowed for id %s (allowed: %s)"
+                          % (name, header["tier"], cutscene_id, ", ".join(allowed)))
 
     if not steps:
         errors.append("%s: no steps" % name)

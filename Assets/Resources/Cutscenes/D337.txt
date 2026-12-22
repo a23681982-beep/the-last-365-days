@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 337). Edit freely; delete the marker line to protect the file.
+
+id: D337
+tier: T3
+title: D337_Discovery
+trigger: day 337
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_337
+
+fade 0.3 clear
+title Culvert: a rusted tunnel under the fence, smugglers' marks on the wall
+wait 3.0
+flag discovered_day_337
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 148). Edit freely; delete the marker line to protect the file.
+
+id: D148
+tier: T3
+title: D148_Discovery
+trigger: day 148
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_148
+
+fade 0.3 clear
+title Second puzzle: reconstruct the water-system schematic from a torn map and a janitor's work orders
+wait 3.0
+flag discovered_day_148
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 197). Edit freely; delete the marker line to protect the file.
+
+id: R197
+tier: T3
+title: R197_Reward
+trigger: day 197
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_197
+
+fade 0.3 clear
+title Rest day: roast venison, radio static, a half-heard Night Watch line he writes down
+wait 3.0
+flag rewarded_day_197
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 333). Edit freely; delete the marker line to protect the file.
+
+id: R333
+tier: T3
+title: R333_Reward
+trigger: day 333
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_333
+
+fade 0.3 clear
+title Calm: rest, a hot meal, a long sleep
+wait 3.0
+flag rewarded_day_333
+fade 0.4 black

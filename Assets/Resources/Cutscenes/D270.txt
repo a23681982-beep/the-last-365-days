@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 270). Edit freely; delete the marker line to protect the file.
+
+id: D270
+tier: T3
+title: D270_Discovery
+trigger: day 270
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_270
+
+fade 0.3 clear
+title After the storm: the valley is flooded and the roads are gone
+wait 3.0
+flag discovered_day_270
+fade 0.4 black

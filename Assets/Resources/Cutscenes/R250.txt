@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 250). Edit freely; delete the marker line to protect the file.
+
+id: R250
+tier: T3
+title: R250_Reward
+trigger: day 250
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_250
+
+fade 0.3 clear
+title Calm: Maya's camp
+wait 3.0
+flag rewarded_day_250
+fade 0.4 black

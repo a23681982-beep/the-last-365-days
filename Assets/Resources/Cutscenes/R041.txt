@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 41). Edit freely; delete the marker line to protect the file.
+
+id: R041
+tier: T3
+title: R041_Reward
+trigger: day 41
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_041
+
+fade 0.3 clear
+title Roof garden with a cat that flees from Hollow: the warning lesson
+wait 3.0
+flag rewarded_day_041
+fade 0.4 black

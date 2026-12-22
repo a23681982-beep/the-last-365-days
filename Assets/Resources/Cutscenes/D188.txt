@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 188). Edit freely; delete the marker line to protect the file.
+
+id: D188
+tier: T3
+title: D188_Discovery
+trigger: day 188
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_188
+
+fade 0.3 clear
+title Foraging in the valley: apples, mushrooms, a farm with a rusted pump
+wait 3.0
+flag discovered_day_188
+fade 0.4 black

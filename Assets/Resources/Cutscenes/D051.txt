@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 51). Edit freely; delete the marker line to protect the file.
+
+id: D051
+tier: T3
+title: D051_Discovery
+trigger: day 51
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_051
+
+fade 0.3 clear
+title Morgue and records room: names from the BG roster, a memorial stack of ID bracelets
+wait 3.0
+flag discovered_day_051
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 59). Edit freely; delete the marker line to protect the file.
+
+id: R059
+tier: T3
+title: R059_Reward
+trigger: day 59
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_059
+
+fade 0.3 clear
+title Burial in the chapel garden
+wait 3.0
+flag rewarded_day_059
+fade 0.4 black

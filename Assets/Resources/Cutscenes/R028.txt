@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 28). Edit freely; delete the marker line to protect the file.
+
+id: R028
+tier: T3
+title: R028_Reward
+trigger: day 28
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_028
+
+fade 0.3 clear
+title Karim recovers and teaches radio repair
+wait 3.0
+flag rewarded_day_028
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 147). Edit freely; delete the marker line to protect the file.
+
+id: R147
+tier: T3
+title: R147_Reward
+trigger: day 147
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_147
+
+fade 0.3 clear
+title First data-core puzzle: sequence the dormancy proteins from lab notebooks scattered across the bunker
+wait 3.0
+flag rewarded_day_147
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 1). Edit freely; delete the marker line to protect the file.
+
+id: D001
+tier: T3
+title: D001_Discovery
+trigger: day 1
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_001
+
+fade 0.3 clear
+title Wakes in the wrecked Pilgrim Rest Stop beside the broken highway, Rafiq guarding his chest
+wait 3.0
+flag discovered_day_001
+fade 0.4 black

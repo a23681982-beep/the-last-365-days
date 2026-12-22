@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 257). Edit freely; delete the marker line to protect the file.
+
+id: D257
+tier: T3
+title: D257_Discovery
+trigger: day 257
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_257
+
+fade 0.3 clear
+title Elias Varga's office: a shelf of unread books, a framed photo of a young Sofia
+wait 3.0
+flag discovered_day_257
+fade 0.4 black

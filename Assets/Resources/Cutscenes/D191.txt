@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 191). Edit freely; delete the marker line to protect the file.
+
+id: D191
+tier: T3
+title: D191_Discovery
+trigger: day 191
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_191
+
+fade 0.3 clear
+title Shed with a dog bowl and a leash
+wait 3.0
+flag discovered_day_191
+fade 0.4 black

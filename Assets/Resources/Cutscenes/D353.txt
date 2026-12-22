@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 353). Edit freely; delete the marker line to protect the file.
+
+id: D353
+tier: T3
+title: D353_Discovery
+trigger: day 353
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_353
+
+fade 0.3 clear
+title Quarantine: blood draws, questions, a view of the city
+wait 3.0
+flag discovered_day_353
+fade 0.4 black

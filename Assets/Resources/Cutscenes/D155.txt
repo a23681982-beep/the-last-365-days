@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 155). Edit freely; delete the marker line to protect the file.
+
+id: D155
+tier: T3
+title: D155_Discovery
+trigger: day 155
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_155
+
+fade 0.3 clear
+title Hidden room behind the armory: Varga's name on a classified folder and a Helix security badge like Yusuf's
+wait 3.0
+flag discovered_day_155
+fade 0.4 black

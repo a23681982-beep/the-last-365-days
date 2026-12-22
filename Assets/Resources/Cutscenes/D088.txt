@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 88). Edit freely; delete the marker line to protect the file.
+
+id: D088
+tier: T3
+title: D088_Discovery
+trigger: day 88
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_088
+
+fade 0.3 clear
+title Highway rest stop story: a bus of choir singers
+wait 3.0
+flag discovered_day_088
+fade 0.4 black

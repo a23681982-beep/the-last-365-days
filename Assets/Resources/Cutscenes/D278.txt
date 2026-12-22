@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 278). Edit freely; delete the marker line to protect the file.
+
+id: D278
+tier: T3
+title: D278_Discovery
+trigger: day 278
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_278
+
+fade 0.3 clear
+title Signal: a long climb to the highest point; the map reveals Meridian's lights
+wait 3.0
+flag discovered_day_278
+fade 0.4 black

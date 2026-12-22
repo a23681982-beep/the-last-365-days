@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 36). Edit freely; delete the marker line to protect the file.
+
+id: R036
+tier: T3
+title: R036_Reward
+trigger: day 36
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_036
+
+fade 0.3 clear
+title Saint Cecilia Hospital: Adam's old workplace
+wait 3.0
+flag rewarded_day_036
+fade 0.4 black

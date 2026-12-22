@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 143). Edit freely; delete the marker line to protect the file.
+
+id: D143
+tier: T3
+title: D143_Discovery
+trigger: day 143
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_143
+
+fade 0.3 clear
+title Radio room: a ghost of Layla's Meridian broadcast, a coded phrase Adam understands; he copies it into the...
+wait 3.0
+flag discovered_day_143
+fade 0.4 black

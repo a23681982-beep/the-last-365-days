@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 133). Edit freely; delete the marker line to protect the file.
+
+id: D133
+tier: T3
+title: D133_Discovery
+trigger: day 133
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_133
+
+fade 0.3 clear
+title Missile-silo exterior: faded warnings, a guard post with a duty log that stops mid-sentence, a thermos still...
+wait 3.0
+flag discovered_day_133
+fade 0.4 black

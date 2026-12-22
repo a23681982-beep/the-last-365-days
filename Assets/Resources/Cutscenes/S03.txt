@@ -1,0 +1,36 @@
+# S03 - Sparrow in the Dark (D5, Fresh Basket supermarket). GDD Appendix A, T2.
+
+id: S03
+tier: T2
+title: S03_SparrowInTheDark
+trigger: day 5
+runtime: 75
+interactive: none
+skippable: true
+autoresolve: true
+handoff: day5_gameplay
+camera: supermarket_aisle
+audio: cans_and_tile_echo
+sets: met_sparrow, can_throw_taught
+journal: A girl called Sparrow was already inside. She throws cans to make noise, then moves.
+
+fade 0.8 clear
+camera supermarket_aisle
+say narrator: Fresh Basket. The trolleys are still where people left them.
+sound can_rolls
+camera end_of_aisle
+say narrator: At the end of the aisle, a girl is already filling a bag. She is maybe twelve.
+say sparrow: Don't move. There's one in the freezer room.
+say adam: How long have you been in here?
+say sparrow: Long enough to know the floor.
+cut
+camera tile_floor
+say narrator: She throws a can down the aisle. It rings against the tiles and rolls.
+sound can_impact
+say narrator: The thing in the freezer room turns toward the sound and walks away from them.
+say sparrow: Cans first. Then you move. Crouch on tile, it carries.
+say narrator: Adam crouches. His knees complain. Rafiq's claws click, and Sparrow puts a hand flat in the air.
+say sparrow: Him too.
+wait 1.5
+fade 1.0 black
+flag s03_finished

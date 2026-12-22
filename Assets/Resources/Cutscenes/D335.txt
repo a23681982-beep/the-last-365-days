@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 335). Edit freely; delete the marker line to protect the file.
+
+id: D335
+tier: T3
+title: D335_Discovery
+trigger: day 335
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_335
+
+fade 0.3 clear
+title The Border in sight: a fence, lights, a tower, and a sign: MERIDIAN, 8 KM
+wait 3.0
+flag discovered_day_335
+fade 0.4 black

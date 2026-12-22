@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 36). Edit freely; delete the marker line to protect the file.
+
+id: D036
+tier: T3
+title: D036_Discovery
+trigger: day 36
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_036
+
+fade 0.3 clear
+title Saint Cecilia Hospital: Adam's old workplace
+wait 3.0
+flag discovered_day_036
+fade 0.4 black

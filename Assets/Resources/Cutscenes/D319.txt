@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 319). Edit freely; delete the marker line to protect the file.
+
+id: D319
+tier: T3
+title: D319_Discovery
+trigger: day 319
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_319
+
+fade 0.3 clear
+title Smoke: a column rising from a valley hut, a survivor's camp
+wait 3.0
+flag discovered_day_319
+fade 0.4 black

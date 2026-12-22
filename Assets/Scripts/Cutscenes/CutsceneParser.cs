@@ -337,9 +337,9 @@ namespace TheLast365Days.Cutscenes
             {
                 errors.Add(sourceName + ": id '" + def.id + "' does not follow the GDD 5.3 scheme");
             }
-            else if (def.tier != CutsceneDef.TierForId(def.id))
+            else if (!CutsceneDef.IsTierAllowed(def.id, def.tier))
             {
-                errors.Add(sourceName + ": tier " + def.tier + " does not match id " + def.id);
+                errors.Add(sourceName + ": tier " + def.tier + " is not allowed for id " + def.id);
             }
 
             if (def.steps.Count == 0)

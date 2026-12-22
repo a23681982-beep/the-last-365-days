@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 273). Edit freely; delete the marker line to protect the file.
+
+id: D273
+tier: T3
+title: D273_Discovery
+trigger: day 273
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_273
+
+fade 0.3 clear
+title Radio hunt: Adam climbs the ridge for a clean signal
+wait 3.0
+flag discovered_day_273
+fade 0.4 black

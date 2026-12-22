@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 229). Edit freely; delete the marker line to protect the file.
+
+id: D229
+tier: T3
+title: D229_Discovery
+trigger: day 229
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_229
+
+fade 0.3 clear
+title Silas's sermon: silence as salvation
+wait 3.0
+flag discovered_day_229
+fade 0.4 black

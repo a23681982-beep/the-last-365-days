@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 86). Edit freely; delete the marker line to protect the file.
+
+id: R086
+tier: T3
+title: R086_Reward
+trigger: day 86
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_086
+
+fade 0.3 clear
+title Aftermath of the trade
+wait 3.0
+flag rewarded_day_086
+fade 0.4 black

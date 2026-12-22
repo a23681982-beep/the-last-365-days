@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 47). Edit freely; delete the marker line to protect the file.
+
+id: D047
+tier: T3
+title: D047_Discovery
+trigger: day 47
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_047
+
+fade 0.3 clear
+title Maternity ward: a crib, a mobile, a Resident singing a lullaby
+wait 3.0
+flag discovered_day_047
+fade 0.4 black

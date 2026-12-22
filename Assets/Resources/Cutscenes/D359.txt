@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 359). Edit freely; delete the marker line to protect the file.
+
+id: D359
+tier: T3
+title: D359_Discovery
+trigger: day 359
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_359
+
+fade 0.3 clear
+title Radio room: Layla's voice in the next room
+wait 3.0
+flag discovered_day_359
+fade 0.4 black

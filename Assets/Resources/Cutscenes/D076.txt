@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 76). Edit freely; delete the marker line to protect the file.
+
+id: D076
+tier: T3
+title: D076_Discovery
+trigger: day 76
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_076
+
+fade 0.3 clear
+title Rania passes Adam a hand-drawn route map of the mountain pass
+wait 3.0
+flag discovered_day_076
+fade 0.4 black

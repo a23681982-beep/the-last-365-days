@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 326). Edit freely; delete the marker line to protect the file.
+
+id: D326
+tier: T3
+title: D326_Discovery
+trigger: day 326
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_326
+
+fade 0.3 clear
+title Camp: a signal fire, a radio, Bashir's Night Watch
+wait 3.0
+flag discovered_day_326
+fade 0.4 black

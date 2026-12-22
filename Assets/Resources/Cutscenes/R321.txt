@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 321). Edit freely; delete the marker line to protect the file.
+
+id: R321
+tier: T3
+title: R321_Reward
+trigger: day 321
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_321
+
+fade 0.3 clear
+title Calm: Adam reads the note over and over
+wait 3.0
+flag rewarded_day_321
+fade 0.4 black

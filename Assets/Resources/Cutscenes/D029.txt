@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 29). Edit freely; delete the marker line to protect the file.
+
+id: D029
+tier: T3
+title: D029_Discovery
+trigger: day 29
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_029
+
+fade 0.3 clear
+title Repairs the mast on the tower
+wait 3.0
+flag discovered_day_029
+fade 0.4 black

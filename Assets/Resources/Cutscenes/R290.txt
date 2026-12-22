@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 290). Edit freely; delete the marker line to protect the file.
+
+id: R290
+tier: T3
+title: R290_Reward
+trigger: day 290
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_290
+
+fade 0.3 clear
+title Talon the eagle dives on Adam's catch; a duel in the snow
+wait 3.0
+flag rewarded_day_290
+fade 0.4 black

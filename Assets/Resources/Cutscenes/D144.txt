@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 144). Edit freely; delete the marker line to protect the file.
+
+id: D144
+tier: T3
+title: D144_Discovery
+trigger: day 144
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_144
+
+fade 0.3 clear
+title Generator room: Adam repairs the fuel line; the bunker lights hold for the first time in weeks
+wait 3.0
+flag discovered_day_144
+fade 0.4 black

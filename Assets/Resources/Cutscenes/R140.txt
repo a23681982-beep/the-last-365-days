@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 140). Edit freely; delete the marker line to protect the file.
+
+id: R140
+tier: T3
+title: R140_Reward
+trigger: day 140
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_140
+
+fade 0.3 clear
+title Armory and the colonel's private ledger: forty civilians turned away at the gate, each name written twice
+wait 3.0
+flag rewarded_day_140
+fade 0.4 black

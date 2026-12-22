@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 207). Edit freely; delete the marker line to protect the file.
+
+id: R207
+tier: T3
+title: R207_Reward
+trigger: day 207
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_207
+
+fade 0.3 clear
+title Old mill: a miller's diary, a wheel that turns on its own, flour
+wait 3.0
+flag rewarded_day_207
+fade 0.4 black

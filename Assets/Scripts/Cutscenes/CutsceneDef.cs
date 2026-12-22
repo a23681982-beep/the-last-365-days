@@ -129,6 +129,33 @@ namespace TheLast365Days.Cutscenes
             return false;
         }
 
+        /// <summary>
+        /// Which tiers an id may use. GDD 5.3 fixes most of them, but says S is T1 for the
+        /// landmark scenes and T2 for the rest, and K is T2 unless a death is witnessed.
+        /// </summary>
+        public static bool IsTierAllowed(string candidate, CutsceneTier tier)
+        {
+            if (string.IsNullOrEmpty(candidate)) return false;
+
+            if (candidate.StartsWith("P", StringComparison.Ordinal)) return tier == CutsceneTier.T1;
+            if (candidate.StartsWith("A", StringComparison.Ordinal)) return tier == CutsceneTier.T1;
+            if (candidate.StartsWith("E", StringComparison.Ordinal)) return tier == CutsceneTier.T1;
+            if (candidate.StartsWith("D", StringComparison.Ordinal)) return tier == CutsceneTier.T3;
+            if (candidate.StartsWith("R", StringComparison.Ordinal)) return tier == CutsceneTier.T3;
+            if (candidate.StartsWith("S", StringComparison.Ordinal))
+            {
+                return tier == CutsceneTier.T1 || tier == CutsceneTier.T2;
+            }
+            if (candidate.StartsWith("K", StringComparison.Ordinal))
+            {
+                return tier == CutsceneTier.T1 || tier == CutsceneTier.T2;
+            }
+            if (candidate.StartsWith("TH", StringComparison.Ordinal)) return tier == CutsceneTier.T2;
+            if (candidate.StartsWith("Q", StringComparison.Ordinal)) return tier == CutsceneTier.T2;
+            if (candidate.StartsWith("V", StringComparison.Ordinal)) return tier == CutsceneTier.T2;
+            return true;
+        }
+
         /// <summary>P01-P12 are the prologue and are always T1 (GDD 5.3).</summary>
         public static CutsceneTier TierForId(string candidate)
         {

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 331). Edit freely; delete the marker line to protect the file.
+
+id: D331
+tier: T3
+title: D331_Discovery
+trigger: day 331
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_331
+
+fade 0.3 clear
+title Ice: a frozen waterfall and a carved name on the wall: Meridian 34 km
+wait 3.0
+flag discovered_day_331
+fade 0.4 black

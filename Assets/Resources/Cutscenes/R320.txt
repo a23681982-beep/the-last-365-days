@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 320). Edit freely; delete the marker line to protect the file.
+
+id: R320
+tier: T3
+title: R320_Reward
+trigger: day 320
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_320
+
+fade 0.3 clear
+title Ines's supplies: letters from Layla, a photograph of Mariam and Dalia, and a note in Dalia's handwriting
+wait 3.0
+flag rewarded_day_320
+fade 0.4 black

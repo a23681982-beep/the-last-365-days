@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 17). Edit freely; delete the marker line to protect the file.
+
+id: D017
+tier: T3
+title: D017_Discovery
+trigger: day 17
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_017
+
+fade 0.3 clear
+title Sheep pasture
+wait 3.0
+flag discovered_day_017
+fade 0.4 black

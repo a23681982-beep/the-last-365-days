@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 269). Edit freely; delete the marker line to protect the file.
+
+id: R269
+tier: T3
+title: R269_Reward
+trigger: day 269
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_269
+
+fade 0.3 clear
+title Calm: the aftermath
+wait 3.0
+flag rewarded_day_269
+fade 0.4 black

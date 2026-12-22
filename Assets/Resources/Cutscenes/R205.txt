@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 205). Edit freely; delete the marker line to protect the file.
+
+id: R205
+tier: T3
+title: R205_Reward
+trigger: day 205
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_205
+
+fade 0.3 clear
+title Rest after the bridge: a fire under the arch, hot tea, his hands finally stop shaking
+wait 3.0
+flag rewarded_day_205
+fade 0.4 black

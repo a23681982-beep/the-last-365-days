@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 108). Edit freely; delete the marker line to protect the file.
+
+id: R108
+tier: T3
+title: R108_Reward
+trigger: day 108
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_108
+
+fade 0.3 clear
+title Meets Pops Hargrove
+wait 3.0
+flag rewarded_day_108
+fade 0.4 black

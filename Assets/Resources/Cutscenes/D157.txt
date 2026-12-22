@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 157). Edit freely; delete the marker line to protect the file.
+
+id: D157
+tier: T3
+title: D157_Discovery
+trigger: day 157
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_157
+
+fade 0.3 clear
+title The colonel's passkey lifted from his desk for the cold storage; Adam learns what is inside
+wait 3.0
+flag discovered_day_157
+fade 0.4 black

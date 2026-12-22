@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 196). Edit freely; delete the marker line to protect the file.
+
+id: R196
+tier: T3
+title: R196_Reward
+trigger: day 196
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_196
+
+fade 0.3 clear
+title First solo hunt: a deer in the mist
+wait 3.0
+flag rewarded_day_196
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 140). Edit freely; delete the marker line to protect the file.
+
+id: D140
+tier: T3
+title: D140_Discovery
+trigger: day 140
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_140
+
+fade 0.3 clear
+title Armory and the colonel's private ledger: forty civilians turned away at the gate, each name written twice
+wait 3.0
+flag discovered_day_140
+fade 0.4 black

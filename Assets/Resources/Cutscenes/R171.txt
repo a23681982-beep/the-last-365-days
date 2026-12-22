@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 171). Edit freely; delete the marker line to protect the file.
+
+id: R171
+tier: T3
+title: R171_Reward
+trigger: day 171
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_171
+
+fade 0.3 clear
+title The Vigil begins: every system the player learned is now care for the dog
+wait 3.0
+flag rewarded_day_171
+fade 0.4 black

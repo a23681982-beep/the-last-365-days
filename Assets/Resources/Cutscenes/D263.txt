@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 263). Edit freely; delete the marker line to protect the file.
+
+id: D263
+tier: T3
+title: D263_Discovery
+trigger: day 263
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_263
+
+fade 0.3 clear
+title Ridge shelter: a ranger's hut with a wood stove and a window
+wait 3.0
+flag discovered_day_263
+fade 0.4 black

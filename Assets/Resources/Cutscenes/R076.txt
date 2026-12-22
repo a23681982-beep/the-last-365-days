@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 76). Edit freely; delete the marker line to protect the file.
+
+id: R076
+tier: T3
+title: R076_Reward
+trigger: day 76
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_076
+
+fade 0.3 clear
+title Rania passes Adam a hand-drawn route map of the mountain pass
+wait 3.0
+flag rewarded_day_076
+fade 0.4 black

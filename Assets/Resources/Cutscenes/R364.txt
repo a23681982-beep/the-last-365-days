@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 364). Edit freely; delete the marker line to protect the file.
+
+id: R364
+tier: T3
+title: R364_Reward
+trigger: day 364
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_364
+
+fade 0.3 clear
+title Calm: a quiet morning, birds, a bell
+wait 3.0
+flag rewarded_day_364
+fade 0.4 black

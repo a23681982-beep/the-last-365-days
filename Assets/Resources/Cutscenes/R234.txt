@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 234). Edit freely; delete the marker line to protect the file.
+
+id: R234
+tier: T3
+title: R234_Reward
+trigger: day 234
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_234
+
+fade 0.3 clear
+title Calm: a quiet night in the station master's office, a map on the wall
+wait 3.0
+flag rewarded_day_234
+fade 0.4 black

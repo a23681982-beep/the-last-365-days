@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 117). Edit freely; delete the marker line to protect the file.
+
+id: D117
+tier: T3
+title: D117_Discovery
+trigger: day 117
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: discovery_push_in
+audio: sting_low
+sets: discovered_day_117
+
+fade 0.3 clear
+title Wren gives the bounty token and trophy
+wait 3.0
+flag discovered_day_117
+fade 0.4 black

@@ -1,0 +1,19 @@
+# GENERATED from the day plan (day 68). Edit freely; delete the marker line to protect the file.
+
+id: R068
+tier: T3
+title: R068_Reward
+trigger: day 68
+runtime: 6
+interactive: none
+skippable: true
+autoresolve: true
+camera: reward_inspect
+audio: sting_warm
+sets: rewarded_day_068
+
+fade 0.3 clear
+title Calm: Gus teaches basic engine repair
+wait 3.0
+flag rewarded_day_068
+fade 0.4 black
