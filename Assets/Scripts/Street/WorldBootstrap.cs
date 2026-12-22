@@ -897,6 +897,8 @@ namespace TLD
         {
             Camera cam = Camera.main;
             if (cam == null) return;
+            cam.allowMSAA = true;
+
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
             // Physical exposure in EV, ACES in the shader. 13 EV is the daylight calibration
