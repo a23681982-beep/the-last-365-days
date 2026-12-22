@@ -56,6 +56,8 @@ namespace TLD
             return 6;
         }
 
+        Light cameraKey;
+
         void Apply()
         {
             Light sun = RenderSettings.sun;
@@ -74,6 +76,28 @@ namespace TLD
             // bright sky. Real shadowed asphalt is mid grey with a blue cast.
             RenderSettings.ambientIntensity = Mathf.Lerp(0.80f, 1.45f, Mathf.Sin(Time01 * Mathf.PI)) * (Night ? 0.22f : 1f);
             RenderSettings.fogDensity = Night ? 0.010f : 0.0045f;
+
+            // The sky has to go down with the sun. The HDRI is a daylight panorama, so at
+            // night its exposure drops to almost nothing and the fog takes on a dark blue
+            // so the street reads as night lit by windows and lamps.
+            float nightness = Mathf.Clamp01((Time01 - 0.68f) / 0.16f);      // dusk -> night
+            if (WorldBootstrap.SkyMaterial != null)
+            {
+                float e = Mathf.Lerp(WorldBootstrap.SkyBaseExposure, 0.035f, nightness);
+                WorldBootstrap.SkyMaterial.SetFloat("_Exposure", e);
+            }
+            // Adam's camera key has to come down with the light too, or the people nearest
+            // the camera stay white against a dark street.
+            if (cameraKey == null)
+            {
+                GameObject keyGo = GameObject.Find("CameraKey");
+                if (keyGo != null) cameraKey = keyGo.GetComponent<Light>();
+            }
+            if (cameraKey != null) cameraKey.intensity = Mathf.Lerp(1.1f, 0.30f, nightness);
+
+            Color dayFog = new Color(0.63f, 0.69f, 0.77f, 1f);
+            Color nightFog = new Color(0.045f, 0.055f, 0.085f, 1f);
+            RenderSettings.fogColor = Color.Lerp(dayFog, nightFog, nightness);
         }
     }
 

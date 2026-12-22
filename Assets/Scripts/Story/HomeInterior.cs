@@ -50,6 +50,22 @@ namespace TLD
                 AddColliders(room.transform);
                 ApplyPaintedSurfaces(room);
                 doorLeaf = FindDeep(room.transform, "door_leaf");
+
+                // Prove the set is actually there and the size the README claims:
+                // 6.2 x 4.8 x 2.9 m.
+                Renderer[] setRends = room.GetComponentsInChildren<Renderer>();
+                if (setRends.Length == 0)
+                {
+                    Debug.LogError("[TLD] Living room set instantiated with NO renderers.");
+                }
+                else
+                {
+                    Bounds b = setRends[0].bounds;
+                    for (int i = 1; i < setRends.Length; i++) b.Encapsulate(setRends[i].bounds);
+                    Debug.Log("[TLD] Living room set: " + setRends.Length + " renderers, bounds " +
+                              b.size.ToString("F2") + " at " + b.center.ToString("F2") +
+                              " (README says 6.20 x 2.90 x 4.80)");
+                }
             }
             else
             {

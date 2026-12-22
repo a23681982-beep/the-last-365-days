@@ -77,6 +77,12 @@ namespace TLD
         }
 
         // ------------------------------------------------------------------
+        /// The live sky material and its daylight exposure, so the day clock can take the
+        /// sky down to night. Without this the sun sets and the sky stays at noon, which is
+        /// why the night frame read as dusk.
+        public static Material SkyMaterial;
+        public static float SkyBaseExposure = 0.55f;
+
         void BuildSky()
         {
             // A photographed sky. The HDRI is an equirectangular panorama; the sun light
@@ -88,6 +94,7 @@ namespace TLD
 
             Material sky = null;
             bool photographic = false;
+            SkyMaterial = null;
             if (hdri != null && hdriShader != null && hdriShader.isSupported)
             {
                 sky = new Material(hdriShader);
@@ -114,6 +121,8 @@ namespace TLD
             if (sky != null)
             {
                 RenderSettings.skybox = sky;
+                SkyMaterial = sky;
+                SkyBaseExposure = photographic ? 0.55f : 0.72f;
                 RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Skybox;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
                 RenderSettings.ambientIntensity = 1.15f;
@@ -871,10 +880,13 @@ namespace TLD
             keyGo.transform.localPosition = new Vector3(0.25f, 0.1f, 0.1f);
             Light key = keyGo.AddComponent<Light>();
             key.type = LightType.Spot;
-            key.spotAngle = 70f;
-            key.innerSpotAngle = 40f;
-            key.range = 7f;
-            key.intensity = 1.6f;
+            // Narrow and short. At 70 degrees and 7 m it was lighting the whole crowd in
+            // front of the camera, which at night turned the nearest people into white
+            // silhouettes brighter than the street. This reaches Adam and little else.
+            key.spotAngle = 30f;
+            key.innerSpotAngle = 14f;
+            key.range = 4.5f;
+            key.intensity = 1.1f;
             key.color = new Color(1.0f, 0.98f, 0.95f, 1f);
             key.shadows = LightShadows.None;
             key.renderMode = LightRenderMode.ForcePixel;
@@ -893,9 +905,12 @@ namespace TLD
             {
                 if (rig != null) rig.enabled = false;
                 // Inside the home, looking at the room from the doorway.
-                Vector3 eye = new Vector3(-20f, 1.62f, StreetContent.WallZPlus + 2.3f);
+                // Stand just inside the door and look diagonally into the room, not at the
+                // window - looking down +Z put the camera straight at the window, which is
+                // why the interior still showed sky.
+                Vector3 eye = new Vector3(-22.4f, 1.60f, StreetContent.WallZPlus + 1.1f);
                 cam.transform.position = eye;
-                cam.transform.LookAt(new Vector3(-20f, 1.35f, eye.z + 4f));
+                cam.transform.LookAt(new Vector3(-18.6f, 1.05f, StreetContent.WallZPlus + 3.6f));
                 cam.fieldOfView = 62f;
                 Debug.Log("[TLD] Interior camera at " + eye);
             }
@@ -1048,7 +1063,10 @@ namespace TLD
             for (int i = 0; i < all.Length; i++)
             {
                 Renderer r = all[i];
-                if (!(r is SkinnedMeshRenderer)) continue;
+                Transform t = r.transform;
+                bool inCrowd = false;
+                while (t != null) { if (t.name == "Crowd") { inCrowd = true; break; } t = t.parent; }
+                if (!inCrowd) continue;
                 Material[] mats = r.sharedMaterials;
                 bool changed = false;
                 for (int k = 0; k < mats.Length; k++)
@@ -1073,7 +1091,7 @@ namespace TLD
                 }
                 if (changed) r.sharedMaterials = mats;
             }
-            Debug.Log("[TLD] crowd materials normalised: " + fixedCount + " slots.");
+            Debug.Log("[TLD] crowd materials normalised: " + fixedCount + " slots across " + all.Length + " renderers scanned.");
         }
 
     }
