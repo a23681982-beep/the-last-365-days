@@ -36,6 +36,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
+      # The email and password route was tried and Unity rejected it from the
+      # runner ("Unity rejected the account credentials, or wants a second
+      # factor"). The licence file activated on a real machine is the route that
+      # works for a Personal seat, so it is the one this job uses.
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
@@ -51,9 +56,8 @@ jobs:
           restore-keys: |
             Library-WebGL-
 
-      # No UNITY_LICENSE secret on purpose: with only an email and password, the
-      # game-ci CLI picks its "personal" licensing method and activates through
-      # Unity's licensing client. The .ulf file route is broken on Unity 6.
+      # The licence comes from UNITY_LICENSE (the .ulf from a real activation).
+      # Email and password alone were rejected by Unity from the runner.
       - name: Build (fails when the project does not compile)
         uses: game-ci/unity-builder@v6.0.1
         with:
