@@ -92,6 +92,16 @@ namespace TLD
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.maxTextureSize = 1024;
             }
+            else if (p.EndsWith("adam_normal.png"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.maxTextureSize = 1024;
+            }
+            else if (p.EndsWith("adam_basecolor.png"))
+            {
+                ti.maxTextureSize = 1024;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             else if (p.Contains("/Resources/Backdrops/"))
             {
                 ti.maxTextureSize = 2048;
