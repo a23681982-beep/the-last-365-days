@@ -1,4 +1,4 @@
-THE LAST 365 DAYS - M4 vertical slice, Windows 64-bit
+THE LAST 365 DAYS - M4 vertical slice, Windows 64-bit, build of 23 Dec 01:43
 
 Run TL365.exe. No installer, no dependencies; the whole thing is this folder.
 
@@ -6,9 +6,16 @@ Controls: WASD to move, mouse to look, Shift to run, E to take the scarf in the
 hall, Space or Escape to skip a sting. -tldPhase 0..6 on the command line pins the
 day clock to dawn, morning, afternoon, dusk, evening, night, deep night.
 
-This build is from commit f3183ea. It is the M4 day: dawn to night on Willow Row,
-the home you can walk into, the crowd, the night attack.
+Source commit 18f8245. In this build, against the last one:
+- Adam is textured. He was a pale mannequin because his atlas was replaced with
+  flat colours by a later pass; all three of his material slots now carry the atlas.
+- The street is 18% wider, and pedestrians are on the pavement only. Nobody walks
+  in the roadway any more.
+- There is a zebra crossing at x = -8 and the crowd uses it.
+- The crowd's cloth, hair and skin take a street palette instead of the library grey.
+- The crowd is instanced, animated only within 30 m, shadows only within 15 m, and
+  capped at 48 animated bodies.
 
-Known faults, not hidden: Adam's materials are still wrong (he reads pale), there
-are no cars yet, the crowd is not the running crowd the prologue needs, and the
-interior lighting is too hard - ceiling light blown out, walls black.
+Still missing, plainly: no cars, the crowd is not yet the fleeing prologue crowd,
+there is no sound, the interior lighting is too hard, and the catastrophe beat from
+the prologue is not in the game yet.
