@@ -66,3 +66,19 @@ Requested by Ahmed at 03:29: lighting, shaders, effects, colours and shadows so 
 4. Environment FBX assets will arrive with no meaningful material values. They need setting by hand or by a script that reads a material list.
 
 None of this starts until the WebGL build is green and its artifact opens in a browser.
+
+## First rendered frame (2026-12-22 05:20 EET)
+
+A Linux standalone was built from this tree, run headless under Xvfb, and screenshotted. It renders, with no exceptions, but the composition is wrong:
+
+- Sky: correct. The HDRI skybox loads and the log confirms "[TLD] Sky: HDRI skybox active."
+- Character: renders as a blown-out white silhouette with a bloom halo. Its material assignment is not landing on the rigged FBX.
+- Backdrop: one backdrop quad fills most of the frame at x=41. It is only visible because the street itself is not rendering, so it is not necessarily misplaced.
+- Ground and street: not visible at all.
+
+Fixed on the way, both of which caused the earlier black frame:
+
+1. `Assets/Shaders` was not in `Resources`, so `Shader.Find("TLD/SkyDusk")` and `Shader.Find("Hidden/TLD/PostFX")` returned null in the player. Both shaders are now also under `Assets/Resources/Shaders`.
+2. `Backdrop.Make` built a material from `Shader.Find("Unlit/Texture")`, which is stripped from players, and the null shader threw in `WorldBootstrap.Awake`, aborting the whole world build. It now falls back through `Sprites/Default` and `Standard`, and logs a warning instead of throwing.
+
+Next: find why the street instance and the character material do not survive into the player. Start with `WorldBootstrap`'s `Resources.Load<GameObject>("Models/Street")` path and the material assignment in `PlayerRig`.
