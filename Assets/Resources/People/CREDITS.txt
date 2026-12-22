@@ -1,0 +1,4 @@
+Crowd characters: "Free Rigged People 3D Models" from https://vinish.dev/free-3d-models/people
+License: CC BY 4.0 - attribution required. Eight rigged models (casual man and woman,
+business man and woman, construction worker, doctor, runner, soldier) with Idle, Walk and
+Run clips, converted from GLB to FBX and decimated for the far LOD.
