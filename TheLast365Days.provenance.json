@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-cli",
+    "version": "1.4.0"
+  },
+  "outcome": "success",
+  "exitCode": 0,
+  "startedAt": "2026-12-22T10:39:48.941Z",
+  "endedAt": "2026-12-22T10:40:02.394Z",
+  "editor": {
+    "version": "6000.3.31f1",
+    "changeset": "52445af23368",
+    "architecture": "x86_64"
+  },
+  "build": {
+    "target": "StandaloneWindows64",
+    "logFile": "Logs/build-StandaloneWindows64-1797935988842.log"
+  },
+  "source": {
+    "vcs": "git",
+    "revision": "4b4f745793d7517df8dbc88deb2a544384076103",
+    "dirty": false
+  },
+  "packages": {
+    "source": "packages-lock.json",
+    "entries": {
+      "com.unity.modules.animation": "1.0.0",
+      "com.unity.modules.audio": "1.0.0",
+      "com.unity.modules.imageconversion": "1.0.0",
+      "com.unity.modules.imgui": "1.0.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.physics": "1.0.0",
+      "com.unity.modules.screencapture": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    }
+  }
+}

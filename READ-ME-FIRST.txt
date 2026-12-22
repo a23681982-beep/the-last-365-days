@@ -1,0 +1,14 @@
+THE LAST 365 DAYS - M4 vertical slice (Windows x64)
+
+Download this branch as a zip, unzip anywhere, run TheLast365Days.exe.
+
+One Story day of the game: six minutes from dawn to night, on a street you
+can walk down and into a home, with a Resident at the door and a night
+attack that reacts to whether you move or stand still.
+
+Controls: WASD to move, mouse to look, Shift to run.
+Top left: fps, and the day clock with the current phase.
+The day is a 360 second clock. When it ends, the slice ends.
+
+This is a vertical slice, not a finished game. Play it and tell us what is
+wrong with it.
