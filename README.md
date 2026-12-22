@@ -188,3 +188,12 @@ All CC0, commercial use, no attribution required:
 - `Assets/Resources/Models/Adam.fbx` - Grab3D "Man in t-shirt", rigged, clips `walk` and `run`.
   He is a stand-in: the real Adam needs his own clothes and idle/turn animations.
 - `Assets/Resources/Backdrops/` - the two approved street paintings.
+
+### Atmosphere pass (05:05, 22 Dec)
+
+The look is atmosphere first: a low golden key light, distance fog whose colour is the sky's,
+cool shadows and warm highlights, bloom on the emissives, vignette and grain. The fog and grade
+live in `Assets/Shaders/PostFX.shader` and read the camera depth texture, so geometry dissolves
+into the horizon colour instead of ending at a grey wall. The sky shader adds a warm glow around
+the sun's direction so the sky has a light source in it. None of this simplifies the geometry -
+the street keeps its 262k triangles; the style is in the light and the colour.

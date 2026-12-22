@@ -35,7 +35,6 @@ Shader "Hidden/TLD/PostFX"
             #pragma fragment fragBlur
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float4 _MainTex_TexelSize;
             float4 _BlurDir;
             fixed4 fragBlur (v2f_img i) : SV_Target
             {
@@ -50,15 +49,18 @@ Shader "Hidden/TLD/PostFX"
             ENDCG
         }
 
-        // 2 - composite
+        // 2 - atmosphere, tonemap, grade, vignette, grain
         Pass
         {
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment fragComposite
             #include "UnityCG.cginc"
+
             sampler2D _MainTex;
             sampler2D _BloomTex;
+            sampler2D _CameraDepthTexture;
+
             float _Exposure;
             float _Contrast;
             float _Saturation;
@@ -67,6 +69,9 @@ Shader "Hidden/TLD/PostFX"
             float _Grain;
             float4 _ShadowTint;
             float4 _HighlightTint;
+            float4 _FogNear;      // rgb colour, a = density
+            float4 _FogFar;       // rgb colour at the horizon, a = max distance the fog reaches
+            float _FogStart;
 
             float hash(float2 p)
             {
@@ -76,30 +81,45 @@ Shader "Hidden/TLD/PostFX"
             fixed4 fragComposite (v2f_img i) : SV_Target
             {
                 float3 c = tex2D(_MainTex, i.uv).rgb;
+
+                // ---- distance atmosphere, coloured like the sky ----
+                float rawDepth = SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture, i.uv);
+                float eye = LinearEyeDepth(rawDepth);
+                float span = max(0.001, _FogFar.a - _FogStart);
+                float t = saturate((eye - _FogStart) / span);
+                float fogAmount = 1.0 - exp(-t * t * 2.2);
+                // the sky is at the far plane and must keep its own colour
+                fogAmount *= step(eye, _FogFar.a * 0.985);
+                float3 fogCol = lerp(_FogNear.rgb, _FogFar.rgb, saturate(i.uv.y * 0.85 + 0.15));
+                c = lerp(c, fogCol, saturate(fogAmount));
+
+                // ---- bloom ----
                 float3 b = tex2D(_BloomTex, i.uv).rgb;
                 c += b * _BloomIntensity;
                 c *= _Exposure;
 
-                // tonemap
+                // ---- tonemap ----
                 c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
                 c = saturate(c);
 
-                // perceptual grade
+                // ---- grade ----
                 c = pow(c, 1.0 / 2.2);
                 c = (c - 0.5) * _Contrast + 0.5;
                 float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
                 c = lerp(float3(lum, lum, lum), c, _Saturation);
-                float3 tint = lerp(_ShadowTint.rgb, _HighlightTint.rgb, saturate(lum));
+                float3 tint = lerp(_ShadowTint.rgb, _HighlightTint.rgb, saturate(lum * 1.15));
                 c *= tint;
+                // lift the blacks a touch so shadows read as air, not as holes
                 c = saturate(c);
+                c = c * 0.97 + 0.018;
                 c = pow(c, 2.2);
 
-                // vignette
+                // ---- vignette ----
                 float2 d = i.uv - 0.5;
                 float v = saturate(1.0 - dot(d, d) * _Vignette * 2.4);
                 c *= lerp(1.0, v, 0.85);
 
-                // grain
+                // ---- grain ----
                 float g = hash(i.uv * _ScreenParams.xy + _Time.y) - 0.5;
                 c += g * _Grain;
 

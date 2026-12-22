@@ -16,8 +16,15 @@ namespace TLD
         public float bloomThreshold = 0.72f;
         public float vignette = 0.42f;
         public float grain = 0.035f;
-        public Color shadowTint = new Color(0.86f, 0.94f, 1.08f, 1f);
-        public Color highlightTint = new Color(1.08f, 1.00f, 0.90f, 1f);
+        public Color shadowTint = new Color(0.80f, 0.92f, 1.12f, 1f);
+        public Color highlightTint = new Color(1.14f, 0.99f, 0.84f, 1f);
+
+        // Distance atmosphere. The colour is the sky's, so geometry dissolves into
+        // the horizon instead of stopping at a wall of fog.
+        public float fogStart = 6f;
+        public float fogEnd = 150f;
+        public Color fogNearColor = new Color(0.115f, 0.130f, 0.165f, 1f);
+        public Color fogFarColor = new Color(0.42f, 0.36f, 0.34f, 1f);
 
         Material mat;
         bool usable = false;
@@ -46,6 +53,8 @@ namespace TLD
             }
             mat = new Material(s);
             mat.hideFlags = HideFlags.HideAndDontSave;
+            Camera cam = GetComponent<Camera>();
+            if (cam != null) cam.depthTextureMode = cam.depthTextureMode | DepthTextureMode.Depth;
             usable = true;
             Debug.Log("[TLD] PostFX active.");
         }
@@ -81,6 +90,9 @@ namespace TLD
             mat.SetFloat("_Grain", grain);
             mat.SetColor("_ShadowTint", shadowTint);
             mat.SetColor("_HighlightTint", highlightTint);
+            mat.SetVector("_FogNear", new Vector4(fogNearColor.r, fogNearColor.g, fogNearColor.b, 1f));
+            mat.SetVector("_FogFar", new Vector4(fogFarColor.r, fogFarColor.g, fogFarColor.b, Mathf.Max(fogStart + 1f, fogEnd)));
+            mat.SetFloat("_FogStart", fogStart);
             Graphics.Blit(src, dst, mat, 2);
 
             RenderTexture.ReleaseTemporary(small);

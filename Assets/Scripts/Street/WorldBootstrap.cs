@@ -33,8 +33,8 @@ namespace TLD
         void Build()
         {
             ConfigureQuality();
-            BuildSky();
             BuildSun();
+            BuildSky();
             BuildStreet();
             Backdrop.Build();
             BuildRoadAndKerbs();
@@ -60,7 +60,7 @@ namespace TLD
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.006f;
+            RenderSettings.fogDensity = 0.0045f;
             RenderSettings.fogColor = new Color(0.115f, 0.130f, 0.165f, 1f);
 
             Texture2D skyTex = Resources.Load<Texture2D>("Sky/dusk");
@@ -72,6 +72,14 @@ namespace TLD
                 sky.SetFloat("_Exposure", 1.25f);
                 sky.SetColor("_Tint", new Color(1f, 1f, 1f, 1f));
                 sky.SetColor("_HorizonColor", RenderSettings.fogColor);
+                if (RenderSettings.sun != null)
+                {
+                    Vector3 toSun = -RenderSettings.sun.transform.forward;
+                    sky.SetVector("_SunDir", new Vector4(toSun.x, toSun.y, toSun.z, 0f));
+                    sky.SetColor("_SunColor", new Color(1.0f, 0.60f, 0.30f, 1f));
+                    sky.SetFloat("_SunPower", 7f);
+                    sky.SetFloat("_SunSize", 0.9994f);
+                }
                 RenderSettings.skybox = sky;
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
                 RenderSettings.ambientIntensity = 1.15f;
@@ -92,11 +100,13 @@ namespace TLD
         void BuildSun()
         {
             GameObject sunGo = new GameObject("Sun");
-            sunGo.transform.rotation = Quaternion.Euler(14f, 108f, 0f);
+            // low golden key: the sun sits just above the rooftops so edges catch a rim
+            // and the street reads as silhouette against the sky
+            sunGo.transform.rotation = Quaternion.Euler(9f, 104f, 0f);
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.70f, 0.45f, 1f);
-            sun.intensity = 1.35f;
+            sun.intensity = 2.1f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.85f;
             sun.shadowBias = 0.05f;
@@ -342,6 +352,17 @@ namespace TLD
             if (cam == null) return;
             PostFX fx = cam.gameObject.GetComponent<PostFX>();
             if (fx == null) fx = cam.gameObject.AddComponent<PostFX>();
+            fx.exposure = 1.02f;
+            fx.contrast = 1.14f;
+            fx.saturation = 0.94f;
+            fx.bloomIntensity = 1.05f;
+            fx.bloomThreshold = 0.62f;
+            fx.vignette = 0.55f;
+            fx.grain = 0.045f;
+            fx.fogStart = 7f;
+            fx.fogEnd = 155f;
+            fx.fogNearColor = new Color(0.10f, 0.115f, 0.15f, 1f);
+            fx.fogFarColor = new Color(0.46f, 0.38f, 0.35f, 1f);
             fx.enabled = true;
         }
     }
