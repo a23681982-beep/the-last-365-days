@@ -12,6 +12,9 @@ namespace TLD
     {
         public static bool Entered = false;
 
+        /// The instantiated living room, so the Home Story can hang its photos on real walls.
+        public static Transform RoomRoot;
+
         // the room sits behind the +z facade line, at the near end of the street
         static readonly float RoomX = -20f;
         static readonly float RoomZ = 11.7f;
@@ -47,6 +50,7 @@ namespace TLD
                 room.name = "LivingRoom";
                 room.transform.position = new Vector3(RoomX, 0f, rootZ);
                 room.transform.rotation = Quaternion.identity;   // their -Z is the door wall
+                RoomRoot = room.transform;
                 AddColliders(room.transform);
                 ApplyPaintedSurfaces(room);
                 LightTheRoom(room);
@@ -72,17 +76,6 @@ namespace TLD
             {
                 Debug.LogWarning("[TLD] Living room set missing; falling back to the shell.");
                 BuildFallbackShell();
-            }
-
-            Texture2D drawing = Resources.Load<Texture2D>("Textures/child_drawing");
-            if (drawing != null)
-            {
-                GameObject q = Quad("ChildDrawing", new Vector3(RoomX - 2.58f, 1.35f, rootZ + 0.4f),
-                                    Quaternion.Euler(0f, 90f, 0f), 0.26f, 0.33f);
-                Material m = Solid("DrawingMat", Color.white, 0.1f);
-                m.mainTexture = drawing;
-                Renderer r = q.GetComponent<Renderer>();
-                if (r != null) r.sharedMaterial = m;
             }
 
             GameObject trigger = new GameObject("DoorTrigger");

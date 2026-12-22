@@ -1,19 +1,22 @@
-# GENERATED from the day plan (day 2). Edit freely; delete the marker line to protect the file.
+# Hand-authored for the M4 day. GDD 10, D-House: slow push on the proof object, the photo
+# set swells, journal stamp. Day 2 / A01: home to 14 Willow Row, the house exactly as they
+# left it. The marker line is gone on purpose, so generate_stings.py leaves this file alone.
 
 id: D002
 tier: T3
 title: D002_Discovery
 trigger: day 2
-runtime: 6
+runtime: 5
 interactive: none
 skippable: true
 autoresolve: true
 camera: discovery_push_in
 audio: sting_low
+journal: The house is exactly as they left it. The photos are still on the wall.
 sets: discovered_day_002
 
-fade 0.3 clear
-title Walks home to 14 Willow Row: empty house, family photos, frozen calendar
-wait 3.0
+title 14 Willow Row
+wait 1.0
+camera discovery_push_in
+wait 2.6
 flag discovered_day_002
-fade 0.4 black

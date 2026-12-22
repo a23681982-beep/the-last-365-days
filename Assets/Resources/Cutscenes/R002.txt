@@ -1,20 +1,21 @@
-# GENERATED from the day plan (day 2). Edit freely; delete the marker line to protect the file.
+# Hand-authored for the M4 day. GDD 10, R: item turntable, rarity glint, one line of effect.
+# Day 2 / A01 reward: Dalia's red scarf, on the hook by the door where she left it.
 
 id: R002
 tier: T3
 title: R002_Reward
 trigger: day 2
-runtime: 6
+runtime: 4
 interactive: none
 skippable: true
 autoresolve: true
 camera: reward_inspect
 audio: sting_warm
+awards: dalia_red_scarf
+journal: Dalia's scarf, on the hook where she left it.
 sets: rewarded_day_002
 
-fade 0.3 clear
-title Found: Dalia's red scarf
-wait 3.0
+title Dalia's red scarf
+wait 2.0
 item dalia_red_scarf
 flag rewarded_day_002
-fade 0.4 black

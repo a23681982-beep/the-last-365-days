@@ -903,10 +903,12 @@ namespace TLD
             string[] args = System.Environment.GetCommandLineArgs();
             bool portrait = false;
             bool inside = false;
+            bool photos = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-tldPortrait") portrait = true;
                 if (args[i] == "-tldInside") inside = true;
+                if (args[i] == "-tldPhotos") photos = true;
             }
             if (inside)
             {
@@ -920,6 +922,17 @@ namespace TLD
                 cam.transform.LookAt(new Vector3(-18.6f, 1.05f, StreetContent.WallZPlus + 3.6f));
                 cam.fieldOfView = 62f;
                 Debug.Log("[TLD] Interior camera at " + eye);
+            }
+            if (photos)
+            {
+                if (rig != null) rig.enabled = false;
+                // Stand in the room and face the photo wall, for judging the Home Story props.
+                Vector3 target = new Vector3(-22.58f, 1.50f, StreetContent.WallZPlus + 2.39f);
+                Vector3 eye = new Vector3(-21.00f, 1.58f, StreetContent.WallZPlus + 2.39f);
+                cam.transform.position = eye;
+                cam.transform.LookAt(target);
+                cam.fieldOfView = 55f;
+                Debug.Log("[TLD] Photo wall camera at " + eye);
             }
             if (portrait)
             {

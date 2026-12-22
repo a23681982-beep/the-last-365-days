@@ -72,6 +72,8 @@ namespace TLD
             // M4 story content: the home Adam can walk into, the Resident, the day clock and
             // the night attack. All in my own files, none of it touches WorldBootstrap.
             HomeInterior.Build();
+            StingDirector.Build();
+            HomeStory.Build();
             Resident.Build();
             DayClock.Build();
             NightAttack.Build();
