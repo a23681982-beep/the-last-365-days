@@ -202,7 +202,7 @@ namespace TLD
         {
             float len = WallXMax - WallXMin;
             if (len < 4f) return;
-            Material band = ConcreteMaterial("WallBand", new Color(0.72f, 0.72f, 0.74f, 1f));
+            Material band = ConcreteMaterial("WallBand", new Color(0.92f, 0.92f, 0.93f, 1f));
             if (band == null) return;
             band.mainTextureScale = new Vector2(len / 3f, 2.6f / 3f);
 

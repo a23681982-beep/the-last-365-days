@@ -34,10 +34,10 @@ namespace TLD
         // four wall finishes, so no two neighbours are the same wall
         static readonly Color[] WallTints =
         {
-            new Color(0.62f, 0.60f, 0.57f, 1f),
-            new Color(0.72f, 0.63f, 0.55f, 1f),
-            new Color(0.50f, 0.50f, 0.52f, 1f),
-            new Color(0.78f, 0.75f, 0.70f, 1f)
+            new Color(0.86f, 0.84f, 0.80f, 1f),
+            new Color(0.92f, 0.82f, 0.74f, 1f),
+            new Color(0.72f, 0.72f, 0.73f, 1f),
+            new Color(1.00f, 0.97f, 0.92f, 1f)
         };
 
         // ------------------------------------------------------------------ meshes
@@ -171,7 +171,7 @@ namespace TLD
 
             for (int i = 0; i < wall.Length; i++)
             {
-                Material m = MaterialFor("Wall" + i, WallTints[i], true);
+                Material m = MaterialFor("Wall" + i, WallTints[i], i % 2 == 0);
                 wall[i].Build("FacadeWall_" + side + "_" + i, m);
             }
             trim.Build("FacadeTrim_" + side, mTrim);
@@ -373,6 +373,15 @@ namespace TLD
                 if (diff != null) m.mainTexture = diff;
                 if (nor != null) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.8f); }
                 m.SetFloat("_Glossiness", 0.22f);
+                m.SetFloat("_Metallic", 0f);
+            }
+            else if (name.StartsWith("Wall"))
+            {
+                Texture2D diff = Resources.Load<Texture2D>("Textures/facade_plaster_diff");
+                Texture2D nor = Resources.Load<Texture2D>("Textures/facade_plaster_nor");
+                if (diff != null) m.mainTexture = diff;
+                if (nor != null) { m.SetTexture("_BumpMap", nor); m.EnableKeyword("_NORMALMAP"); m.SetFloat("_BumpScale", 0.7f); }
+                m.SetFloat("_Glossiness", 0.18f);
                 m.SetFloat("_Metallic", 0f);
             }
             else if (name == "Glass")
