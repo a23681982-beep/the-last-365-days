@@ -120,46 +120,48 @@ namespace TLD
                           string bodyName, Dictionary<string, AnimationClip[]> cache)
         {
             int role = PickRole();
-            bool onRoad = false;
-            float x, z;
-            int dir = 1;
 
-            bool nearField = Random.value < 0.72f;
-            x = nearField ? Random.Range(-34f, 6f) : Random.Range(6f, 58f);
+            // Pavement geometry, measured from the street rather than guessed: the kerb is
+            // where the road ends, the wall is where the shopfronts are, and a pedestrian
+            // belongs between them. Nobody walks in the roadway; the only place anyone is off
+            // the pavement is the crossing, and that is handled in CrowdManager.
+            float kerb = 5.46f * WorldBootstrap.StreetWidthScale;
+            float wall = Mathf.Max(9.5f, StreetContent.WallZPlus);
+            float paveIn = kerb + 0.7f;
+            float paveOut = wall - 0.9f;
+            float paveMid = (paveIn + paveOut) * 0.5f;
+            float side = Random.value < 0.5f ? 1f : -1f;
 
+            float x = Random.value < 0.72f ? Random.Range(-34f, 6f) : Random.Range(6f, 58f);
+            float z;
             switch (role)
             {
                 case Walker:
                 case Hurry:
-                    z = (Random.value < 0.5f ? 7.35f : -7.35f) + Random.Range(-0.6f, 0.6f);
-                    dir = Random.value < 0.5f ? 1 : -1;
+                    z = side * (paveMid + Random.Range(-0.7f, 0.7f));
                     break;
                 case Talker:
-                    z = (Random.value < 0.5f ? 7.1f : -7.1f) + Random.Range(-0.3f, 0.3f);
+                    z = side * (paveMid + Random.Range(-0.4f, 0.4f));
                     break;
                 case Phone:
-                    z = (Random.value < 0.5f ? 8.2f : -8.2f) + Random.Range(-0.4f, 0.4f);
+                    z = side * (paveOut - Random.Range(0.2f, 0.6f));
                     break;
                 case Seated:
-                    z = (Random.value < 0.5f ? 8.55f : -8.55f);
+                    z = side * (paveOut - 0.25f);
                     break;
                 case Bin:
-                    z = (Random.value < 0.5f ? 6.2f : -6.2f) + Random.Range(-0.3f, 0.3f);
+                    z = side * (paveIn + Random.Range(0.1f, 0.4f));
                     break;
                 default:
-                    z = (Random.value < 0.5f ? 8.0f : -8.0f) + Random.Range(-0.5f, 0.5f);
+                    z = side * (paveMid + Random.Range(-0.5f, 0.5f));
                     break;
             }
-            if (role == Hurry && Random.value < 0.5f)
-            {
-                onRoad = true;
-                z = Random.Range(-4.2f, 4.2f);
-            }
 
-            float y = onRoad ? 0.03f : (role == Seated ? 0.24f : 0.20f);
+            int dir = Random.value < 0.5f ? 1 : -1;
+            float y = 0.20f;
             float yaw = dir > 0 ? 90f : -90f;
-            if (role == Talker) yaw = (Random.value < 0.5f ? 1f : -1f) * 90f;
-            if (role == Seated) yaw = z > 0 ? 180f : 0f;
+            if (role == Talker) yaw = side * 90f;
+            if (role == Seated) yaw = side > 0 ? 180f : 0f;
             if (role == Phone || role == Waiting || role == Bin) yaw = Random.Range(0f, 360f);
 
             t.position = new Vector3(x, y, z);
@@ -180,7 +182,7 @@ namespace TLD
             bool loop = role == Walker || role == Hurry;
             PlayClip(anim, wanted, loop, cache, bodyName);
 
-            mgr.Setup(i, role, x, z, dir, Random.Range(0.75f, 1.25f) * (role == Hurry ? 1.7f : 1f), onRoad);
+            mgr.Setup(i, role, x, z, dir, Random.Range(0.75f, 1.25f) * (role == Hurry ? 1.7f : 1f), false);
         }
 
         static int PickRole()
@@ -282,6 +284,9 @@ namespace TLD
         Animation[] anims;
         Renderer[] nearRend;
         bool[] animOn;
+        bool[] crossing;
+        float[] crossTarget;
+        float paveMid = 8.4f;
         int costCursor;
         int hotCount;
         int shadowCount;
@@ -300,6 +305,10 @@ namespace TLD
             anims = new Animation[n];
             nearRend = new Renderer[n];
             animOn = new bool[n];
+            crossing = new bool[n];
+            crossTarget = new float[n];
+            paveMid = (5.46f * WorldBootstrap.StreetWidthScale + 0.7f +
+                       Mathf.Max(9.5f, StreetContent.WallZPlus) - 0.9f) * 0.5f;
             // every body starts animated and casting, so the counters start full and the
             // pass counts down from there; starting at zero made the log read negative
             hotCount = n;
@@ -412,16 +421,52 @@ namespace TLD
                 int r = role[i];
                 if (r == CrowdSpawner.Walker || r == CrowdSpawner.Hurry)
                 {
-                    posX[i] += dir[i] * speed[i] * dt;
-                    if (posX[i] > MaxX) { posX[i] = MaxX; dir[i] = -1; }
-                    if (posX[i] < MinX) { posX[i] = MinX; dir[i] = 1; }
+                    // At the crossing, and only there, a walker turns off the pavement and
+                    // crosses. Everyone else keeps to the pavement for the whole street.
+                    if (!crossing[i] && Mathf.Abs(posX[i] - WorldBootstrap.CrossingX) < 1.4f &&
+                        Random.value < 0.02f)
+                    {
+                        crossing[i] = true;
+                        crossTarget[i] = posZ[i] > 0f ? -paveMid : paveMid;
+                    }
+
+                    if (crossing[i])
+                    {
+                        float step = speed[i] * dt;
+                        float togo = crossTarget[i] - posZ[i];
+                        if (Mathf.Abs(togo) <= step)
+                        {
+                            posZ[i] = crossTarget[i];
+                            crossing[i] = false;
+                        }
+                        else
+                        {
+                            posZ[i] += Mathf.Sign(togo) * step;
+                        }
+                    }
+                    else
+                    {
+                        posX[i] += dir[i] * speed[i] * dt;
+                        if (posX[i] > MaxX) { posX[i] = MaxX; dir[i] = -1; }
+                        if (posX[i] < MinX) { posX[i] = MinX; dir[i] = 1; }
+                    }
+
                     Vector3 p = nearObj[i].transform.position;
                     p.x = posX[i];
+                    p.z = posZ[i];
+                    p.y = crossing[i] ? 0.06f : 0.20f;
                     nearObj[i].transform.position = p;
+                    if (crossing[i])
+                    {
+                        nearObj[i].transform.rotation =
+                            Quaternion.Euler(0f, crossTarget[i] > posZ[i] ? 0f : 180f, 0f);
+                    }
                     if (farObj[i] != null && farObj[i].activeSelf)
                     {
                         Vector3 fp = farObj[i].transform.position;
                         fp.x = posX[i];
+                        fp.z = posZ[i];
+                        fp.y = p.y;
                         farObj[i].transform.position = fp;
                     }
                 }

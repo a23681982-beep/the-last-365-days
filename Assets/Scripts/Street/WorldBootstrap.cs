@@ -45,6 +45,7 @@ namespace TLD
             // Backdrop.Build();  // off until the street reads on its own
             BuildRoadAndKerbs();
             BuildRoadMarkings();
+            BuildCrossing();
             // The distant blocks read as a flat grey band through the gap between the two
             // rows; the painted backdrop does the same job and does not band.
             // BuildDistantSkyline();
@@ -197,6 +198,13 @@ namespace TLD
         }
 
         // ------------------------------------------------------------------
+        /// How much wider the street is than the imported model. One number, used by the
+        /// street mesh, the road slab, the pavements, the kerbs and the crossing.
+        public const float StreetWidthScale = 1.18f;
+
+        /// Where pedestrians cross. One defined place, as he asked.
+        public const float CrossingX = -8f;
+
         void BuildStreet()
         {
             GameObject prefab = Resources.Load<GameObject>("Models/Street");
@@ -214,6 +222,12 @@ namespace TLD
             // width centred on z=0. Whatever the exporter did, the street lands on the
             // ground with the road running down the middle.
             Renderer[] rends = street.GetComponentsInChildren<Renderer>();
+            // The street reads narrow: two rows of buildings 19 m apart with an 11 m road
+            // between them. The model is one mesh, so the sides cannot be moved apart on
+            // their own; the width axis is scaled instead, which pushes both rows out and
+            // deepens each building by the same small factor, which is not visible from the
+            // street. Road, pavements and kerbs use the same factor below.
+            street.transform.localScale = new Vector3(1f, 1f, StreetWidthScale);
             Bounds b = MeasureBounds(rends);
             if (b.size.y > b.size.z)
             {
@@ -427,15 +441,18 @@ namespace TLD
             Material walk = PBR.Make("Pavement", PBR.Concrete());
 
             // road slab
-            MakeSlab("RoadSurface", new Vector3(16f, -0.02f, 0f), new Vector3(110f, 0.04f, 11f), road);
+            MakeSlab("RoadSurface", new Vector3(16f, -0.02f, 0f),
+                     new Vector3(110f, 0.04f, 11f * StreetWidthScale), road);
             // pavements
-            MakeSlab("PavementL", new Vector3(16f, 0.09f, 7.5f), new Vector3(110f, 0.18f, 4f), walk);
-            MakeSlab("PavementR", new Vector3(16f, 0.09f, -7.5f), new Vector3(110f, 0.18f, 4f), walk);
+            MakeSlab("PavementL", new Vector3(16f, 0.09f, 7.5f * StreetWidthScale),
+                     new Vector3(110f, 0.18f, 4f * StreetWidthScale), walk);
+            MakeSlab("PavementR", new Vector3(16f, 0.09f, -7.5f * StreetWidthScale),
+                     new Vector3(110f, 0.18f, 4f * StreetWidthScale), walk);
             // Kerb stones: a lighter concrete than either the asphalt or the pavement, so
             // the road has a visible edge instead of ending in a shadow line.
             Material kerb = PBR.Make("KerbStone", PBR.Kerb());
-            MakeSlab("KerbL", new Vector3(16f, 0.10f, 5.46f), new Vector3(110f, 0.20f, 0.22f), kerb);
-            MakeSlab("KerbR", new Vector3(16f, 0.10f, -5.46f), new Vector3(110f, 0.20f, 0.22f), kerb);
+            MakeSlab("KerbL", new Vector3(16f, 0.10f, 5.46f * StreetWidthScale), new Vector3(110f, 0.20f, 0.22f), kerb);
+            MakeSlab("KerbR", new Vector3(16f, 0.10f, -5.46f * StreetWidthScale), new Vector3(110f, 0.20f, 0.22f), kerb);
         }
 
         // ------------------------------------------------------------------
@@ -484,6 +501,29 @@ namespace TLD
                 b.isStatic = true;
             }
             Debug.Log("[TLD] Distant skyline: " + n + " blocks.");
+        }
+
+        /// A zebra crossing at one fixed place, with the paint worn: the bars run with the
+        /// road, and pedestrians walk across them. This is the only place in the street where
+        /// someone is allowed off the pavement.
+        void BuildCrossing()
+        {
+            Material paint = PBR.Make("CrossingPaint", PBR.Kerb());
+            paint.color = new Color(0.72f, 0.71f, 0.66f, 1f);
+            float half = 5.5f * StreetWidthScale;
+            int bars = 9;
+            for (int i = 0; i < bars; i++)
+            {
+                float z = -half + (i + 0.5f) * (2f * half / bars);
+                MakeSlab("CrossingBar" + i, new Vector3(CrossingX, 0.012f, z),
+                         new Vector3(3.2f, 0.01f, 0.55f), paint);
+            }
+            // stop line on each approach, so the crossing reads as part of the road
+            MakeSlab("CrossingStopL", new Vector3(CrossingX - 3.4f, 0.012f, half * 0.5f),
+                     new Vector3(0.25f, 0.01f, half), paint);
+            MakeSlab("CrossingStopR", new Vector3(CrossingX + 3.4f, 0.012f, -half * 0.5f),
+                     new Vector3(0.25f, 0.01f, half), paint);
+            Debug.Log("[TLD] Crossing built at x " + CrossingX + ", " + bars + " bars, road half width " + half);
         }
 
         void BuildRoadMarkings()
@@ -978,11 +1018,13 @@ namespace TLD
             bool portrait = false;
             bool inside = false;
             bool photos = false;
+            bool cross = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "-tldPortrait") portrait = true;
                 if (args[i] == "-tldInside") inside = true;
                 if (args[i] == "-tldPhotos") photos = true;
+                if (args[i] == "-tldCross") cross = true;
             }
             if (inside)
             {
@@ -996,6 +1038,17 @@ namespace TLD
                 cam.transform.LookAt(new Vector3(-18.6f, 1.05f, StreetContent.WallZPlus + 3.6f));
                 cam.fieldOfView = 62f;
                 Debug.Log("[TLD] Interior camera at " + eye);
+            }
+            if (cross)
+            {
+                if (rig != null) rig.enabled = false;
+                // Stand on the pavement short of the crossing and look along it, so the bars
+                // and the people using them are in one frame.
+                Vector3 eye = new Vector3(CrossingX - 9f, 8.5f, 8.5f);
+                cam.transform.position = eye;
+                cam.transform.LookAt(new Vector3(CrossingX + 1f, 0f, -1f));
+                cam.fieldOfView = 55f;
+                Debug.Log("[TLD] Crossing camera at " + eye);
             }
             if (photos)
             {
