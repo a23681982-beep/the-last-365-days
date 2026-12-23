@@ -12,7 +12,7 @@ namespace TLD
     /// spread over frames and nothing in the loop allocates.
     public class CrowdSpawner : MonoBehaviour
     {
-        public const int Count = 200;
+        public const int Count = 64;
 
         /// Set by -tldCross so a still can be taken with people actually on the crossing.
         public static bool ForceCrossing = false;

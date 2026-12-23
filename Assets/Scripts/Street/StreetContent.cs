@@ -66,6 +66,7 @@ namespace TLD
             FacadeBuilder.Build();
             DecalSpawner.Build();
             CrowdSpawner.Build();
+            Traffic.Build();
             DebrisSpawner.Build();
             LifeSpawner.Build();
 

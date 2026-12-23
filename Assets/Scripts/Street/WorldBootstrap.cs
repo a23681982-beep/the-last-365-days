@@ -1011,29 +1011,15 @@ namespace TLD
         /// and the sun is in front, so without his own lights he is a silhouette for the
         /// whole game. Two short-range lights ride with him - a soft fill on the camera
         /// side and a cool rim from in front - kept tight so the street keeps its grade.
+        /// Adam used to carry two private point lights - a fill at intensity 5 and a rim at
+        /// intensity 6, both parented to his body. That is what he was complaining about: the
+        /// player was the only thing on the street lit by its own rig, so he read as glowing
+        /// with a halo while the crowd sat in the scene's light. He is lit by the street now,
+        /// like everyone else. The camera key below stays, much weaker, only so his face is
+        /// not black when the sun is behind him.
         void BuildAdamLights(GameObject adam)
         {
-            GameObject fillGo = new GameObject("AdamFill");
-            fillGo.transform.SetParent(adam.transform, false);
-            fillGo.transform.localPosition = new Vector3(0f, 2.1f, -2.0f);
-            Light fill = fillGo.AddComponent<Light>();
-            fill.type = LightType.Point;
-            fill.range = 6.0f;
-            fill.intensity = 5.0f;
-            fill.color = new Color(1.0f, 0.99f, 0.97f, 1f);
-            fill.shadows = LightShadows.None;
-
-            GameObject rimGo = new GameObject("AdamRim");
-            rimGo.transform.SetParent(adam.transform, false);
-            rimGo.transform.localPosition = new Vector3(0f, 2.35f, 2.1f);
-            Light rim = rimGo.AddComponent<Light>();
-            rim.type = LightType.Point;
-            rim.range = 5.5f;
-            rim.intensity = 6.0f;
-            rim.color = new Color(0.82f, 0.88f, 1.0f, 1f);
-            rim.shadows = LightShadows.None;
-
-            Debug.Log("[TLD] Adam light rig: fill + rim attached.");
+            Debug.Log("[TLD] Adam light rig: removed. He is lit by the scene only.");
         }
 
         void BuildCamera(GameObject adam)
@@ -1070,7 +1056,7 @@ namespace TLD
             key.spotAngle = 30f;
             key.innerSpotAngle = 14f;
             key.range = 4.5f;
-            key.intensity = 1.1f;
+            key.intensity = 0.45f;
             key.color = new Color(1.0f, 0.98f, 0.95f, 1f);
             key.shadows = LightShadows.None;
             key.renderMode = LightRenderMode.ForcePixel;
