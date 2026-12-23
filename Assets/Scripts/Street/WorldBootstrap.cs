@@ -66,6 +66,7 @@ namespace TLD
             AuditCharacters();
             LogRendererBands();
             ProbeNewBody();
+            SpawnTestCar();
             string[] carArgs = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < carArgs.Length; i++)
             {
@@ -945,6 +946,34 @@ namespace TLD
             {
                 Animator an = body.GetComponentInChildren<Animator>();
                 Debug.Log("[TLD] probe Sam: no Animation component; Animator " + (an == null ? "none" : "present"));
+            }
+        }
+
+        /// A cube with the vehicle systems attached, so the car HUD and the enter/drive loop can
+        /// be seen on the street before a real car mesh exists. It is a probe, not a car.
+        void SpawnTestCar()
+        {
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = "TestCar";
+            cube.transform.position = new Vector3(-24f, 0.55f, 3.2f);
+            cube.transform.localScale = new Vector3(1.9f, 1.1f, 4.3f);
+            Renderer r = cube.GetComponent<Renderer>();
+            if (r != null)
+            {
+                Material m = new Material(Shader.Find("Standard"));
+                m.color = new Color(0.22f, 0.24f, 0.28f, 1f);
+                m.SetFloat("_Metallic", 0.82f);
+                m.SetFloat("_Glossiness", 0.92f);
+                r.sharedMaterial = m;
+            }
+            try
+            {
+                VehicleState.Spawn(cube, 76);
+                Debug.Log("[TLD] test car spawned with the vehicle systems attached");
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[TLD] test car could not attach vehicle systems: " + e.Message);
             }
         }
 
