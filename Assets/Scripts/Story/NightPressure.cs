@@ -41,8 +41,20 @@ namespace TLD
         /// without waiting six real minutes for the day to reach it. -tldPhase 0..6.
         public static bool Pinned = false;
 
+        /// When the 365-day cycle owns the time, this clock stops counting and follows it.
+        public static bool ExternalTime = false;
+        public static float ExternalTime01 = 0f;
+
         void Update()
         {
+            if (ExternalTime)
+            {
+                Time01 = Mathf.Clamp01(ExternalTime01);
+                Phase = PhaseFor(Time01);
+                Night = Phase >= 5;
+                Apply();
+                return;
+            }
             if (!Pinned) elapsed += Time.deltaTime;
             Time01 = Mathf.Clamp01(elapsed / DaySeconds);
             Phase = PhaseFor(Time01);

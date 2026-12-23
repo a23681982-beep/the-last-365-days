@@ -79,6 +79,7 @@ namespace TLD
             HomeStory.Build();
             Resident.Build();
             DayClock.Build();
+            DayCycleBridge.Build();
             NightAttack.Build();
 
             Debug.Log("[TLD] Street content built.");

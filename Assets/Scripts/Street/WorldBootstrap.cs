@@ -86,6 +86,10 @@ namespace TLD
             QualitySettings.shadowDistance = 90f;
             QualitySettings.shadowCascades = 2;
             QualitySettings.antiAliasing = 4;
+            // FIXES 10: more than twenty point lights against the default four pixel lights
+            // means most of the street's lamps are per-vertex and flicker as the camera moves.
+            // Eight is what this scene can carry without a forward+ renderer.
+            QualitySettings.pixelLightCount = 8;
             Application.targetFrameRate = 60;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
