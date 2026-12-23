@@ -27,7 +27,7 @@ An intact car is behind a door, not on the street. Breaking the door costs 30 s 
 
 ## Condition: six parts, one number each
 
-Every car carries condition 0–100 per part: **engine, battery, radiator, brakes, fuel tank, and four tyres**. Wear per kilometre: tyres 0.35, brakes 0.20, engine 0.08, radiator 0.05, tank 0.02. Warn at 40, fail at 15.
+Every car carries condition 0–100 per part: **engine, battery, radiator, brakes, fuel tank, and tyres**. Tyres are one part with four sub-conditions behind it, so the repair screen is six lines and not nine - the player reads "tyres 32%, front left worst" rather than a wheel-by-wheel grid. Wear per kilometre: tyres 0.35, brakes 0.20, engine 0.08, radiator 0.05, tank 0.02. Warn at 40, fail at 15.
 
 | Failed part | What the player feels |
 |---|---|
@@ -42,7 +42,7 @@ Condition is why a car driven for a week is not the car you found: it is the sam
 
 ## Fuel
 
-Tank 45 L. Consumption 9 L/100 km, so a full tank is about 500 km and roughly two days of driving. Jerrycan 20 L, one slot in the boot.
+Tank 40 L. Consumption 12 L/100 km, so a full tank is about 330 km - deliberately tighter than a real car, because fuel is meant to be searched for, not budgeted. Jerrycan 15 L, one slot in the boot.
 
 Fuel comes from three places, all of them work: siphoning a wreck (2–8 L, 6 s hold, noise 12 m), searching repair shops and abandoned houses (1–3 cans), and a pump, which needs power — a battery from a wreck, or a hand pump and five minutes.
 
