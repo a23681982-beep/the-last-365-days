@@ -78,6 +78,7 @@ namespace TLD
             StingDirector.Build();
             HomeStory.Build();
             Resident.Build();
+            RafiqDog.Build();
             DayClock.Build();
             DayCycleBridge.Build();
             NightAttack.Build();

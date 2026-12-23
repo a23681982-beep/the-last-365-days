@@ -50,7 +50,7 @@ namespace TLD
         /// day when the plan has no entry, and says so once.
         static (char type, float minutes) Lookup(int day)
         {
-            DayPlan plan = DayPlan.Load();
+            DayPlan plan = DayPlanLibrary.Load();
             for (int i = 0; i < plan.Entries.Count; i++)
             {
                 DayPlanEntry e = plan.Entries[i];
