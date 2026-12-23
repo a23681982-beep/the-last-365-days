@@ -92,6 +92,8 @@ No game over, ever. A car that dies stays where it died and can be stripped late
 
 `Assets/Scripts/Vehicles/VehicleState.cs` holds the numbers above in one place: six parts with condition, wear per kilometre, 40 L tank at 12 L/100 km, `CanStart`, `TyreFailed`, `AudibilityMetres` (idle 25, cruising 55, horn 80), `Siphon`, `Repair`, `FeedNoise` writing into `Hiding.Noise`, and the 75/22/3 rarity roll. Nothing spawns a car yet.
 
+`Assets/Scripts/Vehicles/VehicleInteraction.cs` is the rest of the body: B opens the boot on its hinge over 0.55 s and shows six slots, N opens the bonnet, 1-6 picks a part and holding R repairs it at the design's own pace (tyres 25 s, battery 30 s, engine/brakes/tank 40 s, radiator 60 s) for 35 condition. A crash costs engine 18, radiator 14, brakes 8, tank 6 and every tyre 10 at full speed, scaled by how hard it was, and is heard up to 70 m - so hitting a wall is also a way to summon a Hollow. `VehicleState.Spawn` attaches both, so a car built through it is drivable and openable without any further wiring.
+
 `Assets/Scripts/Vehicles/VehicleEnter.cs` is the entering and driving half: press E near a car, Adam lerps into the driver seat over 0.35 s while the door swings 0.45 s, driving hands WASD (or I to start the engine, H for the horn), and E again exits onto the car's right side and hands control back to the walker. The horn calls `NightAttack.Hear` at the horn's own radius, so honking is how you deliberately pull a Hollow onto yourself.
 
 ## What I need from the CI agent
