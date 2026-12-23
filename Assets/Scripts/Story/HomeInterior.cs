@@ -108,8 +108,10 @@ namespace TLD
             ceiling.transform.position = new Vector3(b.center.x, b.max.y - 0.25f, b.center.z);
             Light c = ceiling.AddComponent<Light>();
             c.type = LightType.Point;
-            c.range = 7f;
-            c.intensity = 3.2f;
+            c.range = 6.5f;
+            // 3.2 blew the lamp and the ceiling to white. A real room is lit by the window
+            // and by bounce off the floor, not by one hard bulb.
+            c.intensity = 1.75f;
             c.color = new Color(1.0f, 0.90f, 0.78f, 1f);
             c.shadows = LightShadows.Soft;
             c.shadowStrength = 0.6f;
@@ -124,8 +126,58 @@ namespace TLD
             k.color = new Color(1.0f, 0.84f, 0.66f, 1f);
             k.shadows = LightShadows.None;
 
+            // The window as a light source: cool evening sky coming in from the window wall.
+            GameObject win = new GameObject("HomeWindowLight");
+            win.transform.SetParent(room.transform, false);
+            win.transform.position = new Vector3(b.center.x, 1.75f, b.max.z - 0.30f);
+            win.transform.rotation = Quaternion.Euler(62f, 180f, 0f);
+            Light w = win.AddComponent<Light>();
+            w.type = LightType.Spot;
+            w.range = 10f;
+            w.spotAngle = 95f;
+            w.intensity = 1.15f;
+            w.color = new Color(0.60f, 0.71f, 0.95f, 1f);
+            w.shadows = LightShadows.None;
+
+            // Bounce: a dim warm light low in the room, standing in for light coming back off
+            // the floor. Without it the walls go black the moment the bulb is turned down.
+            GameObject bounce = new GameObject("HomeBounceLight");
+            bounce.transform.SetParent(room.transform, false);
+            bounce.transform.position = new Vector3(b.center.x, b.min.y + 0.55f, b.center.z);
+            Light bo = bounce.AddComponent<Light>();
+            bo.type = LightType.Point;
+            bo.range = 6.5f;
+            bo.intensity = 0.65f;
+            bo.color = new Color(1.0f, 0.86f, 0.70f, 1f);
+            bo.shadows = LightShadows.None;
+
+            // The lamp itself: if the set carries a lamp globe, keep it warm and dim rather
+            // than a white ball that the bloom turns into a hole in the frame.
+            Renderer[] lampRends = room.GetComponentsInChildren<Renderer>();
+            int lampFixed = 0;
+            for (int i = 0; i < lampRends.Length; i++)
+            {
+                string rn = lampRends[i].name.ToLowerInvariant();
+                bool isLamp = rn.Contains("lamp") || rn.Contains("globe") || rn.Contains("bulb") ||
+                              rn.Contains("ceiling_light") || rn.Contains("pendant");
+                if (!isLamp) continue;
+                Material[] lm = lampRends[i].sharedMaterials;
+                for (int li = 0; li < lm.Length; li++)
+                {
+                    if (lm[li] == null) continue;
+                    lm[li].color = new Color(1.0f, 0.86f, 0.62f, 1f);
+                    lm[li].EnableKeyword("_EMISSION");
+                    lm[li].SetColor("_EmissionColor", new Color(0.55f, 0.40f, 0.22f, 1f));
+                    lampFixed++;
+                }
+                lampRends[i].sharedMaterials = lm;
+            }
+
             Debug.Log("[TLD] Home lights: ceiling at " + ceiling.transform.position.ToString("F2") +
-                      ", corner at " + corner.transform.position.ToString("F2"));
+                      ", corner at " + corner.transform.position.ToString("F2") +
+                      ", window at " + win.transform.position.ToString("F2") +
+                      ", bounce at " + bounce.transform.position.ToString("F2") +
+                      ", lamp materials tamed " + lampFixed);
         }
 
         /// FBX does not carry emission, so the five painted or glowing surfaces get it back
