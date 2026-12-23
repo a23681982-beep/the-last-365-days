@@ -36,6 +36,19 @@ namespace TLD
         bool failed;
         bool resolved;
 
+        public static Encounter Current;
+
+        /// Auto-resolve: the GDD requires every set piece to be skippable this way. It ends
+        /// the encounter with no fail costs, so skipping never loses progress.
+        public static void AutoResolve()
+        {
+            if (Current == null) return;
+            Running = false;
+            Debug.Log("[TLD] Encounter auto-resolved.");
+            Destroy(Current.gameObject);
+            Current = null;
+        }
+
         public static Encounter Play(Beat[] sequence)
         {
             GameObject go = new GameObject("Encounter");
@@ -43,6 +56,7 @@ namespace TLD
             e.beats = sequence;
             e.index = 0;
             Running = true;
+            Current = e;
             return e;
         }
 
@@ -68,6 +82,7 @@ namespace TLD
                     resolved = true;
                     Running = false;
                     Debug.Log("[TLD] Encounter resolved: " + (failed ? "with costs paid." : "clean."));
+                    if (Current == this) Current = null;
                     Destroy(gameObject);
                 }
             }
@@ -129,6 +144,7 @@ namespace TLD
             {
                 resolved = true;
                 Running = false;
+                if (Current == this) Current = null;
                 Destroy(gameObject);
             }
         }
