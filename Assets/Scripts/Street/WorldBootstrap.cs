@@ -71,7 +71,7 @@ namespace TLD
             for (int i = 0; i < carArgs.Length; i++)
             {
                 if (carArgs[i] != "-tldEnterCar") continue;
-                if (adam != null) StartCoroutine(CarEnter.Demo(adam));
+                if (adam != null) StartCoroutine(VehicleDemo(adam));
                 break;
             }
             gameObject.AddComponent<PerfProbe>();
@@ -975,6 +975,23 @@ namespace TLD
             {
                 Debug.LogWarning("[TLD] test car could not attach vehicle systems: " + e.Message);
             }
+        }
+
+        /// Walks Adam to the test car and runs the vehicle enter sequence through the real
+        /// VehicleEnter coroutines, so the HUD and the driving state can be seen in a capture.
+        System.Collections.IEnumerator VehicleDemo(GameObject adam)
+        {
+            yield return new WaitForSeconds(3f);
+            GameObject car = GameObject.Find("TestCar");
+            if (car == null) { Debug.Log("[TLD] vehicle demo: no TestCar"); yield break; }
+            VehicleEnter ve = car.GetComponent<VehicleEnter>();
+            if (ve == null) { Debug.Log("[TLD] vehicle demo: no VehicleEnter on TestCar"); yield break; }
+
+            Vector3 beside = car.transform.position + car.transform.right * 1.6f + Vector3.up * 0.2f;
+            adam.transform.position = beside;
+            adam.transform.rotation = Quaternion.LookRotation(-car.transform.right, Vector3.up);
+            yield return new WaitForSeconds(1.2f);
+            yield return StartCoroutine(ve.DemoDrive(adam));
         }
 
         void ProbeRoad()

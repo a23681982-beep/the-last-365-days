@@ -130,7 +130,7 @@ namespace TLD
             // the pavement is the crossing, and that is handled in CrowdManager.
             float kerb = 5.46f * WorldBootstrap.StreetWidthScale;
             float wall = Mathf.Max(9.5f, StreetContent.WallZPlus);
-            float paveIn = kerb + 0.7f;
+            float paveIn = kerb + 1.05f;   // a body is 0.7 m across, so its centre clears the kerb by more than its radius
             float paveOut = wall - 0.9f;
             float paveMid = (paveIn + paveOut) * 0.5f;
             float side = Random.value < 0.5f ? 1f : -1f;
@@ -390,6 +390,18 @@ namespace TLD
                     if (anims[i] != null) anims[i].enabled = want;
                 }
 
+                // Walk clip is authored at about 1.45 m/s; scale it to the body's real speed so
+                // the feet stay planted instead of sliding.
+                if (anims[i] != null && anims[i].enabled && !animOn[i] == false)
+                {
+                    float rate = Mathf.Clamp(speed[i] / 1.45f, 0.55f, 1.8f);
+                    foreach (AnimationState st in anims[i])
+                    {
+                        if (st == null) continue;
+                        if (st.speed > 0.01f) st.speed = rate;
+                    }
+                }
+
                 if (nearRend[i] != null)
                 {
                     bool cast = d < ShadowBand;
@@ -462,6 +474,16 @@ namespace TLD
                     p.z = posZ[i];
                     p.y = crossing[i] ? 0.06f : 0.20f;
                     nearObj[i].transform.position = p;
+
+                    // Face the way they are actually going, and turn into it rather than
+                    // snapping: a body that flips 180 degrees in one frame is the fault he
+                    // sees as people turning on the spot.
+                    float wantYaw = crossing[i]
+                        ? (crossTarget[i] > posZ[i] ? 0f : 180f)
+                        : (dir[i] > 0 ? 90f : -90f);
+                    Quaternion wantRot = Quaternion.Euler(0f, wantYaw, 0f);
+                    nearObj[i].transform.rotation = Quaternion.Slerp(nearObj[i].transform.rotation, wantRot,
+                                                                     Mathf.Clamp01(6f * dt));
                     if (crossing[i])
                     {
                         nearObj[i].transform.rotation =
@@ -490,8 +512,17 @@ namespace TLD
                 float dz = posZ[i] - camZ;
                 float d2 = dx * dx + dz * dz;
 
-                bool wantNear = d2 < CrowdSpawner.NearBand * CrowdSpawner.NearBand;
+                // Hysteresis, and never swap a body that is in view: popping in and out inside
+                // the frame is worse than carrying a body a few metres further than needed.
+                bool wasNear = nearObj[i].activeSelf;
+                float nearIn = CrowdSpawner.NearBand;
+                float nearOut = CrowdSpawner.NearBand + 6f;
+                bool wantNear = wasNear ? d2 < nearOut * nearOut : d2 < nearIn * nearIn;
                 bool wantFar = !wantNear && d2 < CrowdSpawner.FarBand * CrowdSpawner.FarBand;
+
+                Vector3 toBody = new Vector3(posX[i] - camX, 0f, posZ[i] - camZ);
+                bool inView = cam != null && Vector3.Dot(cam.transform.forward, toBody.normalized) > 0.2f;
+                if (inView && nearObj[i].activeSelf != wantNear) wantNear = nearObj[i].activeSelf;
 
                 if (nearObj[i].activeSelf != wantNear) nearObj[i].SetActive(wantNear);
                 if (farObj[i] != null && farObj[i].activeSelf != wantFar) farObj[i].SetActive(wantFar);

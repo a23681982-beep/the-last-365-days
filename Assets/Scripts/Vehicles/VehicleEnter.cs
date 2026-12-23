@@ -155,6 +155,16 @@ namespace TLD
             }
         }
 
+        /// Test hook, added by the build agent so the sequence can be run and seen without a
+        /// keyboard in a headless capture. It calls the same coroutines the keys call.
+        public System.Collections.IEnumerator DemoDrive(GameObject adam)
+        {
+            yield return StartCoroutine(Enter(adam));
+            yield return new WaitForSeconds(0.8f);
+            yield return StartCoroutine(StartEngine());
+            Debug.Log("[TLD] vehicle demo: entered, driving=" + driving + " running=" + (state != null && state.Running));
+        }
+
         IEnumerator Enter(GameObject adam)
         {
             transitioning = true;
