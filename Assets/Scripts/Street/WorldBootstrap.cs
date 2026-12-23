@@ -65,6 +65,7 @@ namespace TLD
             NormalizeCrowdMaterials();
             AuditCharacters();
             LogRendererBands();
+            ProbeNewBody();
             gameObject.AddComponent<PerfProbe>();
         }
 
@@ -875,6 +876,68 @@ namespace TLD
                     r.sharedMaterials = new Material[] { new Material(std) { color = upper } };
                     Debug.LogWarning("[TLD] Character split failed (" + e.Message + "), using one tone.");
                 }
+            }
+        }
+
+        /// One realistic CC0 body from the glTF library, stood in the street and dumped slot by
+        /// slot, so we know whether a replacement crowd is possible before touching the eight
+        /// library bodies. Reports the rig, the clips, every material and every texture.
+        void ProbeNewBody()
+        {
+            GameObject prefab = Resources.Load<GameObject>("PeopleNew/sam_run");
+            if (prefab == null)
+            {
+                Debug.LogWarning("[TLD] probe: PeopleNew/sam_run did not load as a prefab.");
+                return;
+            }
+
+            GameObject body = Instantiate(prefab) as GameObject;
+            body.name = "SamProbe";
+            body.transform.position = new Vector3(-24f, 0.2f, 6.2f);
+            body.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+            SkinnedMeshRenderer[] smrs = body.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Renderer[] rends = body.GetComponentsInChildren<Renderer>(true);
+            Debug.Log("[TLD] probe Sam: " + rends.Length + " renderers, " + smrs.Length + " skinned");
+
+            int slots = 0;
+            for (int i = 0; i < rends.Length; i++)
+            {
+                Material[] mats = rends[i].sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    slots++;
+                    Material m = mats[k];
+                    if (m == null) { Debug.Log("[TLD]   sam slot NULL"); continue; }
+                    string tex = m.mainTexture == null ? "NO TEXTURE"
+                        : m.mainTexture.name + " " + m.mainTexture.width + "x" + m.mainTexture.height;
+                    Debug.Log("[TLD]   sam slot " + slots + ": " + m.name + " shader " +
+                              (m.shader == null ? "none" : m.shader.name) + " tex " + tex);
+                }
+            }
+
+            if (smrs.Length > 0 && smrs[0].bones != null)
+            {
+                Transform[] bones = smrs[0].bones;
+                Debug.Log("[TLD] probe Sam rig: " + bones.Length + " bones");
+                string names = "";
+                for (int i = 0; i < bones.Length && i < 60; i++) names += bones[i].name + " ";
+                Debug.Log("[TLD] probe Sam bones: " + names);
+            }
+
+            Animation anim = body.GetComponentInChildren<Animation>();
+            if (anim != null)
+            {
+                string clips = "";
+                foreach (AnimationState st in anim) clips += st.name + " (" + st.length.ToString("F2") + "s) ";
+                Debug.Log("[TLD] probe Sam clips: " + clips);
+                AnimationState run = anim["run"];
+                if (run != null) { run.wrapMode = WrapMode.Loop; anim.Play("run"); }
+            }
+            else
+            {
+                Animator an = body.GetComponentInChildren<Animator>();
+                Debug.Log("[TLD] probe Sam: no Animation component; Animator " + (an == null ? "none" : "present"));
             }
         }
 
