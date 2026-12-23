@@ -15,6 +15,7 @@ namespace TLD
         public static bool Night = false;
 
         float elapsed;
+        float lostFor;
 
         public static void Build()
         {
@@ -127,6 +128,7 @@ namespace TLD
         bool triggered;
         bool resolved;
         float elapsed;
+        float lostFor;
 
         public static void Build()
         {
@@ -156,23 +158,51 @@ namespace TLD
             if (!triggered || stalker == null) return;
 
             Vector3 pp = player.position;
-            float moved = Vector3.Distance(new Vector3(pp.x, 0f, pp.z), new Vector3(lastPlayerPos, 0f, lastPlayerPos));
-            bool playerMoving = moved > 0.002f;
-            lastPlayerPos = pp.x;
+
+            // The Hollow is blind and hunts by sound, so the only thing it knows about Adam
+            // is how loud he is. Hiding feeds this number directly: cover muffles movement
+            // and crouching muffles it further, so hiding takes you off its map instead of
+            // setting a flag the Hollow ignores.
+            float noise = Hiding.Noise;
+            bool hidden = Hiding.Hidden;
 
             Vector3 sp = stalker.transform.position;
             float dist = Vector3.Distance(new Vector3(sp.x, 0f, sp.z), new Vector3(pp.x, 0f, pp.z));
             tension = Mathf.Clamp01(1f - dist / 22f);
 
-            // blind: it hears footsteps. moving pulls it in, standing still holds it
-            float speed = playerMoving ? Mathf.Lerp(0.7f, 2.2f, tension) : 0.05f;
-            Vector3 dir = new Vector3(pp.x - sp.x, 0f, pp.z - sp.z).normalized;
-            stalker.transform.position = sp + dir * speed * Time.deltaTime;
-            if (dir.sqrMagnitude > 0.01f)
-                stalker.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+            if (noise > 0.12f)
+            {
+                float speed = Mathf.Lerp(0.5f, 2.6f, noise) * (1f - dist / 40f);
+                Vector3 dir = new Vector3(pp.x - sp.x, 0f, pp.z - sp.z).normalized;
+                stalker.transform.position = sp + dir * Mathf.Max(0f, speed) * Time.deltaTime;
+                if (dir.sqrMagnitude > 0.01f)
+                    stalker.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                lostFor = 0f;
+            }
+            else
+            {
+                lostFor += Time.deltaTime;
+                stalker.transform.Rotate(new Vector3(0f, 22f * Time.deltaTime, 0f));
+                if (hidden && lostFor > 2.5f)
+                {
+                    resolved = true;
+                    Done = true;
+                    Debug.Log("[TLD] Night attack: he hid, and it lost him.");
+                    RafiqAudio.Growl(0.3f);
+                    StartCoroutine(Leave());
+                    return;
+                }
+                if (lostFor > 9f)
+                {
+                    resolved = true;
+                    Done = true;
+                    StartCoroutine(Leave());
+                    return;
+                }
+            }
 
-            if (tension > 0.55f && Random.value < Time.deltaTime * 0.7f) RafiqAudio.Growl(tension);
-            if (dist < 6f && !resolved) RafiqAudio.Bark();
+            if (tension > 0.55f && noise > 0.1f && Random.value < Time.deltaTime * 0.7f) RafiqAudio.Growl(tension);
+            if (dist < 6f && noise > 0.1f && !resolved) RafiqAudio.Bark();
 
             if (dist < 1.6f)
             {

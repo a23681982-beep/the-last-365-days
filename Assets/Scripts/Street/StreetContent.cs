@@ -73,6 +73,7 @@ namespace TLD
             // the night attack. All in my own files, none of it touches WorldBootstrap.
             HomeInterior.Build();
             Hiding.Build();
+            NeighborTrigger.Build();
             StingDirector.Build();
             HomeStory.Build();
             Resident.Build();
