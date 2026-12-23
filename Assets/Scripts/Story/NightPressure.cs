@@ -102,7 +102,12 @@ namespace TLD
             {
                 Light lamp = WorldBootstrap.StreetLamps[i];
                 if (lamp == null) continue;
-                lamp.intensity = Mathf.Lerp(0.35f, 2.6f, nightness);
+                float want = Mathf.Lerp(0.35f, 2.6f, nightness);
+                // FIXES 6: a flickering lamp writes intensity every frame from its own base, so
+                // the clock has to move that base or the lamp keeps its day brightness at night.
+                LampFlicker flicker = lamp.GetComponent<LampFlicker>();
+                if (flicker != null) flicker.baseIntensity = want;
+                else lamp.intensity = want;
             }
 
             Color dayFog = new Color(0.63f, 0.69f, 0.77f, 1f);
@@ -120,6 +125,17 @@ namespace TLD
     public class NightAttack : MonoBehaviour
     {
         public static bool Done = false;
+
+        /// True while the Hollow is actually hunting, which is what the discovery stings
+        /// check before they are allowed to play (GDD: never mid-danger).
+        public static bool Active
+        {
+            get
+            {
+                NightAttack a = Object.FindObjectOfType<NightAttack>();
+                return a != null && a.triggered && !a.resolved;
+            }
+        }
 
         GameObject stalker;
         Transform player;

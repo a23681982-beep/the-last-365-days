@@ -80,6 +80,9 @@ namespace TheLast365Days.Cutscenes
             int index = 0;
             for (; index < def.steps.Count; index++)
             {
+                // FIXES 3: skipping must not lose a Ledger decision, so a Choice step always
+                // runs even when the player has asked to skip the rest.
+                if (skipRequested && def.steps[index].kind == CutsceneStepKind.Choice) skipRequested = false;
                 if (skipRequested) break;
                 yield return Execute(def.steps[index]);
             }

@@ -302,6 +302,9 @@ namespace TLD
         internal void BeatPlayed(PhotoBeat beat)
         {
             BeatsPlayed++;
+            // FIXES 5: the first beat's journal line was lost, because the reveal branch
+            // returned before it was written.
+            if (!string.IsNullOrEmpty(beat.journalLine)) Journal.Add(beat.journalLine);
             swellTime = 0f;
             if (!Revealed)
             {
@@ -314,7 +317,6 @@ namespace TLD
             // A stamp on its own: the journal line, no camera move, no second sting.
             stampText = beat.journalLine;
             stampAge = 0f;
-            Journal.Add(beat.journalLine);
             Debug.Log("[TLD] Home Story beat: " + beat.name + " -> journal (" + Journal.Count + " lines)");
         }
 
@@ -385,6 +387,9 @@ namespace TLD
         {
             if (played || home == null) return;
             if (StingDirector.Playing) return;
+            // FIXES 11: never mid-danger. The GDD forbids a discovery sting while the Hollow
+            // is hunting, so the beat waits until the attack is over.
+            if (NightAttack.Active) return;
 
             if (player == null)
             {

@@ -54,7 +54,10 @@ namespace TLD
             // which waits for the street and measures the facade line before placing them.
             GameObject adam = BuildAdam();
             AuditAdam(adam);
-            gameObject.AddComponent<ScreenshotProbe>();
+            // FIXES 1: the probe takes two shots and calls Application.Quit, which killed the
+            // game at 101 s - so the night attack at 302 s never once happened in play.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-tldShots") >= 0)
+                gameObject.AddComponent<ScreenshotProbe>();
             ProbeRoad();
             BuildCamera(adam);
             BuildPostFX();

@@ -202,6 +202,18 @@ namespace TLD
             Vector3 focus = transform.position + Vector3.up * height;
             Vector3 back = rot * new Vector3(0f, 0f, -dist);
             Vector3 pos = focus + back + Vector3.up * (pitch * -0.004f);
+            // FIXES 7: no collision meant the camera passed through the house walls. Cast from
+            // the head to where the camera wants to be and stop at whatever is in the way.
+            Vector3 dir = pos - focus;
+            float len = dir.magnitude;
+            if (len > 0.01f)
+            {
+                RaycastHit hit;
+                if (Physics.SphereCast(focus, 0.2f, dir.normalized, out hit, len, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    pos = focus + dir.normalized * Mathf.Max(0.35f, hit.distance - 0.05f);
+                }
+            }
             if (instant) cam.position = pos;
             else cam.position = Vector3.Lerp(cam.position, pos, 1f - Mathf.Exp(-12f * Time.deltaTime));
             cam.rotation = rot;
