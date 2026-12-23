@@ -213,17 +213,24 @@ namespace TLD
             if (prefab != null)
             {
                 stalker = Instantiate(prefab) as GameObject;
-                // one dark material over the whole body: no face, no colour, just a shape
-                Shader std = Shader.Find("Standard");
-                Material dark = new Material(std);
-                dark.color = new Color(0.045f, 0.045f, 0.05f, 1f);
-                dark.SetFloat("_Glossiness", 0.05f);
+                // It was human and it turned: it is still dressed in what it was wearing.
+                // So the clothing stays, darkened, rather than a bare creature in one colour.
                 Renderer[] rs = stalker.GetComponentsInChildren<Renderer>();
                 for (int i = 0; i < rs.Length; i++)
                 {
                     if (rs[i] == null) continue;
-                    Material[] mats = new Material[rs[i].sharedMaterials.Length];
-                    for (int k = 0; k < mats.Length; k++) mats[k] = dark;
+                    Material[] src = rs[i].sharedMaterials;
+                    Material[] mats = new Material[src.Length];
+                    for (int k = 0; k < src.Length; k++)
+                    {
+                        if (src[k] == null) continue;
+                        Material m = new Material(src[k]);
+                        Color c = src[k].color;
+                        // keep the hue of the garment, take the light out of it
+                        m.color = new Color(c.r * 0.30f, c.g * 0.30f, c.b * 0.32f, 1f);
+                        m.SetFloat("_Glossiness", 0.08f);
+                        mats[k] = m;
+                    }
                     rs[i].sharedMaterials = mats;
                 }
                 Animation anim = stalker.GetComponentInChildren<Animation>();
