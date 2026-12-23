@@ -46,6 +46,8 @@ namespace TLD
         {
             VehicleState v = car.AddComponent<VehicleState>();
             v.RollState(stateRoll);
+            VehicleEnter.Attach(car);
+            VehicleInteraction.Attach(car);
             return v;
         }
 

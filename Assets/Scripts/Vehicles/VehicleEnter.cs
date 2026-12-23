@@ -23,6 +23,9 @@ namespace TLD
 
         bool driving;
         bool transitioning;
+
+        /// Read by VehicleInteraction so the lids cannot be worked from the driver's seat.
+        public bool Driving { get { return driving; } }
         float engineStart;
         float speed01;
         float yaw;
@@ -95,11 +98,35 @@ namespace TLD
                 speed01 = Mathf.Clamp01(Mathf.Abs(velocity) / maxSpeed);
                 state.FeedNoise(speed01);
 
+                if (speed01 > 0.3f) CheckImpact();
+
                 if (Input.GetKeyDown(KeyCode.H)) Horn();
             }
             else
             {
                 velocity = Mathf.MoveTowards(velocity, 0f, 3f * Time.deltaTime);
+            }
+        }
+
+        /// The car is moved by hand rather than by a rigidbody, so Unity never reports a collision.
+        /// This looks just ahead of the nose each frame instead: something solid, not the car's own
+        /// colliders and not Adam, means the nose has arrived.
+        void CheckImpact()
+        {
+            Vector3 ahead = transform.position + transform.forward * 1.9f;
+            Collider[] hits = Physics.OverlapSphere(ahead, 1.1f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider c = hits[i];
+                if (c == null || c.isTrigger) continue;
+                if (c.GetComponentInParent<VehicleState>() != null) continue;
+                if (c.GetComponentInParent<PlayerRig>() != null) continue;
+
+                VehicleInteraction vi = GetComponent<VehicleInteraction>();
+                if (vi != null) vi.Crash(speed01);
+                velocity *= 0.12f;
+                speed01 = 0f;
+                return;
             }
         }
 
