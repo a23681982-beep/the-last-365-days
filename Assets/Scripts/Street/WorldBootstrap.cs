@@ -66,6 +66,13 @@ namespace TLD
             AuditCharacters();
             LogRendererBands();
             ProbeNewBody();
+            string[] carArgs = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < carArgs.Length; i++)
+            {
+                if (carArgs[i] != "-tldEnterCar") continue;
+                if (adam != null) StartCoroutine(CarEnter.Demo(adam));
+                break;
+            }
             gameObject.AddComponent<PerfProbe>();
         }
 

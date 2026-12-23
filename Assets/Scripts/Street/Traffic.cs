@@ -63,8 +63,37 @@ namespace TLD
                 built++;
             }
 
+            BuildReflection(root);
+
             Debug.Log("[TLD] Traffic: " + built + " cars (" + MovingCars + " moving, " + ParkedCars +
                       " parked), lanes at " + lanePlus.ToString("F2") + " and " + laneMinus.ToString("F2"));
+        }
+
+        /// A street with no reflection probe cannot have cars that read as cars: car paint is
+        /// mostly what it reflects. One realtime probe over the carriageway, refreshed on a
+        /// timer rather than every frame, at 128 so it costs little.
+        void BuildReflection(Transform root)
+        {
+            GameObject go = new GameObject("StreetReflection");
+            go.transform.SetParent(root, false);
+            go.transform.position = new Vector3(0f, 2.2f, 0f);
+            ReflectionProbe probe = go.AddComponent<ReflectionProbe>();
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            probe.resolution = 128;
+            probe.hdr = true;
+            probe.boxProjection = true;
+            probe.size = new Vector3(130f, 14f, 26f);
+            probe.center = Vector3.zero;
+            probe.importance = 1;
+            probe.farClipPlane = 260f;
+            probe.nearClipPlane = 0.3f;
+            probe.cullingMask = ~0;
+
+            StreetReflection refresher = go.AddComponent<StreetReflection>();
+            refresher.probe = probe;
+            Debug.Log("[TLD] reflection probe: realtime, 128, box " + probe.size.ToString("F1"));
         }
 
         static int CarKindFor(int i)
@@ -103,7 +132,9 @@ namespace TLD
                 paint = colours[Random.Range(0, colours.Length)];
             }
 
-            Material body = CarMaterial("CarPaint_" + name, paint, 0.55f);
+            // Car paint is mostly reflection: high metallic, high smoothness, so the probe
+            // puts the buildings and the sky on the bodywork.
+            Material body = CarMaterial("CarPaint_" + name, paint, 0.92f);
             Material glass = CarMaterial("CarGlass_" + name, new Color(0.08f, 0.10f, 0.12f, 1f), 0.85f);
             Material tyre = CarMaterial("CarTyre", new Color(0.05f, 0.05f, 0.05f, 1f), 0.1f);
             Material chrome = CarMaterial("CarChrome", new Color(0.55f, 0.56f, 0.58f, 1f), 0.75f);
@@ -152,6 +183,29 @@ namespace TLD
             // A driver, visible through the glass. A library body seated, not an empty car.
             if (!parked) AddDriver(car.transform, kind == 1 ? 1.05f : 0.98f, bodyY + bodyH * 0.5f, length);
 
+            // A door on the driver's side, hinged at its front edge, and a seat to sit in.
+            // Only parked cars get the enter/exit system: a car that drives off with Adam
+            // inside would leave the camera standing on the pavement.
+            if (parked)
+            {
+                GameObject doorPivot = new GameObject("doorPivot");
+                doorPivot.transform.SetParent(car.transform, false);
+                doorPivot.transform.localPosition = new Vector3(width * 0.5f + 0.02f,
+                                                                bodyY + 0.02f,
+                                                                cabinLen * 0.5f + (kind == 1 ? -length * 0.10f : 0.10f));
+                Box(doorPivot.transform, "door", new Vector3(0f, 0f, -cabinLen * 0.45f),
+                    new Vector3(0.06f, cabinH * 0.92f, cabinLen * 0.90f), body);
+
+                GameObject seat = new GameObject("seat");
+                seat.transform.SetParent(car.transform, false);
+                seat.transform.localPosition = new Vector3(0.42f, bodyY + bodyH * 0.5f - 0.42f, length * 0.10f);
+                seat.transform.localRotation = Quaternion.identity;
+
+                CarEnter enter = car.AddComponent<CarEnter>();
+                enter.seat = seat.transform;
+                enter.doorPivot = doorPivot.transform;
+            }
+
             // A collider so Adam can walk into it rather than through it.
             BoxCollider bc = car.AddComponent<BoxCollider>();
             bc.center = new Vector3(0f, bodyY, 0f);
@@ -192,7 +246,7 @@ namespace TLD
             m.name = name;
             m.color = colour;
             m.SetFloat("_Glossiness", gloss);
-            m.SetFloat("_Metallic", gloss > 0.5f ? 0.6f : 0.1f);
+            m.SetFloat("_Metallic", gloss > 0.5f ? 0.82f : 0.1f);
             m.enableInstancing = true;
             return m;
         }
