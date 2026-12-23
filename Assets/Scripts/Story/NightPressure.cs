@@ -234,6 +234,20 @@ namespace TLD
             if (stalker != null) Destroy(stalker);
         }
 
+        /// Anything loud can call a Hollow to a place: a horn, a garage door, a starting
+        /// engine. The vehicle systems call this rather than duplicating the logic.
+        public void Hear(float metres)
+        {
+            if (resolved) return;
+            if (stalker == null) return;
+            if (player == null) return;
+            float dist = Vector3.Distance(stalker.transform.position, player.position);
+            if (dist > metres) return;
+            lostFor = 0f;
+            tension = Mathf.Clamp01(tension + 0.25f);
+            RafiqAudio.Growl(0.8f);
+        }
+
         void SpawnStalker()
         {
             GameObject prefab = Resources.Load<GameObject>("People/casual-man");

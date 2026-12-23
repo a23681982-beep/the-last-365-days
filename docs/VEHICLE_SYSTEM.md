@@ -1,8 +1,8 @@
 # Vehicle system — design (one page)
 
-**Status:** design only, nothing built. Owner: gameplay (systems). The CI agent owns the car itself — mesh, paint, reflection, damage visuals, driver pose, horn, crash. This document covers the systems on top.
+**Status:** design, with the systems half of it built (`VehicleState.cs`, `VehicleEnter.cs`). The car itself is the CI agent's. Owner: gameplay (systems). The CI agent owns the car itself — mesh, paint, reflection, damage visuals, driver pose, horn, crash. This document covers the systems on top.
 
-**Where it sits in the GDD.** Vehicles are already in the day plan and this extends that, it does not invent a parallel system:
+**Where it sits now.** He changed this: the car is open from the first day, not Day 69. The three states and the rarity stay exactly as designed, but nothing is gated behind sixty-eight days of parts and knowledge. The GDD's own vehicle days become the days the player is *taught* and *equipped*, not the days the system unlocks:
 
 | Day | GDD beat | What it establishes |
 |---|---|---|
@@ -13,7 +13,21 @@
 | 70 | First drive: **engine noise 55 m**, roadblock | driving is loud, and loud is the enemy |
 | 71 | Fuel run along Route 9, wrecked tanker | fuel runs are their own day type |
 
-So the first car arrives on Day 69 and everything before it is parts, fuel and knowledge.
+So Day 1 has a car in it. Days 62 to 71 are where the player learns to keep one.
+
+## The first car the player can get
+
+A damaged estate car, parked half on the kerb forty metres from where Adam wakes, at the near end of the street. Grey, one door ajar, boot shut, and the windscreen intact - it looks like someone got out of it in a hurry, which is the story of the street.
+
+It is missing three things, and each one is a lesson:
+
+| Missing | Where the player finds it | Teaches |
+|---|---|---|
+| battery | the wreck 25 m away, boot open | cars are stripped from cars |
+| front-left tyre | the second wreck across the street | parts are specific, not generic |
+| fuel (it has about 4 litres) | a jerrycan in the house he can enter, or siphon the wreck | fuel is searched for |
+
+None of the three is behind a door or a skill. A player who understands the street can drive it inside ten minutes, and a player who does not will hear it from the Resident, who mentions the estate and the garage on the corner.
 
 ## Three states of a car
 
@@ -73,6 +87,12 @@ The same `Hiding.Noise` value the stealth system already uses is what these feed
 ## Failure
 
 No game over, ever. A car that dies stays where it died and can be stripped later. A player caught in the open by a car's noise pays HP or position, per the V-vignette rules, and the day continues.
+
+## What is built
+
+`Assets/Scripts/Vehicles/VehicleState.cs` holds the numbers above in one place: six parts with condition, wear per kilometre, 40 L tank at 12 L/100 km, `CanStart`, `TyreFailed`, `AudibilityMetres` (idle 25, cruising 55, horn 80), `Siphon`, `Repair`, `FeedNoise` writing into `Hiding.Noise`, and the 75/22/3 rarity roll. Nothing spawns a car yet.
+
+`Assets/Scripts/Vehicles/VehicleEnter.cs` is the entering and driving half: press E near a car, Adam lerps into the driver seat over 0.35 s while the door swings 0.45 s, driving hands WASD (or I to start the engine, H for the horn), and E again exits onto the car's right side and hands control back to the walker. The horn calls `NightAttack.Hear` at the horn's own radius, so honking is how you deliberately pull a Hollow onto yourself.
 
 ## What I need from the CI agent
 
