@@ -6,9 +6,14 @@ namespace TLD
     /// a lamp that is not quite steady. Both are cheap - two dozen quads and one light.
     public class LifeSpawner : MonoBehaviour
     {
+        /// Paper scraps are off by default. They drift through the player's eye line and read
+        /// as an effect firing beside Adam, which is the defect he reported. The code stays so
+        /// it can be switched back on deliberately, with the spawn band pushed away from him.
+        public static bool WindPropsEnabled = false;
+
         public static void Build()
         {
-            WindProps();
+            if (WindPropsEnabled) WindProps();
             LampFlicker();
         }
 
