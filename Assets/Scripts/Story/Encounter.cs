@@ -33,6 +33,7 @@ namespace TLD
         int index;
         float timer;
         float holdGood;
+        float skipHold;
         bool failed;
         bool resolved;
 
@@ -62,6 +63,14 @@ namespace TLD
 
         void Update()
         {
+            // Auto-resolve has to be reachable in play, not just a method: hold X to skip.
+            if (Running && Input.GetKey(KeyCode.X))
+            {
+                skipHold += Time.deltaTime;
+                if (skipHold > 0.8f) { AutoResolve(); return; }
+            }
+            else skipHold = 0f;
+
             if (!Running || resolved || beats == null) return;
             Beat b = beats[index];
             timer += Time.deltaTime;
@@ -171,6 +180,12 @@ namespace TLD
             GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * BeatProgress, bar.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(Screen.width * 0.2f, Screen.height - 130f, Screen.width * 0.6f, 30f), Prompt, style);
+
+            GUIStyle hint = new GUIStyle(GUI.skin.label);
+            hint.fontSize = 12;
+            hint.alignment = TextAnchor.MiddleCenter;
+            hint.normal.textColor = new Color(0.75f, 0.74f, 0.70f, 0.85f);
+            GUI.Label(new Rect(Screen.width * 0.2f, Screen.height - 108f, Screen.width * 0.6f, 20f), "hold X to skip", hint);
         }
     }
 
